@@ -85,6 +85,7 @@ export default function CreateEvent() {
           <label htmlFor="title">Tittel</label>
           <input
             id="title"
+            maxLength={120}
             name="title"
             placeholder="Tittel, f.eks. Sommerfest"
             value={form.title}
@@ -95,6 +96,7 @@ export default function CreateEvent() {
           <label htmlFor="description">Beskrivelse</label>
           <textarea
             id="description"
+            maxLength={5000}
             name="description"
             placeholder="Hva bør deltakerne vite?"
             value={form.description}
@@ -145,6 +147,7 @@ export default function CreateEvent() {
               <label htmlFor="custom-category">Skriv kategori</label>
               <textarea
                 id="custom-category"
+                maxLength={60}
                 name="customCategory"
                 value={form.customCategory}
                 onChange={handleChange}

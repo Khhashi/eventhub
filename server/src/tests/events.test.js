@@ -136,7 +136,8 @@ describe("Events", () => {
   })
 
   it("stores, serves, protects and removes an event image", async () => {
-    const image = `data:image/png;base64,${Buffer.from("test-image").toString("base64")}`
+    const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
+    const image = `data:image/png;base64,${bytes.toString("base64")}`
     const asOrganizer = (req) => req.set("Authorization", `Bearer ${organizerToken}`)
 
     const created = await asOrganizer(request(app).post("/api/events")).send({
@@ -159,7 +160,7 @@ describe("Events", () => {
     const served = await request(app).get(`${url}/image`)
     expect(served.status).toBe(200)
     expect(served.headers["content-type"]).toContain("image/png")
-    expect(served.body.toString()).toBe("test-image")
+    expect(served.body.equals(bytes)).toBe(true)
 
     const forbidden = await request(app)
       .put(url)

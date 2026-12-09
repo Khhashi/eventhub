@@ -22,7 +22,9 @@ export const protect = async (req, res, next) => {
       return res.status(401).json({ message: "Du må logge inn først." })
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    })
 
     const user = await User.findById(decoded.id)
       .select("_id name email role picture")
@@ -34,7 +36,7 @@ export const protect = async (req, res, next) => {
 
     req.user = user
     next()
-  } catch (error) {
+  } catch {
     return res.status(401).json({ message: "Innloggingen er utløpt. Logg inn på nytt." })
   }
 }

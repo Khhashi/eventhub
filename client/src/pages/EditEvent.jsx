@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react"
 import { Link, useParams, useNavigate } from "react-router-dom"
 import { fetchEventById, updateEvent } from "../api/events"
 import AddressAutocomplete from "../components/AddressAutocomplete"
+import EventPreview from "../components/EventPreview"
 
 export default function EditEvent() {
   const { id } = useParams()
@@ -83,13 +84,13 @@ export default function EditEvent() {
   }
 
   if (loadStatus === "loading") {
-    return <div className="center-page" role="status">Laster arrangement...</div>
+    return <div className="page" role="status">Laster arrangement...</div>
   }
 
   if (loadStatus === "notFound") {
     return (
-      <div className="center-page">
-        <div className="empty-panel">
+      <div className="page">
+        <div className="empty">
           <h2>Arrangementet finnes ikke</h2>
           <Link to="/events" className="button-secondary">Tilbake til arrangementer</Link>
         </div>
@@ -99,8 +100,8 @@ export default function EditEvent() {
 
   if (loadStatus === "error") {
     return (
-      <div className="center-page">
-        <div className="empty-panel">
+      <div className="page">
+        <div className="empty">
           <h2>{loadError}</h2>
           <button type="button" className="button-secondary" onClick={() => void load()}>
             Prøv igjen
@@ -112,13 +113,12 @@ export default function EditEvent() {
   }
 
   return (
-    <div className="container">
-      <div className="form-card">
-        <p className="eyebrow">Rediger arrangement</p>
-        <h2>Oppdater arrangement</h2>
+    <div className="page form-page">
+      <div>
+        <h1>Rediger arrangement</h1>
 
         {error && (
-          <div className="message-error" role="status" aria-live="polite">
+          <div className="message message--error" role="status" aria-live="polite">
             {error}
           </div>
         )}
@@ -190,16 +190,27 @@ export default function EditEvent() {
             </>
           )}
 
-          <button
-            type="submit"
-            className="button-primary"
-            disabled={loading}
-          >
-            {loading ? "Lagrer..." : "Lagre endringer"}
-          </button>
-          <Link to={`/events/${id}`} className="button-secondary">Avbryt</Link>
+          <div className="button-row">
+            <button
+              type="submit"
+              className="button-primary"
+              disabled={loading}
+            >
+              {loading ? "Lagrer..." : "Lagre endringer"}
+            </button>
+            <Link to={`/events/${id}`} className="button-secondary">Avbryt</Link>
+          </div>
         </form>
       </div>
+
+      <aside className="form-page__preview">
+        <EventPreview
+          title={form.title}
+          date={form.date}
+          location={form.location}
+          category={form.category === "Annet" ? form.customCategory : form.category}
+        />
+      </aside>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useLocation } from "react-router-dom"
 import { loginWithGoogle } from "../api/auth"
+import MessagePage from "../components/MessagePage"
 
 export default function Login() {
   const location = useLocation()
@@ -15,19 +16,13 @@ export default function Login() {
   }
 
   return (
-    <div className="center-page auth-page">
-      <div className="auth-card">
-        <p className="eyebrow">Velkommen</p>
-        <h2>Logg inn for å delta</h2>
-        <p className="auth-subtitle">Logg inn for å se og melde deg på arrangementer.</p>
-
-        <button
-          className="button-primary auth-button"
-          onClick={handleGoogleLogin}
-        >
-          Logg inn med Google
-        </button>
-      </div>
-    </div>
+    <MessagePage
+      title="Logg inn for å delta"
+      text="Når du er logget inn, kan du melde deg på arrangementer og lage dine egne."
+    >
+      <button type="button" className="button-primary" onClick={handleGoogleLogin}>
+        Logg inn med Google
+      </button>
+    </MessagePage>
   )
 }

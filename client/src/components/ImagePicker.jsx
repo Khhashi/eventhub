@@ -61,7 +61,7 @@ export default function ImagePicker({ image, onChange }) {
       {error ? (
         <p className="image-picker__error" role="alert">{error}</p>
       ) : (
-        !image && <p className="image-picker__hint">Uten bilde får arrangementet et fargerikt motiv.</p>
+        !image && <p className="image-picker__hint">Uten eget bilde viser vi et som passer til temaet.</p>
       )}
     </div>
   )

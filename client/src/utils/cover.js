@@ -1,31 +1,62 @@
-// Samme tittel gir alltid samme motiv, så forhåndsvisningen stemmer med det ferdige arrangementet.
-const PALETTES = [
-  { background: "#ffe1ea", left: "#ff5c8a", right: "#ffb41f" },
-  { background: "#dde7ff", left: "#3f66ff", right: "#ff9ec4" },
-  { background: "#d8f4e4", left: "#19b873", right: "#ffd23f" },
-  { background: "#e6e2ff", left: "#ff7a45", right: "#9c8cff" },
-  { background: "#fff0c4", left: "#ff6a3d", right: "#45b0ff" },
+import arbeidsfellesskap from "../assets/covers/arbeidsfellesskap.webp"
+import bibliotek from "../assets/covers/bibliotek.webp"
+import boker from "../assets/covers/boker.webp"
+import fjell from "../assets/covers/fjell.webp"
+import fotball from "../assets/covers/fotball.webp"
+import gitar from "../assets/covers/gitar.webp"
+import hagefest from "../assets/covers/hagefest.webp"
+import idrettshall from "../assets/covers/idrettshall.webp"
+import kafe from "../assets/covers/kafe.webp"
+import klaer from "../assets/covers/klaer.webp"
+import konsert from "../assets/covers/konsert.webp"
+import marked from "../assets/covers/marked.webp"
+import sommer from "../assets/covers/sommer.webp"
+import spill from "../assets/covers/spill.webp"
+import trening from "../assets/covers/trening.webp"
+import tur from "../assets/covers/tur.webp"
+import vinter from "../assets/covers/vinter.webp"
+import workshop from "../assets/covers/workshop.webp"
+
+export const PAGE_PHOTOS = { login: hagefest, notFound: fjell, profile: kafe, error: vinter }
+
+// Første treff vinner, så de mest bestemte temaene står øverst.
+const THEMES = [
+  [/fotball|football|cup/, [fotball]],
+  [/yoga|trening|pilates|styrke/, [trening]],
+  [/konsert|band|festival|\bkor\b|jam/, [konsert]],
+  [/gitar|musikk|\bsang/, [gitar]],
+  [/klær|klesbytte|\bklede/, [klaer]],
+  [/marked|loppis|\bbasar/, [marked]],
+  [/\bbok|bøker|\blese|litteratur/, [boker, bibliotek]],
+  [/spill|quiz|sjakk/, [spill]],
+  [/\bjul|vinter|nyttår|\bski\b|skitur/, [vinter]],
+  [/fjell|\btopptur/, [fjell, tur]],
+  [/\btur\b|\w*tur i |vandring|\bgåtur|fottur|friluft|\bmarka\b/, [tur]],
+  [/kafe|kafé|kaffe|språk/, [kafe]],
+  [/fest|middag|\bgrill|bursdag|bryllup/, [hagefest]],
+  [/\bkode|hackathon|programmering|teknologi/, [arbeidsfellesskap, workshop]],
+  [/kurs|workshop|foredrag|seminar|\bmøte\b/, [workshop]],
 ]
 
-const SHAPES = ["circle", "square", "flower", "arch", "diamond"]
-
-const hash = (text) => {
-  let value = 2166136261
-  for (const character of text) {
-    value = Math.imul(value ^ character.codePointAt(0), 16777619)
-  }
-  return (value ^ (value >>> 15)) >>> 0
+const CATEGORIES = {
+  Music: [konsert, gitar],
+  Sports: [idrettshall, fotball, trening],
+  Tech: [arbeidsfellesskap, workshop],
 }
 
-export function getCover(seed = "") {
-  const value = hash(seed)
-  const left = value % SHAPES.length
-  // Forskyvning på 1-4 gjør at de to formene alltid er ulike.
-  const right = (left + 1 + ((value >>> 8) % (SHAPES.length - 1))) % SHAPES.length
+const GENERAL = [hagefest, kafe, sommer, marked]
 
-  return {
-    ...PALETTES[(value >>> 16) % PALETTES.length],
-    leftShape: SHAPES[left],
-    rightShape: SHAPES[right],
-  }
+const hash = (text) => {
+  let value = 0
+  for (const character of text) value = (value * 31 + character.codePointAt(0)) >>> 0
+  return value
+}
+
+// Velger et stemningsbilde ut fra tittel og kategori. Samme arrangement får alltid samme bilde.
+export function getCoverPhoto({ title = "", category = "" }) {
+  const findTheme = (text) => THEMES.find(([pattern]) => pattern.test(text.toLowerCase()))?.[1]
+  const photos =
+    findTheme(title) || CATEGORIES[category] || findTheme(category || "") || GENERAL
+
+  return photos[hash(title) % photos.length]
 }

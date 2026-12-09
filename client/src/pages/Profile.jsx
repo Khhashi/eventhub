@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { request } from "../api/http"
 import { Link } from "react-router-dom"
 import { XMarkIcon } from "@heroicons/react/24/outline"
@@ -42,11 +42,7 @@ export default function Profile() {
   const [pictureLoading, setPictureLoading] = useState(false)
   const [pictureError, setPictureError] = useState(false)
 
-  useEffect(() => {
-    load()
-  }, [])
-
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const res = await request("/auth/profile")
       setData(res)
@@ -64,7 +60,11 @@ export default function Profile() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    void Promise.resolve().then(load)
+  }, [load])
 
   if (loading) {
     return <div className="page"><div className="skeleton skeleton--block" /></div>

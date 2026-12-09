@@ -1,6 +1,7 @@
 import Event from "../models/Event.js"
 import { getIO } from "../socket.js"
-import { parseImage, validateImage } from "../utils/eventImage.js"
+import { parseImage, validateImage } from "../utils/image.js"
+import validateEvent from "../utils/validateEvent.js"
 
 export const getEvents = async (req, res) => {
   try {
@@ -61,7 +62,7 @@ export const getEventImage = async (req, res) => {
 
 export const createEvent = async (req, res) => {
   try {
-    const { title, description, date, location, category, image } = req.body
+    const { title, description, date, location, category, image } = req.body ?? {}
 
     if (!title || !description || !date || !location || !category) {
       return res.status(400).json({
@@ -69,9 +70,11 @@ export const createEvent = async (req, res) => {
       })
     }
 
-    const imageError = image ? validateImage(image) : null
-    if (imageError) {
-      return res.status(400).json({ message: imageError })
+    const error =
+      validateEvent({ title, description, date, location, category }) ||
+      (image ? validateImage(image) : null)
+    if (error) {
+      return res.status(400).json({ message: error })
     }
 
     const existing = await Event.findOne({ title })
@@ -125,6 +128,13 @@ export const updateEvent = async (req, res) => {
       })
     }
 
+    const changes = req.body ?? {}
+    const error =
+      validateEvent(changes) || (changes.image ? validateImage(changes.image) : null)
+    if (error) {
+      return res.status(400).json({ message: error })
+    }
+
     const editableFields = [
       "title",
       "description",
@@ -134,22 +144,18 @@ export const updateEvent = async (req, res) => {
     ]
 
     for (const field of editableFields) {
-      if (req.body[field] !== undefined) {
-        event[field] = req.body[field]
+      if (changes[field] !== undefined) {
+        event[field] = changes[field]
       }
     }
 
     // Utelatt bilde betyr uendret, null betyr fjernet.
-    if (req.body.image === null) {
+    if (changes.image) {
+      event.image = changes.image
+      event.imageUpdatedAt = new Date()
+    } else if (changes.image === null) {
       event.image = undefined
       event.imageUpdatedAt = undefined
-    } else if (req.body.image !== undefined) {
-      const imageError = validateImage(req.body.image)
-      if (imageError) {
-        return res.status(400).json({ message: imageError })
-      }
-      event.image = req.body.image
-      event.imageUpdatedAt = new Date()
     }
 
     await event.save()

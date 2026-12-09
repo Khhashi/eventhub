@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import request from "supertest"
 import express from "express"
 import errorHandler from "../middleware/errorHandler.js"
@@ -22,16 +22,18 @@ describe("Error handler", () => {
     expect(res.body.message).toBe("Custom error")
   })
 
-  it("returns 500 and default message", async () => {
+  it("hides details of unexpected errors", async () => {
     const app = express()
 
     app.get("/error", (req, res, next) => {
-      next(new Error())
+      next(new Error("connect ECONNREFUSED mongodb://hemmelig"))
     })
 
     app.use(errorHandler)
 
+    const log = vi.spyOn(console, "error").mockImplementation(() => {})
     const res = await request(app).get("/error")
+    log.mockRestore()
 
     expect(res.status).toBe(500)
     expect(res.body.message).toBe("En intern serverfeil oppstod.")

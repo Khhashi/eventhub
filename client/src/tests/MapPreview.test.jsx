@@ -4,11 +4,11 @@ import { render, screen } from "@testing-library/react"
 import MapPreview from "../components/MapPreview.jsx"
 
 vi.mock("../components/LeafletMap.jsx", () => ({
-  default: ({ coordinates }) => (
+  default: ({ points: [point] }) => (
     <div
       data-testid="leaflet-map"
-      data-latitude={coordinates.latitude}
-      data-longitude={coordinates.longitude}
+      data-latitude={point.latitude}
+      data-longitude={point.longitude}
     />
   ),
 }))

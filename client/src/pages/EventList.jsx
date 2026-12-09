@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react"
+import React, { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import {
   fetchEvents,
@@ -7,10 +7,9 @@ import {
   deleteEvent,
 } from "../api/events"
 import { getMe } from "../api/auth"
-import MapPreview from "../components/MapPreview.jsx"
+import EventsMap from "../components/EventsMap"
 import EventCover from "../components/EventCover"
 import NextEvent from "../components/NextEvent"
-import useMediaQuery from "../hooks/useMediaQuery"
 import {
   attendeeLabel,
   categoryLabel,
@@ -41,7 +40,8 @@ export default function EventList() {
   const [page, setPage] = useState(1)
   const [pendingActions, setPendingActions] = useState(new Set())
   const [mapEventId, setMapEventId] = useState(null)
-  const showMap = useMediaQuery("(min-width: 1080px)")
+  const [focusRequest, setFocusRequest] = useState(null)
+  const mapRef = useRef(null)
   const pageSize = 8
 
   const loadEvents = useCallback(async (isInitialLoad = true) => {
@@ -183,8 +183,6 @@ export default function EventList() {
     setPage(pageCount)
   }
 
-  const mapEvent =
-    paginatedEvents.find((event) => event._id === mapEventId) || paginatedEvents[0]
   const sections = [
     { title: "Kommende", events: paginatedEvents.filter((event) => !isPast(event)) },
     { title: "Tidligere", events: paginatedEvents.filter(isPast) },
@@ -200,13 +198,19 @@ export default function EventList() {
     )
   }
 
+  const showOnMap = (event) => {
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    setMapEventId(event._id)
+    setFocusRequest({ id: event._id })
+    mapRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" })
+  }
+
   const renderEvent = (ev) => {
     const isRegistered = isAttending(ev, user)
     const ownerId = ev.createdBy?._id || ev.createdBy
     const canManage = Boolean(user && (user.role === "admin" || ownerId === user._id))
     const isPending = pendingActions.has(ev._id)
     const canRegister = Boolean(user) && !isPast(ev)
-    const isOnMap = showMap && mapEvent?._id === ev._id
 
     return (
       <li key={ev._id} className="event-tile">
@@ -222,43 +226,34 @@ export default function EventList() {
           <span>{attendeeLabel(ev)}</span>
         </p>
 
-        {(showMap || canRegister || canManage) && (
-          <div className="event-tile__actions">
-            {canRegister && (
+        <div className="event-tile__actions">
+          {canRegister && (
+            <button
+              type="button"
+              className={isRegistered ? "button-secondary" : "button-primary"}
+              onClick={() => handleRegisterToggle(ev)}
+              disabled={isPending}
+            >
+              {isPending ? "Lagrer..." : isRegistered ? "Meld deg av" : "Meld deg på"}
+            </button>
+          )}
+          <button type="button" className="text-button" onClick={() => showOnMap(ev)}>
+            Vis på kartet
+          </button>
+          {canManage && (
+            <>
+              <Link to={`/events/${ev._id}/edit`} className="text-button">Rediger</Link>
               <button
                 type="button"
-                className={isRegistered ? "button-secondary" : "button-primary"}
-                onClick={() => handleRegisterToggle(ev)}
+                className="text-button text-button--danger"
+                onClick={() => handleDelete(ev._id)}
                 disabled={isPending}
               >
-                {isPending ? "Lagrer..." : isRegistered ? "Meld deg av" : "Meld deg på"}
+                Slett
               </button>
-            )}
-            {showMap && (
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => setMapEventId(ev._id)}
-                aria-pressed={isOnMap}
-              >
-                {isOnMap ? "Vises på kartet" : "Vis på kartet"}
-              </button>
-            )}
-            {canManage && (
-              <>
-                <Link to={`/events/${ev._id}/edit`} className="text-button">Rediger</Link>
-                <button
-                  type="button"
-                  className="text-button text-button--danger"
-                  onClick={() => handleDelete(ev._id)}
-                  disabled={isPending}
-                >
-                  Slett
-                </button>
-              </>
-            )}
-          </div>
-        )}
+            </>
+          )}
+        </div>
       </li>
     )
   }
@@ -347,45 +342,47 @@ export default function EventList() {
         </div>
       )}
 
-      {paginatedEvents.length > 0 && (
-        <div className="events-layout">
-          <div>
-            {sections.map((section) => (
-              <section key={section.title} className="event-section">
-                <h2>{section.title}</h2>
-                <ul className="event-grid">{section.events.map(renderEvent)}</ul>
-              </section>
-            ))}
+      {sections.map((section, index) => (
+        <Fragment key={section.title}>
+          <section className="event-section">
+            <h2>{section.title}</h2>
+            <ul className="event-grid">{section.events.map(renderEvent)}</ul>
+          </section>
 
-            {pageCount > 1 && (
-              <nav className="pagination" aria-label="Sideinndeling for arrangementer">
-                <button
-                  type="button"
-                  className="button-secondary"
-                  disabled={page === 1}
-                  onClick={() => setPage((current) => current - 1)}
-                >
-                  Forrige
-                </button>
-                <span>Side {page} av {pageCount}</span>
-                <button
-                  type="button"
-                  className="button-secondary"
-                  disabled={page === pageCount}
-                  onClick={() => setPage((current) => current + 1)}
-                >
-                  Neste
-                </button>
-              </nav>
-            )}
-          </div>
-
-          {showMap && (
-            <aside className="events-map" aria-label={`Kart for ${mapEvent.title}`}>
-              <MapPreview location={mapEvent.location} />
-            </aside>
+          {index === 0 && (
+            <section ref={mapRef} className="map-section" aria-labelledby="map-heading">
+              <h2 id="map-heading">På kartet</h2>
+              <EventsMap
+                events={paginatedEvents}
+                selectedId={mapEventId}
+                onSelect={setMapEventId}
+                focusRequest={focusRequest}
+              />
+            </section>
           )}
-        </div>
+        </Fragment>
+      ))}
+
+      {pageCount > 1 && (
+        <nav className="pagination" aria-label="Sideinndeling for arrangementer">
+          <button
+            type="button"
+            className="button-secondary"
+            disabled={page === 1}
+            onClick={() => setPage((current) => current - 1)}
+          >
+            Forrige
+          </button>
+          <span>Side {page} av {pageCount}</span>
+          <button
+            type="button"
+            className="button-secondary"
+            disabled={page === pageCount}
+            onClick={() => setPage((current) => current + 1)}
+          >
+            Neste
+          </button>
+        </nav>
       )}
     </div>
   )

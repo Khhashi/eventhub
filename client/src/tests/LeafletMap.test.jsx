@@ -1,50 +1,36 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { cleanup, render } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import L from "leaflet"
 import LeafletMap from "../components/LeafletMap.jsx"
 
-const leaflet = vi.hoisted(() => ({
-  map: vi.fn(),
-  tileLayer: vi.fn(),
-  divIcon: vi.fn(),
-  marker: vi.fn(),
-}))
-
-vi.mock("leaflet", () => ({ default: leaflet }))
+const points = [
+  { id: "a", latitude: 59.911, longitude: 10.749, label: "13. des.", title: "Fellestur" },
+  { id: "b", latitude: 60.391, longitude: 5.322, label: "20. des.", title: "Fotball" },
+]
 
 describe("LeafletMap", () => {
   afterEach(() => {
     cleanup()
-    vi.clearAllMocks()
+    vi.restoreAllMocks()
   })
 
-  it("uses OpenStreetMap.de tiles and credits OpenStreetMap contributors", () => {
-    const mapInstance = {
-      remove: vi.fn(),
-      zoomControl: { setPosition: vi.fn() },
-    }
-    leaflet.map.mockReturnValue(mapInstance)
-    leaflet.tileLayer.mockReturnValue({ addTo: vi.fn() })
-    leaflet.divIcon.mockReturnValue({})
-    leaflet.marker.mockReturnValue({
-      addTo: vi.fn().mockReturnThis(),
-      bindPopup: vi.fn(),
-    })
+  it("uses map tiles from Kartverket and credits them", () => {
+    const tileLayer = vi.spyOn(L, "tileLayer")
+    render(<LeafletMap points={points} label="Kart" />)
 
-    render(
-      <LeafletMap
-        coordinates={{ latitude: 60.3913, longitude: 5.3221 }}
-        location="Bergen"
-      />
-    )
+    const [url, options] = tileLayer.mock.calls[0]
+    expect(url).toContain("https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/")
+    expect(options.attribution).toContain("Kartverket")
+    expect(options.zoom2({ z: 9 })).toBe("09")
+  })
 
-    expect(leaflet.tileLayer).toHaveBeenCalledWith(
-      "https://tile.openstreetmap.de/{z}/{x}/{y}.png",
-      expect.objectContaining({
-        attribution: expect.stringContaining("OpenStreetMap"),
-      })
-    )
-    expect(leaflet.tileLayer.mock.calls[0][1].attribution).toContain(
-      "contributors"
-    )
+  it("shows one pin per place and reports which one is clicked", () => {
+    const onSelect = vi.fn()
+    render(<LeafletMap points={points} selectedId="a" onSelect={onSelect} label="Kart" />)
+
+    expect(screen.getByTitle("Fellestur")).toHaveClass("map-pin-anchor--selected")
+    fireEvent.click(screen.getByText("20. des."))
+
+    expect(onSelect).toHaveBeenCalledWith("b")
   })
 })

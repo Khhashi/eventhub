@@ -89,6 +89,17 @@ describe("App", () => {
     expect(sessionStorage.getItem("eventhub:returnTo")).toBeNull()
   })
 
+  it("starter nye sider øverst", async () => {
+    const user = userEvent.setup()
+    renderAt("/events")
+    await screen.findByRole("heading", { level: 1, name: "Arrangementer" })
+
+    document.documentElement.scrollTop = 500
+    await user.click(screen.getByRole("link", { name: "Logg inn" }))
+
+    expect(document.documentElement.scrollTop).toBe(0)
+  })
+
   it("viser 404-siden for ukjente adresser", async () => {
     renderAt("/finnes-ikke")
 

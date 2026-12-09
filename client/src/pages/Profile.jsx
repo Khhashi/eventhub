@@ -4,7 +4,7 @@ import { Link } from "react-router-dom"
 import { XMarkIcon } from "@heroicons/react/24/outline"
 import EventCover from "../components/EventCover"
 import MessagePage from "../components/MessagePage"
-import { formatLongDate, isPast, roleLabel, sortEvents } from "../utils/events"
+import { eventImageUrl, formatLongDate, isPast, roleLabel, sortEvents } from "../utils/events"
 
 const supportedPictureTypes = ["image/jpeg", "image/png", "image/webp"]
 
@@ -18,7 +18,7 @@ function ProfileEvents({ title, events, empty, action }) {
         <ul className="event-rows">
           {sortEvents(events).map((event) => (
             <li key={event._id} className="event-row">
-              <EventCover seed={event.title} muted={isPast(event)} />
+              <EventCover seed={event.title} image={eventImageUrl(event)} muted={isPast(event)} />
               <div>
                 <h3><Link to={`/events/${event._id}`}>{event.title}</Link></h3>
                 <p>{formatLongDate(event.date)}</p>
@@ -187,7 +187,7 @@ export default function Profile() {
             {roleLabel(user.role)}
             {user.email && <>, {user.email}</>}
           </p>
-          <label className="profile-upload button-secondary">
+          <label className="file-button button-secondary">
             {pictureLoading ? "Laster opp..." : "Bytt profilbilde"}
             <input
               type="file"

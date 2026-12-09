@@ -9,7 +9,14 @@ import { getMe } from "../api/auth"
 import MapPreview from "../components/MapPreview.jsx"
 import EventCover from "../components/EventCover"
 import MessagePage from "../components/MessagePage"
-import { attendeeLabel, categoryLabel, formatLongDate, isAttending, isPast } from "../utils/events"
+import {
+  attendeeLabel,
+  categoryLabel,
+  eventImageUrl,
+  formatLongDate,
+  isAttending,
+  isPast,
+} from "../utils/events"
 import { ArrowLeftIcon, CalendarDaysIcon, ShareIcon } from "@heroicons/react/24/outline"
 
 function Person({ person }) {
@@ -167,7 +174,12 @@ export default function EventDetails() {
 
       <div className="detail-grid">
         <div className="detail-cover">
-          <EventCover seed={event.title} muted={isPast(event)} fit="meet" />
+          <EventCover
+            seed={event.title}
+            image={eventImageUrl(event)}
+            muted={isPast(event)}
+            fit="meet"
+          />
         </div>
 
         <div>

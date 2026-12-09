@@ -1,5 +1,6 @@
 import Event from "../models/Event.js"
 import { getIO } from "../socket.js"
+import { parseImage, validateImage } from "../utils/eventImage.js"
 
 export const getEvents = async (req, res) => {
   try {
@@ -36,14 +37,41 @@ export const getEventById = async (req, res) => {
   }
 }
 
+export const getEventImage = async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.id).select("+image")
+    const image = parseImage(event?.image)
+
+    if (!image) {
+      return res.status(404).json({
+        message: "Bildet finnes ikke",
+      })
+    }
+
+    // Adressen inneholder tidspunktet for siste endring, så bildet kan mellomlagres lenge.
+    res.set("Cache-Control", "public, max-age=31536000, immutable")
+    res.set("Cross-Origin-Resource-Policy", "cross-origin")
+    res.type(image.type).send(image.data)
+  } catch {
+    res.status(500).json({
+      message: "Kunne ikke hente bildet",
+    })
+  }
+}
+
 export const createEvent = async (req, res) => {
   try {
-    const { title, description, date, location, category } = req.body
+    const { title, description, date, location, category, image } = req.body
 
     if (!title || !description || !date || !location || !category) {
       return res.status(400).json({
         message: "Alle felt må fylles ut",
       })
+    }
+
+    const imageError = image ? validateImage(image) : null
+    if (imageError) {
+      return res.status(400).json({ message: imageError })
     }
 
     const existing = await Event.findOne({ title })
@@ -59,6 +87,7 @@ export const createEvent = async (req, res) => {
       date,
       location,
       category,
+      ...(image && { image, imageUpdatedAt: new Date() }),
       createdBy: req.user._id,
       attendees: [],
     })
@@ -78,7 +107,8 @@ export const createEvent = async (req, res) => {
 
 export const updateEvent = async (req, res) => {
   try {
-    const event = await Event.findById(req.params.id)
+    // Bildet må være hentet for at Mongoose skal slette det når det fjernes.
+    const event = await Event.findById(req.params.id).select("+image")
 
     if (!event) {
       return res.status(404).json({
@@ -107,6 +137,19 @@ export const updateEvent = async (req, res) => {
       if (req.body[field] !== undefined) {
         event[field] = req.body[field]
       }
+    }
+
+    // Utelatt bilde betyr uendret, null betyr fjernet.
+    if (req.body.image === null) {
+      event.image = undefined
+      event.imageUpdatedAt = undefined
+    } else if (req.body.image !== undefined) {
+      const imageError = validateImage(req.body.image)
+      if (imageError) {
+        return res.status(400).json({ message: imageError })
+      }
+      event.image = req.body.image
+      event.imageUpdatedAt = new Date()
     }
 
     await event.save()

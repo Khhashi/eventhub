@@ -135,6 +135,62 @@ describe("Events", () => {
     expect(res.status).toBe(200)
   })
 
+  it("stores, serves, protects and removes an event image", async () => {
+    const image = `data:image/png;base64,${Buffer.from("test-image").toString("base64")}`
+    const asOrganizer = (req) => req.set("Authorization", `Bearer ${organizerToken}`)
+
+    const created = await asOrganizer(request(app).post("/api/events")).send({
+      title: "Image Event",
+      description: "Description",
+      date: new Date(),
+      category: "Tech",
+      location: "Oslo",
+      image,
+    })
+    const url = `/api/events/${created.body._id}`
+
+    expect(created.status).toBe(201)
+    expect(created.body).not.toHaveProperty("image")
+    expect(created.body.imageUpdatedAt).toBeTruthy()
+
+    const list = await request(app).get("/api/events")
+    expect(list.body.every((event) => !("image" in event))).toBe(true)
+
+    const served = await request(app).get(`${url}/image`)
+    expect(served.status).toBe(200)
+    expect(served.headers["content-type"]).toContain("image/png")
+    expect(served.body.toString()).toBe("test-image")
+
+    const forbidden = await request(app)
+      .put(url)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ image: null })
+    expect(forbidden.status).toBe(403)
+
+    await asOrganizer(request(app).put(url)).send({ title: "Image Event 2" })
+    expect((await request(app).get(`${url}/image`)).status).toBe(200)
+
+    const removed = await asOrganizer(request(app).put(url)).send({ image: null })
+    expect(removed.body.imageUpdatedAt).toBeUndefined()
+    expect((await request(app).get(`${url}/image`)).status).toBe(404)
+  })
+
+  it("rejects files that are not supported images", async () => {
+    const res = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${organizerToken}`)
+      .send({
+        title: "Bad Image Event",
+        description: "Description",
+        date: new Date(),
+        category: "Tech",
+        location: "Oslo",
+        image: "data:image/svg+xml;base64,PHN2Zy8+",
+      })
+
+    expect(res.status).toBe(400)
+  })
+
   it("user can register for event", async () => {
     const event = await Event.create({
       title: "Register Event",

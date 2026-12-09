@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from "react"
 import { Link, useParams, useNavigate } from "react-router-dom"
 import { fetchEventById, updateEvent } from "../api/events"
 import AddressAutocomplete from "../components/AddressAutocomplete"
+import { eventImageUrl } from "../utils/events"
+import ImagePicker from "../components/ImagePicker"
 import EventPreview from "../components/EventPreview"
 
 export default function EditEvent() {
@@ -53,10 +55,8 @@ export default function EditEvent() {
   }, [load])
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    })
+    const { name, value } = e.target
+    setForm((current) => ({ ...current, [name]: value }))
   }
 
   const handleSubmit = async (e) => {
@@ -76,8 +76,12 @@ export default function EditEvent() {
 
       navigate("/events")
 
-    } catch {
-      setError("Du må være innlogget og eie arrangementet for å redigere det.")
+    } catch (err) {
+      setError(
+        err.response?.status === 400
+          ? err.response.data.message
+          : "Du må være innlogget og eie arrangementet for å redigere det."
+      )
     }
 
     setLoading(false)
@@ -112,6 +116,9 @@ export default function EditEvent() {
     )
   }
 
+  // Udefinert betyr at bildet ikke er endret, null at det er fjernet.
+  const currentImage = form.image === undefined ? eventImageUrl(form) : form.image
+
   return (
     <div className="page form-page">
       <div>
@@ -142,6 +149,11 @@ export default function EditEvent() {
             value={form.description}
             onChange={handleChange}
             required
+          />
+
+          <ImagePicker
+            image={currentImage}
+            onChange={(image) => setForm((current) => ({ ...current, image }))}
           />
 
           <label htmlFor="edit-date">Dato</label>
@@ -206,6 +218,7 @@ export default function EditEvent() {
       <aside className="form-page__preview">
         <EventPreview
           title={form.title}
+          image={currentImage}
           date={form.date}
           location={form.location}
           category={form.category === "Annet" ? form.customCategory : form.category}

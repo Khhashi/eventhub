@@ -1,68 +1,58 @@
-# Security Policy
+# Sikkerhetspolicy
 
-## Reporting a Vulnerability
+## Melde fra om en sårbarhet
 
-If you discover a security vulnerability in Møteplass, please email **security@example.com** with:
+Ikke legg detaljer om sårbarheten i en offentlig issue.
 
-- Description of the vulnerability
-- Steps to reproduce (if applicable)
-- Potential impact
-- Suggested fix (if any)
+1. Bruk **Report a vulnerability** under [Security](https://github.com/Khhashi/eventhub/security), hvis valget er tilgjengelig.
+2. Ellers kan du åpne en issue der du ber om privat kontakt, uten å beskrive sårbarheten.
 
-**Please do not** create a public GitHub issue for security vulnerabilities.
+Ta med hva som kan skje, hvordan det gjenskapes og eventuelt forslag til løsning.
 
-We will acknowledge your email within 48 hours and provide a timeline for fixing the issue.
+## Slik er appen sikret
 
-## Security Practices
+### Innlogging og tilgang
+- JWT lagres i en `httpOnly`-cookie med `SameSite=Lax`, og `Secure` i produksjon
+- Bare tokener signert med HS256 godtas
+- Google-innlogging bruker en engangsverdi (`state`), så svaret bare virker i nettleseren som startet innloggingen
+- Roller og eierskap sjekkes på serveren og kan ikke settes av klienten
+- Passord hashes med bcrypt
+- Etter 10 mislykkede forsøk på en konto fra samme IP-adresse stoppes innlogging i opptil 15 minutter
 
-This project follows these security best practices:
+### Data
+- Type, lengde og dato sjekkes på serveren, og databasespørringer kan ikke sendes inn i innloggingen
+- Opplastede bilder må være JPEG, PNG eller WebP, og innholdet kontrolleres
+- Arrangementsbilder tegnes på nytt i nettleseren, så GPS-posisjon og andre skjulte data ikke følger med
+- E-postadresser vises ikke i offentlige svar og skrives ikke til loggen
+- Uventede feil gir en generell melding. Detaljene blir i serverloggen
 
-### Authentication & Authorization
-- JWT tokens stored in httpOnly cookies (not accessible by JavaScript)
-- Tokens never sent in URLs
-- Server-side authorization checks on all protected endpoints
-- Role-based access control (organizer, admin)
-- Roles set only on server, never trusted from client
+### Nettleser og nettverk
+- `Content-Security-Policy` tillater bare kildene i [`security.js`](server/src/middleware/security.js)
+- `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` og `Strict-Transport-Security`
+- CORS godtar bare kjente domener
+- Høyst 300 endringer per IP-adresse på 15 minutter
 
-### Data Protection
-- Password hashing with bcrypt
-- HTTPS in production
-- Input validation and sanitization
-- Protection against XSS attacks
-- SQL injection prevention via Mongoose
+### Avhengigheter
+Kjør `npm audit` i rotmappen, `server` og `client` før en ny versjon.
 
-### API Security
-- CORS properly configured
-- Rate limiting recommended for production
-- API endpoints require authentication where appropriate
+## Eksterne tjenester
 
-### Dependencies
-- Regular security audits with `npm audit`
-- Prompt updates of vulnerable packages
-- Review of dependency licenses
+| Tjeneste | Brukes til | Får se |
+|---|---|---|
+| Google | Innlogging og profilbilder | At brukeren logger inn |
+| Kartverket | Kart, adresser og stedsnavn | IP-adresse og stedet det søkes etter |
+| OpenStreetMap | Reserve for stedsoppslag | IP-adresse og stedet det søkes etter |
+| Render og MongoDB | Drift og database | Appens data |
 
-## Supported Versions
+## Før produksjon
 
-| Version | Status | Support Until |
-|---------|--------|----------------|
-| 2.0.x   | Current | 2027-11-17 |
-| 1.0.x   | Deprecated | 2026-12-31 |
+- Sett `JWT_SECRET` til en lang, tilfeldig verdi: `openssl rand -hex 32`
+- Sett `NODE_ENV=production`
+- Sett `TRUST_PROXY` til antall proxyer foran appen
 
-## Security Headers
+## Versjoner
 
-Production deployment includes:
-- `Strict-Transport-Security`
-- `X-Content-Type-Options: nosniff`
-- `X-Frame-Options: DENY`
-- `Content-Security-Policy`
-
-## Third-Party Security
-
-- Google OAuth for authentication
-- Render for hosting
-- MongoDB for database
-- All external services use HTTPS
-
-## Questions?
-
-For general security questions, please contact the maintainers privately.
+| Versjon | Status |
+|---|---|
+| 2.x | Får sikkerhetsoppdateringer |
+| 1.x | Får ikke oppdateringer |

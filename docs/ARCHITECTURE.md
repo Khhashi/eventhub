@@ -55,14 +55,14 @@ flowchart LR
     App -->|Mongoose| DB[(MongoDB)]
     App -->|OAuth 2.0| Google[Google-innlogging]
     App <-->|Socket.IO| Bruker
-    Bruker -->|adresseforslag| Kartverket[Kartverket]
-    Bruker -->|kart og stedsoppslag| OSM[OpenStreetMap]
+    Bruker -->|adresseforslag, kart og stedsoppslag| Kartverket[Kartverket]
+    Bruker -->|reserve for stedsoppslag| OSM[OpenStreetMap]
     Cron[cron-job.org] -->|ping| App
 ```
 
 Express serverer både API-et (`/api/*`) og den bygde React-appen (`client/dist`) fra samme tjeneste. Alle andre stier returnerer `index.html`, slik at React Router tar over.
 
-Klienten henter adresseforslag fra Kartverket. Kartforhåndsvisningen bruker OpenStreetMap/Nominatim for stedsoppslag og et innebygd OpenStreetMap-kart. Disse forespørslene gjøres fra nettleseren, separat fra appens API.
+Klienten henter adresseforslag fra Kartverket. Kartforhåndsvisningen viser Kartverkets topografiske kart og finner koordinater i Kartverkets adresse- og stedsnavnregistre. OpenStreetMap/Nominatim er reserve for stedsoppslag når Kartverket ikke har treff. Disse forespørslene gjøres fra nettleseren, separat fra appens API.
 
 ## 4. Komponenter og lag
 

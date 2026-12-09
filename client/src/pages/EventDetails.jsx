@@ -14,6 +14,7 @@ import {
   categoryLabel,
   eventImageUrl,
   formatLongDate,
+  formatShortDate,
   isAttending,
   isPast,
 } from "../utils/events"
@@ -251,13 +252,13 @@ export default function EventDetails() {
               </ul>
             )}
           </section>
-
-          <section className="detail-section">
-            <h2>Finn frem</h2>
-            <MapPreview location={event.location} />
-          </section>
         </div>
       </div>
+
+      <section className="map-section">
+        <h2>Finn frem</h2>
+        <MapPreview location={event.location} label={formatShortDate(event.date)} />
+      </section>
     </div>
   )
 }

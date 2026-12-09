@@ -488,19 +488,8 @@ textarea:focus-visible {
 
 /* Arrangementer */
 
-.events-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 40px;
-}
-
-.event-section + .event-section {
-  margin-top: 64px;
-}
-
-.event-section > h2 {
-  margin-bottom: 16px;
+.map-section + .event-section {
+  margin-top: 80px;
 }
 
 .event-grid {
@@ -624,113 +613,173 @@ textarea:focus-visible {
 
 /* Kart */
 
-.events-map {
-  position: sticky;
-  top: 24px;
+.map-section {
+  margin-top: 80px;
 }
 
-.map-preview {
+.event-section > h2,
+.map-section > h2 {
+  margin-bottom: 18px;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  letter-spacing: -0.04em;
+}
+
+.map {
+  position: relative;
   overflow: hidden;
-  border-radius: 20px;
-  background: var(--field);
+  border-radius: 32px;
+  background: #e9e9ee;
+  isolation: isolate;
 }
 
-.map-preview__canvas {
+.map__canvas {
   position: relative;
   z-index: 0;
-  height: 320px;
-  background: #e2e2e9;
+  height: 540px;
 }
 
-.events-map .map-preview__canvas {
-  height: min(58vh, 520px);
-}
-
-.map-preview__map {
+.map__leaflet {
   width: 100%;
   height: 100%;
+  background: #e9e9ee;
   font-family: inherit;
 }
 
-.map-preview__placeholder {
+.map__placeholder {
   display: grid;
   place-content: center;
-  justify-items: center;
-  gap: 8px;
   height: 100%;
-  color: #4b4b58;
+  color: var(--muted);
   font-weight: 500;
 }
 
-.map-preview__pin svg {
-  display: block;
-  width: 30px;
-  height: 30px;
+.map__card {
+  position: absolute;
+  z-index: 1;
+  bottom: 24px;
+  left: 24px;
+  display: grid;
+  gap: 4px;
+  width: 330px;
+  max-height: calc(100% - 48px);
+  padding: 24px;
+  overflow: auto;
+  border-radius: 22px;
+  background: var(--white);
+  color: var(--muted);
 }
 
-.map-preview__location-info {
-  padding: 18px 20px 0;
+.map__event + .map__event {
+  margin-top: 10px;
+}
+
+.map__card p::first-letter {
+  text-transform: uppercase;
+}
+
+.map__title {
+  color: var(--ink);
+  font-size: 1.4rem;
   font-weight: 600;
-}
-
-.map-preview__location {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.map-preview__location svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
+.map__title a {
+  text-decoration: none;
 }
 
-.map-preview__footer {
-  padding: 6px 20px 16px;
+.map__title a:hover {
+  text-decoration: underline;
 }
 
-.map-preview__actions {
+.map__missing {
+  color: var(--red);
+}
+
+.map__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 22px;
-}
-
-.map-preview__link {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  font-weight: 500;
+  gap: 8px 18px;
+  margin-top: 14px;
+  color: var(--ink);
 }
 
-.map-preview__link svg {
-  width: 14px;
-  height: 14px;
+.map__links svg {
+  width: 13px;
+  height: 13px;
+  margin-left: 6px;
 }
 
-.map-marker-wrap {
-  border: 0;
-  background: none;
-}
-
-.map-marker {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 3px solid var(--white);
-  border-radius: 50% 50% 50% 4px;
-  background: var(--blue);
-  transform: rotate(-45deg);
-}
-
-.map-marker__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.map-pin {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  padding: 8px 15px;
+  border-radius: 999px;
   background: var(--white);
+  box-shadow: 0 3px 14px rgb(22 22 60 / 24%);
+  color: var(--ink);
+  font: 600 0.95rem/1.2 "Schibsted Grotesk Variable", sans-serif;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.map-pin::after {
+  position: absolute;
+  bottom: -9px;
+  left: calc(50% - 8px);
+  border: 8px solid transparent;
+  border-top: 10px solid var(--white);
+  border-bottom: 0;
+  content: "";
+}
+
+.map-pin-anchor:hover .map-pin,
+.map-pin-anchor--selected .map-pin {
+  background: var(--blue);
+  color: var(--white);
+}
+
+.map-pin-anchor:hover .map-pin::after,
+.map-pin-anchor--selected .map-pin::after {
+  border-top-color: var(--blue);
+}
+
+.map-pin-anchor:focus-visible {
+  outline: 0;
+}
+
+.map-pin-anchor:focus-visible .map-pin {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.map .leaflet-control-zoom {
+  margin: 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 3px 14px rgb(22 22 60 / 18%);
+}
+
+.map .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  color: var(--ink);
+  font: 500 1.4rem/44px "Schibsted Grotesk Variable", sans-serif;
+}
+
+.map .leaflet-control-zoom a:focus-visible {
+  outline-offset: -4px;
+}
+
+.map .leaflet-control-attribution {
+  padding: 3px 12px;
+  border-radius: 10px 0 0;
 }
 
 /* Detaljside */
@@ -1142,16 +1191,6 @@ textarea:focus-visible {
 
 /* Skjermstørrelser */
 
-@media (min-width: 1080px) {
-  .events-layout {
-    grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 420px);
-  }
-
-  .events-map {
-    margin-top: 42px;
-  }
-}
-
 @media (max-width: 1060px) {
   .navbar__identity {
     display: none;
@@ -1180,6 +1219,27 @@ textarea:focus-visible {
 }
 
 @media (max-width: 760px) {
+  .map-section {
+    margin-top: 60px;
+  }
+
+  .map {
+    border-radius: 28px;
+    background: var(--field);
+  }
+
+  .map__canvas {
+    height: 380px;
+  }
+
+  .map__card {
+    position: static;
+    width: auto;
+    max-height: none;
+    border-radius: 0;
+    background: none;
+  }
+
   .app-layout {
     padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }

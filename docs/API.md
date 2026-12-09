@@ -1,212 +1,104 @@
-# API Documentation
+# API-dokumentasjon
 
-Base URL: `https://eventmeeting-f3eu.onrender.com/api` (Production) or `http://localhost:3000/api` (Development)
+Base-URL: `https://eventmeeting-f3eu.onrender.com/api` (produksjon) eller `http://localhost:3000/api` (lokalt)
 
-## Authentication
+Forespørsler og svar er JSON. Datoer er i ISO 8601-format (UTC).
 
-Most endpoints require a valid JWT token. The token is sent as an `httpOnly` cookie automatically with requests.
+## Innlogging
 
-### Login with Google
-```
-GET /auth/google
-Redirects to Google OAuth login
-```
+Innlogging gir et JWT som varer i 7 dager. Nettleseren får det i en `httpOnly`-cookie etter Google-innlogging. API-et godtar også `Authorization: Bearer <token>`.
 
-### Logout
-```
-POST /auth/logout
-Response: { message: "Logged out successfully" }
-```
+| Metode | Sti | Innlogging | Beskrivelse |
+|---|---|---|---|
+| GET | `/auth/google` | Nei | Sender brukeren til Google |
+| GET | `/auth/google/callback` | Nei | Tar imot svaret fra Google. Krever `state` fra samme nettleser |
+| POST | `/auth/register` | Nei | `{ name, email, password }`. Passordet må ha minst 8 tegn |
+| POST | `/auth/login` | Nei | `{ email, password }` |
+| POST | `/auth/logout` | Nei | Sletter cookien. Svarer `204` |
+| GET | `/auth/me` | Ja | Innlogget bruker: `_id`, `name`, `email`, `role`, `picture` |
+| GET | `/auth/profile` | Ja | `{ user, createdEvents, registeredEvents }` |
+| PUT | `/auth/profile/picture` | Ja | `{ picture }`, se [Bilder](#bilder) |
+| DELETE | `/auth/profile/picture` | Ja | Fjerner profilbildet. Svarer `204` |
 
-## Events API
+`register` og `login` svarer med `_id`, `name`, `email`, `role`, `picture` og `token`.
 
-### Get All Events
-```
-GET /events
-Query Parameters:
-  - category: string (optional)
-  - date: string (optional, ISO 8601 format)
-  - search: string (optional)
+## Arrangementer
 
-Response:
-{
-  "events": [
-    {
-      "_id": "ObjectId",
-      "title": "Event Title",
-      "description": "Event description",
-      "date": "2026-11-17T19:00:00Z",
-      "location": "Oslo",
-      "category": "sports",
-      "createdBy": { "_id": "UserId", "name": "Creator Name" },
-      "attendees": [{ "_id": "UserId", "name": "Attendee Name" }],
-      "createdAt": "2026-11-17T10:00:00Z",
-      "updatedAt": "2026-11-17T10:00:00Z"
-    }
-  ]
-}
-```
+| Metode | Sti | Krever | Beskrivelse |
+|---|---|---|---|
+| GET | `/events` | Ingenting | Liste med alle arrangementer, sortert på dato |
+| GET | `/events/:id` | Ingenting | Ett arrangement |
+| GET | `/events/:id/image` | Ingenting | Bildefilen, eller `404` når arrangementet ikke har bilde |
+| POST | `/events` | `organizer` eller `admin` | Oppretter. Svarer `201` |
+| PUT | `/events/:id` | Arrangøren eller `admin` | Endrer feltene som sendes inn |
+| DELETE | `/events/:id` | Arrangøren eller `admin` | Sletter |
+| POST | `/events/:id/register` | Innlogging | Melder på |
+| POST | `/events/:id/unregister` | Innlogging | Melder av |
 
-### Get Event by ID
-```
-GET /events/:id
+### Eksempel på et arrangement
 
-Response:
-{
-  "event": { ... }
-}
-```
-
-### Get Event Image
-```
-GET /events/:id/image
-
-Response: the image file, or 404 when the event has no image.
-Events with an image have an "imageUpdatedAt" timestamp.
-```
-
-### Create Event (Requires Authentication)
-```
-POST /events
-Headers: Authorization required (JWT cookie)
-
-Body:
-{
-  "title": "Event Title",
-  "description": "Event description",
-  "date": "2026-11-17T19:00:00Z",
-  "location": "Oslo",
-  "category": "sports",
-  "image": "data:image/jpeg;base64,..." (optional, JPEG/PNG/WebP, max 2 MB)
-}
-
-Response: { "event": { ... } }
-```
-
-### Update Event (Requires Authentication & Ownership)
-```
-PUT /events/:id
-Headers: Authorization required
-
-Body: (All fields optional)
-{
-  "title": "New Title",
-  "description": "New description",
-  "date": "2026-11-18T19:00:00Z",
-  "location": "New Location",
-  "category": "music",
-  "image": "data:image/jpeg;base64,..." (omit to keep the image, null to remove it)
-}
-
-Response: { "event": { ... } }
-```
-
-### Delete Event (Requires Authentication & Ownership)
-```
-DELETE /events/:id
-
-Response: { message: "Event deleted successfully" }
-```
-
-## Registration API
-
-### Register for Event (Requires Authentication)
-```
-POST /events/:id/register
-
-Response: { "event": { ... } }
-```
-
-### Unregister from Event (Requires Authentication)
-```
-POST /events/:id/unregister
-
-Response: { "event": { ... } }
-```
-
-## User API
-
-### Get Current User (Requires Authentication)
-```
-GET /users/me
-
-Response:
-{
-  "user": {
-    "_id": "UserId",
-    "name": "User Name",
-    "email": "user@example.com",
-    "picture": "https://...",
-    "role": "organizer",
-    "createdAt": "2026-11-17T10:00:00Z"
-  }
-}
-```
-
-### Update User Profile (Requires Authentication)
-```
-PUT /users/me
-
-Body:
-{
-  "name": "New Name",
-  "picture": "https://...",
-  "theme": "dark"
-}
-
-Response: { "user": { ... } }
-```
-
-## Error Responses
-
-### 400 Bad Request
 ```json
-{ "message": "Invalid input" }
+{
+  "_id": "507f1f77bcf86cd799439011",
+  "title": "Fellestur i marka",
+  "description": "Ta med niste og gode sko.",
+  "date": "2026-12-14T00:00:00.000Z",
+  "location": "Karl Johans gate 1, 0154 Oslo",
+  "category": "Friluft",
+  "imageUpdatedAt": "2026-12-09T22:42:04.823Z",
+  "createdBy": { "_id": "...", "name": "Arrangør", "picture": "..." },
+  "attendees": [{ "_id": "...", "name": "Deltaker", "picture": "..." }],
+  "createdAt": "2026-12-09T22:42:04.823Z",
+  "updatedAt": "2026-12-09T22:42:04.823Z"
+}
 ```
 
-### 401 Unauthorized
-```json
-{ "message": "Authentication required" }
-```
+`imageUpdatedAt` finnes bare når arrangementet har bilde. Legg tidspunktet til adressen, for eksempel `/events/:id/image?v=1796856124823`, så hentes et nytt bilde når det er byttet.
 
-### 403 Forbidden
-```json
-{ "message": "Not authorized to perform this action" }
-```
+### Felter ved opprettelse og endring
 
-### 404 Not Found
-```json
-{ "message": "Resource not found" }
-```
+| Felt | Krav |
+|---|---|
+| `title` | Tekst, maks 120 tegn. Må være unik ved opprettelse |
+| `description` | Tekst, maks 5000 tegn |
+| `date` | Gyldig dato |
+| `location` | Tekst, maks 200 tegn |
+| `category` | Tekst, maks 60 tegn. Appen bruker `Music`, `Tech`, `Sports` eller egen tekst |
+| `image` | Valgfritt. Ved endring: utelat feltet for å beholde bildet, send `null` for å fjerne det |
 
-### 500 Server Error
-```json
-{ "message": "Internal server error" }
-```
+### Bilder
 
-## Real-Time Events (WebSocket)
+Bilder sendes som data-URL: `data:image/jpeg;base64,...`. JPEG, PNG og WebP godtas, opptil 2 MB. Serveren sjekker at innholdet stemmer med filtypen.
 
-Socket.IO connection: `socket.on('eventRegistrationUpdated', (event) => {})`
+## Feil
 
-Events emitted:
-- `eventRegistrationUpdated` - When user registers/unregisters for an event
-- `eventCreated` - When a new event is created
-- `eventUpdated` - When an event is updated
-- `eventDeleted` - When an event is deleted
+Alle feil har formen `{ "message": "..." }`.
 
-## Rate Limiting
+| Status | Betyr |
+|---|---|
+| 400 | Noe i forespørselen er ugyldig |
+| 401 | Ikke innlogget, eller innloggingen er utløpt |
+| 403 | Mangler tilgang, eller forespørselen kommer fra et ukjent nettsted |
+| 404 | Finnes ikke |
+| 429 | For mange forespørsler |
+| 500 | Uventet feil på serveren |
 
-Production deployment includes rate limiting to prevent abuse:
-- 100 requests per 15 minutes per IP address
-- 50 requests per 15 minutes per authenticated user
+## Grenser
 
-## Pagination
+Grensene gjelder per 15 minutter:
 
-Large result sets support pagination:
-```
-GET /events?page=1&limit=20
-```
+- 10 mislykkede innlogginger per IP-adresse og e-post
+- 300 endringer (`POST`, `PUT`, `DELETE`) per IP-adresse
 
-## Timestamps
+Lesing er ikke begrenset.
 
-All timestamps are in ISO 8601 format (UTC).
+## Sanntid
+
+Socket.IO krever innlogging. Serveren sender disse hendelsene til alle tilkoblede:
+
+| Hendelse | Innhold |
+|---|---|
+| `eventCreated` | Arrangementet |
+| `eventUpdated` | Arrangementet |
+| `eventDeleted` | ID-en til arrangementet |
+| `eventRegistrationUpdated` | Arrangementet med påmeldte |

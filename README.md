@@ -14,38 +14,45 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 
 ## Grensesnitt
 
+<img src="docs/media/forside.png" alt="Forsiden med neste arrangement i stort bilde" />
+
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/arrangementer.png" alt="Arrangementsoversikten med søk, filtre og kart" /><br />Arrangementsoversikt</td>
-    <td width="50%"><img src="docs/media/arrangementsdetaljer.png" alt="Detaljside med informasjon om arrangementet og kart" /><br />Arrangementsdetaljer</td>
+    <td width="50%"><img src="docs/media/arrangementer.png" alt="Arrangementer som bildefliser med søk og filtre" /><br />Arrangementer</td>
+    <td width="50%"><img src="docs/media/arrangementsdetaljer.png" alt="Detaljside med bilde, påmelding og deltakere" /><br />Detaljer</td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/media/opprett.png" alt="Skjema for nytt arrangement med forhåndsvisning" /><br />Nytt arrangement</td>
     <td width="50%"><img src="docs/media/innlogging.png" alt="Innloggingsside med knapp for Google-innlogging" /><br />Innlogging</td>
-    <td width="50%"><img src="docs/media/mobil-oversikt.png" alt="Arrangementsoversikten på mobil med navigasjon nederst" /><br />Mobilvisning</td>
   </tr>
 </table>
 
 ### Omvisning på mobil
 
 <p align="center">
-  <img src="docs/media/mobil-omvisning.gif" width="240" alt="Møteplass på mobil: blar i arrangementer, søker, filtrerer, åpner et arrangement med kart, og går til innlogging og profil" />
+  <img src="docs/media/mobil-omvisning.gif" width="240" alt="Møteplass på mobil: blar i arrangementer, søker, åpner et arrangement og går til innlogging" />
 </p>
+
+Skjermbildene viser eksempeldata.
 
 ## Funksjoner
 
 **For alle**
 - Se, søke i og filtrere arrangementer
-- Detaljer, adresse og kart for hvert arrangement
+- Se neste arrangement øverst, med nedtelling
+- Se alle arrangementene samlet på kart fra Kartverket
+- Få veibeskrivelse, legge i kalender og dele
 
 **Med innlogging**
-- Melde seg på/av arrangementer
+- Melde seg på og av
 - Opprette, redigere og slette arrangementer
+- Legge ved eget bilde. Uten bilde vises et stemningsbilde som passer temaet
 - Profil med egne arrangementer og påmeldinger
 - Sanntidsoppdateringer når noen melder seg på
 
 ## Teknologi
 
-React, React Router, Vite · Node.js, Express 5 · MongoDB, Mongoose · Google OAuth 2.0, JWT · Socket.IO · Vitest, Testing Library, Supertest · Render
+React, React Router, Vite, Leaflet · Node.js, Express 5 · MongoDB, Mongoose · Google OAuth 2.0, JWT · Socket.IO · Vitest, Testing Library, Supertest · Render
 
 ## Kjør lokalt
 
@@ -71,7 +78,18 @@ Rediger `server/.env` med dine Google OAuth-verdier, så start:
 npm run dev
 ```
 
-Frontend: `http://localhost:5173` | Backend: `http://localhost:3000` | Tester: `npm test`
+Frontend: `http://localhost:5173` | Backend: `http://localhost:3000`
+
+### Tester
+
+```bash
+npm test                      # alt
+npm test --prefix server      # bare serveren
+npm test --prefix client      # bare klienten
+npm run lint --prefix client
+```
+
+Servertestene laster ned MongoDB første gang de kjøres.
 
 ### Med Docker
 
@@ -86,9 +104,14 @@ Frontend: `http://localhost:5173` | Backend: `http://localhost:3000`
 ## Sikkerhet og arkitektur
 
 - **JWT i httpOnly-cookie** – Tokenet kan ikke leses av JavaScript
-- **Tilgangskontroll på serveren** – Bare arrangøren eller admin kan endre arrangement
-- **Socket.IO krever innlogging** – Bare innloggede får sanntidsoppdateringer
-- **Robust feilhåndtering** – Graceful degradation ved feil (f.eks. ukjent adresse)
+- **Tilgangskontroll på serveren** – Bare arrangøren eller admin kan endre et arrangement
+- **Vernet Google-innlogging** – Svaret fra Google godtas bare i nettleseren som startet innloggingen
+- **Content-Security-Policy** – Nettleseren laster bare innhold fra kildene appen bruker
+- **Grenser for forsøk** – Gjentatte mislykkede innlogginger og store mengder endringer stoppes
+- **Validering** – Serveren sjekker alle felt, og at opplastede bilder faktisk er bilder
+- **Bilder uten skjulte data** – Arrangementsbilder krympes i nettleseren, og GPS-posisjon fjernes
+
+Les mer i [sikkerhetspolicyen](SECURITY.md).
 
 Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for UML-diagrammer og designbeslutninger.
 
@@ -99,3 +122,6 @@ Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for UML-diagrammer og designbesl
 - **[Sikkerhetspolicy](SECURITY.md)** – Rapporter sårbarheter
 - **[Endringslogg](CHANGELOG.md)** – Versjonhistorikk
 - **[Lisens](LICENSE)** – MIT
+- **[Stemningsbilder](client/src/assets/covers/README.md)** – CC0, laget med en bildemodell
+
+Kartdata: © [Kartverket](https://www.kartverket.no/)

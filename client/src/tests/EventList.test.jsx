@@ -44,6 +44,31 @@ describe("EventList", () => {
     expect(screen.getByRole("link", { name: /rediger/i })).toBeInTheDocument()
   })
 
+  it("points to the next event and only offers registration for upcoming events", async () => {
+    const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString()
+    const base = { description: "Hei", location: "Oslo", attendees: [] }
+    fetchEvents.mockResolvedValueOnce([
+      { ...base, _id: "later", title: "Senere", date: inDays(9) },
+      { ...base, _id: "past", title: "Over", date: inDays(-9) },
+      { ...base, _id: "next", title: "Snart", date: inDays(3) },
+    ])
+
+    render(
+      <MemoryRouter>
+        <EventList />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByRole("link", { name: /neste arrangement/i })).toHaveAttribute(
+      "href",
+      "/events/next"
+    )
+    expect(
+      screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)
+    ).toEqual(["Snart", "Senere", "Over"])
+    expect(await screen.findAllByRole("button", { name: "Meld deg på" })).toHaveLength(2)
+  })
+
   it("renders a location map preview for the event", async () => {
     fetchEvents.mockResolvedValueOnce([
       {

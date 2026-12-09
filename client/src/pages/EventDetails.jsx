@@ -8,11 +8,11 @@ import {
 import { getMe } from "../api/auth"
 import MapPreview from "../components/MapPreview.jsx"
 import EventCover from "../components/EventCover"
+import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
 import {
   attendeeLabel,
   categoryLabel,
-  eventImageUrl,
   formatLongDate,
   formatShortDate,
   isAttending,
@@ -67,6 +67,7 @@ export default function EventDetails() {
   if (error) {
     return (
       <MessagePage
+        photo={PAGE_PHOTOS.error}
         title={error}
         text="Det kan være slettet, eller så er lenken feil."
       >
@@ -175,12 +176,8 @@ export default function EventDetails() {
 
       <div className="detail-grid">
         <div className="detail-cover">
-          <EventCover
-            seed={event.title}
-            image={eventImageUrl(event)}
-            muted={isPast(event)}
-            fit="meet"
-          />
+          <EventCover event={event} priority />
+          {!event.imageUpdatedAt && <p className="detail-cover__note">Illustrasjonsbilde</p>}
         </div>
 
         <div>

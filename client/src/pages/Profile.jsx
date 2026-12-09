@@ -3,8 +3,9 @@ import { request } from "../api/http"
 import { Link } from "react-router-dom"
 import { XMarkIcon } from "@heroicons/react/24/outline"
 import EventCover from "../components/EventCover"
+import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
-import { eventImageUrl, formatLongDate, isPast, roleLabel, sortEvents } from "../utils/events"
+import { formatLongDate, roleLabel, sortEvents } from "../utils/events"
 
 const supportedPictureTypes = ["image/jpeg", "image/png", "image/webp"]
 
@@ -18,7 +19,7 @@ function ProfileEvents({ title, events, empty, action }) {
         <ul className="event-rows">
           {sortEvents(events).map((event) => (
             <li key={event._id} className="event-row">
-              <EventCover seed={event.title} image={eventImageUrl(event)} muted={isPast(event)} />
+              <EventCover event={event} />
               <div>
                 <h3><Link to={`/events/${event._id}`}>{event.title}</Link></h3>
                 <p>{formatLongDate(event.date)}</p>
@@ -72,6 +73,7 @@ export default function Profile() {
   if (isLoggedOut) {
     return (
       <MessagePage
+        photo={PAGE_PHOTOS.profile}
         title="Logg inn for å se profilen din"
         text="Her finner du dine arrangementer og påmeldinger."
       >
@@ -82,7 +84,7 @@ export default function Profile() {
 
   if (error) {
     return (
-      <MessagePage title="En feil oppstod" text={error}>
+      <MessagePage photo={PAGE_PHOTOS.error} title="En feil oppstod" text={error}>
         <button type="button" onClick={() => load()} className="button-primary">
           Prøv igjen
         </button>

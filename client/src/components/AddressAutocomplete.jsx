@@ -116,7 +116,8 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
           setDismissed(false)
         }}
         onKeyDown={handleKeyDown}
-        role="searchbox"
+        role="combobox"
+        aria-expanded={focused && !dismissed && (loading || suggestions.length > 0)}
         aria-activedescendant={activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined}
         onBlur={() => {
           blurTimeout.current = window.setTimeout(() => setFocused(false), 150)
@@ -130,14 +131,15 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
 
       {error && <div className="address-suggestion-status" role="status">{error}</div>}
       {focused && !dismissed && (loading || suggestions.length > 0) && (
-        <div id={`${id}-suggestions`} className="address-suggestions" role="group" aria-label="Adresseforslag">
+        <div id={`${id}-suggestions`} className="address-suggestions" role="listbox">
           {loading && <div className="address-suggestion-status">Søker etter adresser...</div>}
           {suggestions.map((suggestion, index) => (
             <button
               key={suggestion.adresseid}
               id={`${id}-option-${index}`}
               type="button"
-              aria-current={index === activeIndex ? "true" : undefined}
+              role="option"
+              aria-selected={index === activeIndex}
               className={
                 index === activeIndex
                   ? "address-suggestion address-suggestion--active"

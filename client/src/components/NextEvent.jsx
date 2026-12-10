@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import EventCover from "./EventCover"
 import EventLink from "./EventLink"
 import PhotoSlides from "./PhotoSlides"
@@ -12,7 +13,7 @@ const countdown = (date) => {
 }
 
 // Fyller toppen av forsiden. Menyen legger seg oppå bildet (se .navbar i index.css).
-export default function NextEvent({ event }) {
+export default function NextEvent({ event, user }) {
   return (
     <section
       className="next-event"
@@ -36,10 +37,16 @@ export default function NextEvent({ event }) {
                 <p>{event.location}</p>
               </>
             ) : (
-              <p>Velg «Opprett» i menyen for å lage det neste.</p>
+              <p>Ingen kommende arrangementer ennå.</p>
             )}
           </div>
-          {event && <EventLink event={event} className="button-secondary">Se arrangementet</EventLink>}
+          {event ? (
+            <EventLink event={event} className="button-secondary">Se arrangementet</EventLink>
+          ) : (
+            <Link to="/create" className="button-secondary">
+              {user ? "Opprett arrangement" : "Logg inn for å opprette"}
+            </Link>
+          )}
         </div>
       </div>
     </section>

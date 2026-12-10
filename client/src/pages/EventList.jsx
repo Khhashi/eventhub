@@ -289,7 +289,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
 
   return (
     <>
-      {(!loadError || events.length > 0) && <NextEvent event={nextEvent} />}
+      {(!loadError || events.length > 0) && <NextEvent event={nextEvent} user={user} />}
 
       <section className="list-band" aria-label="Søk og filtrer">
         <div className="list-heading">

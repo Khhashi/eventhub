@@ -3,10 +3,15 @@ import { getCoverPhoto, photoPosition } from "../utils/cover"
 import { eventImageUrl, isPast } from "../utils/events"
 
 // Viser arrangementets eget bilde, eller et stemningsbilde når det mangler eller ikke kan lastes.
-export default function EventCover({ event, image = eventImageUrl(event), priority = false, children }) {
+export default function EventCover({
+  event,
+  image = eventImageUrl(event),
+  photo = getCoverPhoto(event),
+  priority = false,
+  children,
+}) {
   const [failedImage, setFailedImage] = useState(null)
   const ownImage = image && image !== failedImage ? image : null
-  const photo = getCoverPhoto(event)
   const isMuted = Boolean(event.date) && isPast(event)
 
   return (

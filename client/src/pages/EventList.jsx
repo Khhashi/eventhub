@@ -8,6 +8,7 @@ import {
   deleteEvent,
 } from "../api/events"
 import { getMe } from "../api/auth"
+import Avatars from "../components/Avatars"
 import EventsMap from "../components/EventsMap"
 import EventCover from "../components/EventCover"
 import EventLink from "../components/EventLink"
@@ -17,6 +18,7 @@ import animateUpdate from "../utils/animateUpdate"
 import {
   attendeeLabel,
   categoryLabel,
+  daysUntil,
   formatLongDate,
   isAttending,
   isPast,
@@ -26,6 +28,7 @@ import { createSocket } from "../api/socket"
 
 const DATE_FILTERS = [
   { value: "all", label: "Alle" },
+  { value: "week", label: "7 dager", description: "Neste 7 dager" },
   { value: "upcoming", label: "Kommende" },
   { value: "past", label: "Tidligere" },
 ]
@@ -112,7 +115,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
         setMessage({ type: "success", text: `Du er meldt av ${ev.title}.` })
       } else {
         await registerForEvent(ev._id)
-        setMessage({ type: "success", text: `Du er påmeldt ${ev.title}.` })
+        setMessage({ type: "success", text: `Du er påmeldt ${ev.title}.`, celebrate: true })
       }
 
       await loadEvents(false)
@@ -161,8 +164,12 @@ export default function EventList({ initialEvents = null, onLoad }) {
       .toLowerCase()
       .includes(search.toLowerCase())
     const matchesCategory = category === "all" || event.category === category
-    const matchesDate =
-      dateFilter === "all" || (dateFilter === "past") === isPast(event)
+    const matchesDate = {
+      all: true,
+      week: !isPast(event) && daysUntil(event.date) <= 7,
+      upcoming: !isPast(event),
+      past: isPast(event),
+    }[dateFilter]
 
     return matchesSearch && matchesCategory && matchesDate
   })
@@ -225,6 +232,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
       >
         <div className="event-tile__media">
           <EventCover event={ev} />
+          <span className="category-tag">{categoryLabel(ev.category)}</span>
           <div className="event-tile__text">
             <p>{formatLongDate(ev.date)}</p>
             <h3 className="event-tile__title"><EventLink event={ev}>{ev.title}</EventLink></h3>
@@ -232,7 +240,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
           </div>
         </div>
         <p className="event-tile__facts">
-          <span>{categoryLabel(ev.category)}</span>
+          <Avatars people={ev.attendees} />
           <span>{attendeeLabel(ev)}</span>
         </p>
 
@@ -272,14 +280,15 @@ export default function EventList({ initialEvents = null, onLoad }) {
     <>
       {(!loadError || events.length > 0) && <NextEvent event={nextEvent} />}
 
-      <div className="page">
+      <section className="list-band" aria-label="Søk og filtrer">
         <div className="list-heading">
           <h1>Arrangementer</h1>
           <div className="segmented" role="group" aria-label="Filtrer på dato">
-            {DATE_FILTERS.map(({ value, label }) => (
+            {DATE_FILTERS.map(({ value, label, description }) => (
               <button
                 key={value}
                 type="button"
+                aria-label={description}
                 aria-pressed={dateFilter === value}
                 onClick={() =>
                   animateUpdate(() => {
@@ -340,8 +349,9 @@ export default function EventList({ initialEvents = null, onLoad }) {
             Oppdater
           </button>
         </div>
+      </section>
 
-
+      <div className="page">
         {loadError && (
           <div className="message message--error" role="status" aria-live="polite">
             {loadError}

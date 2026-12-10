@@ -755,6 +755,11 @@ textarea:focus-visible {
   padding: 8px 18px;
 }
 
+.event-row__waiting {
+  color: var(--blue-deep);
+  font-weight: 600;
+}
+
 .event-row {
   position: relative;
   display: grid;

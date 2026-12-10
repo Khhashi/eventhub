@@ -43,6 +43,7 @@ export default function EditEvent() {
           : "",
         date: event.date?.split("T")[0] || "",
         time: event.time || "",
+        capacity: event.capacity || "",
       })
       setSavedImage(eventImageUrl(event))
       setNewImage(undefined)
@@ -74,6 +75,7 @@ export default function EditEvent() {
 
     try {
       const { customCategory, ...eventData } = form
+      eventData.capacity = form.capacity ? Number(form.capacity) : null
       if (form.category || customCategory) {
         eventData.category = form.category === "Annet" ? customCategory : form.category
       } else {
@@ -192,6 +194,19 @@ export default function EditEvent() {
           <AddressAutocomplete
             id="edit-location"
             value={form.location}
+            onChange={handleChange}
+          />
+
+          <label htmlFor="edit-capacity">Antall plasser (valgfritt)</label>
+          <input
+            id="edit-capacity"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            max="10000"
+            name="capacity"
+            placeholder="Plass til alle"
+            value={form.capacity}
             onChange={handleChange}
           />
 

@@ -387,8 +387,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
             </section>
 
             {index === 0 && (
-              <section ref={mapRef} className="map-section" aria-labelledby="map-heading">
-                <h2 id="map-heading">På kartet</h2>
+              <section ref={mapRef} className="map-section" aria-label="Kart over arrangementer">
                 <EventsMap
                   events={paginatedEvents}
                   selectedId={mapEventId}

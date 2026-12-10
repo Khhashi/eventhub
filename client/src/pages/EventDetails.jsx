@@ -10,6 +10,7 @@ import MapPreview from "../components/MapPreview.jsx"
 import Toast from "../components/Toast"
 import EventCover from "../components/EventCover"
 import { createCalendarFile } from "../utils/calendar"
+import { pinImages } from "../utils/map"
 import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
 import {
@@ -242,7 +243,7 @@ export default function EventDetails() {
 
         <section className="map-section">
           <h2>Finn frem</h2>
-          <MapPreview location={event.location} label={formatShortDate(event.date)} />
+          <MapPreview location={event.location} label={formatShortDate(event.date)} images={pinImages(event)} />
         </section>
 
         <Toast message={message} onClose={closeMessage} />

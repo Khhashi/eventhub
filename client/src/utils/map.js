@@ -1,4 +1,5 @@
-import { formatShortDate } from "./events"
+import { getCoverPhoto } from "./cover"
+import { eventImageUrl, formatShortDate } from "./events"
 
 export const lookupStatus = (location, result) => {
   if (!location) return "Ingen adresse er oppgitt"
@@ -22,9 +23,13 @@ export const groupByPlace = (events, results) => {
   return [...groups.values()]
 }
 
+// Markøren viser bildet til arrangementet, med et stemningsbilde i reserve.
+export const pinImages = (event) => [eventImageUrl(event), getCoverPhoto(event)].filter(Boolean)
+
 export const toPoint = ({ id, coordinates, events }) => ({
   id,
   ...coordinates,
   label: events.length === 1 ? formatShortDate(events[0].date) : `${events.length} arrangementer`,
+  images: pinImages(events[0]),
   title: events.map((event) => event.title).join(", "),
 })

@@ -1,7 +1,18 @@
+export const CATEGORY_OPTIONS = [
+  { value: "Music", label: "Musikk" },
+  { value: "Tech", label: "Teknologi" },
+  { value: "Sports", label: "Sport" },
+  { value: "Familieaktivitet", label: "Familieaktivitet" },
+  { value: "Nettverk", label: "Nettverk" },
+  { value: "Annet", label: "Annet" },
+]
+
 const CATEGORY_LABELS = {
   Music: "Musikk",
   Tech: "Teknologi",
   Sports: "Sport",
+  Familieaktivitet: "Familieaktivitet",
+  Nettverk: "Nettverk",
 }
 
 const ROLE_LABELS = {

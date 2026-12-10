@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Nytt design på alle sidene, med toppmeny og neste arrangement øverst
+- Eget bilde på arrangementer
+- Stemningsbilder som velges ut fra tittel og kategori
+- Ett kart i full bredde med alle arrangementene i listen
+
+### Changed
+- Kart, adresser og stedsnavn hentes fra Kartverket
+- Påmeldingsknappen vises ikke for arrangementer som er over
+- Nye passord må ha minst 8 tegn
+- API-dokumentasjonen beskriver nå de faktiske endepunktene
+
+### Fixed
+- Nye sider åpnes øverst
+- Ugyldige ID-er gir 404 i stedet for serverfeil
+
+### Security
+- Content-Security-Policy er slått på
+- Google-innlogging er vernet med `state`
+- Grenser for mislykkede innlogginger og endringer
+- Strengere validering av felter og bilder
+- Pakker med kjente sårbarheter er oppdatert
+
 ## [2.0.0] - 2026-11-17
 
 ### Added

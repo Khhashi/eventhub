@@ -254,6 +254,31 @@ describe("Events", () => {
     expect((await update("")).body.time).toBe("")
   })
 
+  it("keeps the order of registrations, so the next in line gets a free spot", async () => {
+    const event = await Event.create({
+      title: "Small Event",
+      description: "Description",
+      date: new Date(),
+      category: "Art",
+      location: "Trondheim",
+      capacity: 1,
+      createdBy: organizer._id,
+    })
+    const send = (action, token) =>
+      request(app)
+        .post(`/api/events/${event._id}/${action}`)
+        .set("Authorization", `Bearer ${token}`)
+    const ids = (res) => res.body.attendees.map((attendee) => attendee._id)
+
+    await send("register", userToken)
+    const full = await send("register", organizerToken)
+    expect(full.body.capacity).toBe(1)
+    expect(ids(full)).toEqual([user._id.toString(), organizer._id.toString()])
+
+    const freed = await send("unregister", userToken)
+    expect(ids(freed)).toEqual([organizer._id.toString()])
+  })
+
   it("user cannot register for an event that is over", async () => {
     const event = await Event.create({
       title: "Past Event",

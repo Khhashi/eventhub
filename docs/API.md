@@ -60,6 +60,8 @@ Innlogging gir et JWT som varer i 7 dager. Nettleseren får det i en `httpOnly`-
 
 `imageUpdatedAt` finnes bare når arrangementet har bilde. Legg tidspunktet til adressen, for eksempel `/events/:id/image?v=1796856124823`, så hentes et nytt bilde når det er byttet.
 
+`attendees` er i påmeldt rekkefølge. Har arrangementet `capacity`, får de første plass, og resten står på venteliste. Når noen melder seg av, rykker den neste opp.
+
 ### Felter ved opprettelse og endring
 
 | Felt | Krav |
@@ -69,6 +71,7 @@ Innlogging gir et JWT som varer i 7 dager. Nettleseren får det i en `httpOnly`-
 | `date` | Gyldig dato |
 | `time` | Valgfritt. Klokkeslett på stedet, `TT:MM`. Send tom tekst for å fjerne det |
 | `location` | Tekst, maks 200 tegn |
+| `capacity` | Valgfritt. Helt tall fra 1 til 10000. `null` betyr plass til alle |
 | `category` | Tekst, maks 60 tegn. Appen bruker `Music`, `Tech`, `Sports` eller egen tekst |
 | `image` | Valgfritt. Ved endring: utelat feltet for å beholde bildet, send `null` for å fjerne det |
 

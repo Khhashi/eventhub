@@ -58,11 +58,31 @@ export const eventImageUrl = (event) =>
     ? `${import.meta.env.VITE_API_URL || ""}/api/events/${event._id}/image?v=${Date.parse(event.imageUpdatedAt)}`
     : null
 
+// Serveren har påmeldingene i rekkefølge. De første får plass, og resten står på venteliste.
+export const splitAttendees = ({ attendees = [], capacity }) => ({
+  going: capacity ? attendees.slice(0, capacity) : attendees,
+  waiting: capacity ? attendees.slice(capacity) : [],
+})
+
+const includesUser = (people, user) =>
+  Boolean(user) && people.some((person) => person === user._id || person._id === user._id)
+
+export const isAttending = (event, user) => includesUser(event.attendees || [], user)
+
+export const isWaiting = (event, user) => includesUser(splitAttendees(event).waiting, user)
+
+const isFull = (event) => Boolean(event.capacity) && splitAttendees(event).going.length >= event.capacity
+
 export const attendeeLabel = (event) => {
-  const count = event.attendees?.length || 0
-  return `${count} ${count === 1 ? "påmeldt" : "påmeldte"}`
+  const { going, waiting } = splitAttendees(event)
+  if (waiting.length > 0) return `Fullt, ${waiting.length} på venteliste`
+  if (isFull(event)) return "Fullt"
+  if (event.capacity) return `${going.length} av ${event.capacity} plasser tatt`
+  return `${going.length} ${going.length === 1 ? "påmeldt" : "påmeldte"}`
 }
 
-export const isAttending = (event, user) =>
-  Boolean(user) &&
-  Boolean(event.attendees?.some((a) => a === user._id || a._id === user._id))
+export const registerLabel = (event, user) => {
+  if (isWaiting(event, user)) return "Forlat ventelisten"
+  if (isAttending(event, user)) return "Meld deg av"
+  return isFull(event) ? "Still deg på venteliste" : "Meld deg på"
+}

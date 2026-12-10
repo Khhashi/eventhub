@@ -67,7 +67,7 @@ export const getEventImage = async (req, res) => {
 
 export const createEvent = async (req, res) => {
   try {
-    const { title, description, date, time, location, category, image } = req.body ?? {}
+    const { title, description, date, time, location, category, capacity, image } = req.body ?? {}
 
     if (!title || !description || !date || !location || !category) {
       return res.status(400).json({
@@ -76,7 +76,7 @@ export const createEvent = async (req, res) => {
     }
 
     const error =
-      validateEvent({ title, description, date, time, location, category }) ||
+      validateEvent({ title, description, date, time, location, category, capacity }) ||
       (image ? validateImage(image) : null)
     if (error) {
       return res.status(400).json({ message: error })
@@ -96,6 +96,7 @@ export const createEvent = async (req, res) => {
       time,
       location,
       category,
+      capacity,
       ...(image && { image, imageUpdatedAt: new Date() }),
       createdBy: req.user._id,
       attendees: [],
@@ -148,6 +149,7 @@ export const updateEvent = async (req, res) => {
       "time",
       "location",
       "category",
+      "capacity",
     ]
 
     for (const field of editableFields) {

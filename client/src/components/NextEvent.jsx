@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom"
 import EventCover from "./EventCover"
 import EventLink from "./EventLink"
 import { daysUntil, formatLongDate } from "../utils/events"
@@ -31,14 +30,10 @@ export default function NextEvent({ event }) {
                 <p>{event.location}</p>
               </>
             ) : (
-              <p>Velg dato og sted, så kan folk melde seg på.</p>
+              <p>Velg «Opprett» i menyen for å lage det neste.</p>
             )}
           </div>
-          {event ? (
-            <EventLink event={event} className="button-secondary">Se arrangementet</EventLink>
-          ) : (
-            <Link to="/create" className="button-secondary">Opprett arrangement</Link>
-          )}
+          {event && <EventLink event={event} className="button-secondary">Se arrangementet</EventLink>}
         </div>
       </div>
     </section>

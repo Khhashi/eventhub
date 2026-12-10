@@ -19,6 +19,27 @@ import workshop from "../assets/covers/workshop.webp"
 
 export const PAGE_PHOTOS = { login: hagefest, notFound: fjell, profile: kafe, error: vinter }
 
+// Hvor langt fra venstre motivet ligger. Da viser smale skjermer det samme som brede.
+const FOCUS = new Map([
+  [arbeidsfellesskap, "66%"],
+  [bibliotek, "12%"],
+  [boker, "70%"],
+  [fjell, "92%"],
+  [hagefest, "82%"],
+  [idrettshall, "90%"],
+  [klaer, "32%"],
+  [konsert, "42%"],
+  [marked, "88%"],
+  [sommer, "100%"],
+  [spill, "40%"],
+  [trening, "18%"],
+  [tur, "48%"],
+  [vinter, "62%"],
+  [workshop, "45%"],
+])
+
+export const photoPosition = (photo) => `${FOCUS.get(photo) || "50%"} center`
+
 // Første treff vinner, så de mest bestemte temaene står øverst.
 const THEMES = [
   [/fotball|football|cup/, [fotball]],

@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { getCover } from "../utils/cover"
 
 // Alle formene er tegnet rundt origo, omtrent 160 enheter brede.
@@ -21,23 +22,29 @@ function Shape({ type, fill }) {
   }
 }
 
-// To former som møtes. Der de overlapper blandes fargene.
-export default function EventCover({ seed, muted = false, fit = "slice", children }) {
+// Viser bildet til arrangementet. Uten bilde: to former som møtes, med blandet farge i overlappet.
+export default function EventCover({ seed, image, muted = false, fit = "slice", children }) {
   const cover = getCover(seed)
+  const [failedImage, setFailedImage] = useState(null)
+  const showImage = Boolean(image) && image !== failedImage
 
   return (
     <div
-      className={`cover${muted ? " cover--muted" : ""}`}
+      className={`cover${muted ? " cover--muted" : ""}${showImage ? " cover--image" : ""}`}
       style={{ backgroundColor: cover.background }}
     >
-      <svg viewBox="0 0 320 240" preserveAspectRatio={`xMidYMid ${fit}`} aria-hidden="true">
-        <g transform="translate(112 120)">
-          <g className="cover__left"><Shape type={cover.leftShape} fill={cover.left} /></g>
-        </g>
-        <g transform="translate(208 120)">
-          <g className="cover__right"><Shape type={cover.rightShape} fill={cover.right} /></g>
-        </g>
-      </svg>
+      {showImage ? (
+        <img src={image} alt="" onError={() => setFailedImage(image)} />
+      ) : (
+          <svg viewBox="0 0 320 240" preserveAspectRatio={`xMidYMid ${fit}`} aria-hidden="true">
+            <g transform="translate(112 120)">
+              <g className="cover__left"><Shape type={cover.leftShape} fill={cover.left} /></g>
+            </g>
+            <g transform="translate(208 120)">
+              <g className="cover__right"><Shape type={cover.rightShape} fill={cover.right} /></g>
+            </g>
+          </svg>
+      )}
       {children}
     </div>
   )

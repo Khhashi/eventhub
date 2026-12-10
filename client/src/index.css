@@ -284,10 +284,15 @@ button:disabled {
   isolation: isolate;
 }
 
-.cover svg {
+.cover svg,
+.cover img {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.cover img {
+  object-fit: cover;
 }
 
 .cover__left,
@@ -300,7 +305,8 @@ button:disabled {
   mix-blend-mode: multiply;
 }
 
-.cover--muted svg {
+.cover--muted svg,
+.cover--muted img {
   filter: saturate(0.25) opacity(0.75);
 }
 
@@ -379,7 +385,8 @@ button:disabled {
   border-radius: 0;
 }
 
-.next-event .cover svg {
+.next-event .cover svg,
+.next-event .cover img {
   position: absolute;
   inset: 0;
 }
@@ -767,6 +774,15 @@ textarea:focus-visible {
   border-radius: 32px;
 }
 
+.detail-cover .cover--image {
+  aspect-ratio: auto;
+}
+
+.detail-cover .cover--image img {
+  height: auto;
+  max-height: inherit;
+}
+
 .detail-facts {
   margin: 24px 0 28px;
   font-size: 1.2rem;
@@ -862,6 +878,44 @@ textarea:focus-visible {
 .form-page__preview {
   position: sticky;
   top: 32px;
+}
+
+.image-picker {
+  margin-top: 22px;
+}
+
+.image-picker__label {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.image-picker img {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.form-page .image-picker .button-row {
+  gap: 10px 18px;
+  margin: 0;
+}
+
+.form-page .image-picker .file-button {
+  margin: 0;
+}
+
+.image-picker__hint,
+.image-picker__error {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.image-picker__error {
+  color: var(--red);
 }
 
 .address-autocomplete {
@@ -1039,12 +1093,12 @@ textarea:focus-visible {
   height: 16px;
 }
 
-.profile-upload {
+.file-button {
   position: relative;
   cursor: pointer;
 }
 
-.profile-upload input {
+.file-button input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1052,7 +1106,7 @@ textarea:focus-visible {
   cursor: pointer;
 }
 
-.profile-upload:focus-within {
+.file-button:focus-within {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
@@ -1213,6 +1267,10 @@ textarea:focus-visible {
 
   .next-event__text {
     padding-top: 8px;
+  }
+
+  .next-event:has(.cover--image) .next-event__text {
+    padding-top: 24px;
   }
 
   .next-event__title {

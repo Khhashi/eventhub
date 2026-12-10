@@ -76,7 +76,7 @@ export default function Profile() {
   if (isLoggedOut) {
     return (
       <MessagePage
-        photo={PAGE_PHOTOS.profile}
+        photos={PAGE_PHOTOS.profile}
         title="Logg inn for å se profilen din"
         text="Her finner du dine arrangementer og påmeldinger."
       >
@@ -87,7 +87,7 @@ export default function Profile() {
 
   if (error) {
     return (
-      <MessagePage photo={PAGE_PHOTOS.error} title="En feil oppstod" text={error}>
+      <MessagePage photos={PAGE_PHOTOS.error} title="En feil oppstod" text={error}>
         <button type="button" onClick={() => load()} className="button-primary">
           Prøv igjen
         </button>

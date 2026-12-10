@@ -4,7 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
 import EventCover from "./EventCover"
 import MapFrame from "./MapFrame"
 import useCoordinates from "../hooks/useCoordinates"
-import { formatLongDate } from "../utils/events"
+import { formatWhen } from "../utils/events"
 import { groupByPlace, lookupStatus, toPoint } from "../utils/map"
 
 // Ett kart med alle arrangementene i listen.
@@ -51,7 +51,7 @@ export default function EventsMap({ events, selectedId, onSelect, onShow, focusR
           <EventCover event={event} />
           <div>
             <p className="map__title"><Link to={`/events/${event._id}`}>{event.title}</Link></p>
-            <p>{formatLongDate(event.date)}</p>
+            <p>{formatWhen(event)}</p>
           </div>
         </div>
       ))}

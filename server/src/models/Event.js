@@ -5,6 +5,8 @@ const eventSchema = new mongoose.Schema(
     title: { type: String, required: true },
     description: { type: String, required: true },
     date: { type: Date, required: true },
+    // Klokkeslettet på stedet, f.eks. 18:00. Eldre arrangementer har bare dato.
+    time: { type: String },
     location: { type: String, required: true },
 
     category: { type: String },

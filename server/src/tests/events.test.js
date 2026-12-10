@@ -230,6 +230,30 @@ describe("Events", () => {
     expect(res.status).toBe(400)
   })
 
+  it("saves, changes and clears the time", async () => {
+    const created = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${organizerToken}`)
+      .send({
+        title: "Timed Event",
+        description: "Description",
+        date: "2026-12-20",
+        time: "18:00",
+        location: "Oslo",
+        category: "Music",
+      })
+    const update = (time) =>
+      request(app)
+        .put(`/api/events/${created.body._id}`)
+        .set("Authorization", `Bearer ${organizerToken}`)
+        .send({ time })
+
+    expect(created.status).toBe(201)
+    expect(created.body.time).toBe("18:00")
+    expect((await update("19:30")).body.time).toBe("19:30")
+    expect((await update("")).body.time).toBe("")
+  })
+
   it("user cannot register for an event that is over", async () => {
     const event = await Event.create({
       title: "Past Event",

@@ -131,6 +131,7 @@ classDiagram
         String title
         String description
         Date date
+        String time
         String location
         String category
         String image
@@ -272,6 +273,7 @@ erDiagram
         string title
         string description
         date date
+        string time "lokal tid på stedet"
         string location
         string category
         string image "hentes ikke med i lister"

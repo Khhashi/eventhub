@@ -19,7 +19,7 @@ import {
   attendeeLabel,
   categoryLabel,
   daysUntil,
-  formatLongDate,
+  formatWhen,
   isAttending,
   isPast,
   sortEvents,
@@ -238,7 +238,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
           <EventCover event={ev} />
           <span className="category-tag">{categoryLabel(ev.category)}</span>
           <div className="event-tile__text">
-            <p>{formatLongDate(ev.date)}</p>
+            <p>{formatWhen(ev)}</p>
             <h3 className="event-tile__title"><EventLink event={ev}>{ev.title}</EventLink></h3>
             <p>{ev.location}</p>
           </div>

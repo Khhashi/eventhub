@@ -2,7 +2,7 @@ import EventCover from "./EventCover"
 import EventLink from "./EventLink"
 import PhotoSlides from "./PhotoSlides"
 import { PAGE_PHOTOS } from "../utils/cover"
-import { daysUntil, formatLongDate } from "../utils/events"
+import { daysUntil, formatWhen } from "../utils/events"
 
 const countdown = (date) => {
   const days = daysUntil(date)
@@ -32,7 +32,7 @@ export default function NextEvent({ event }) {
           <div className="next-event__details">
             {event ? (
               <>
-                <p>{formatLongDate(event.date)}</p>
+                <p>{formatWhen(event)}</p>
                 <p>{event.location}</p>
               </>
             ) : (

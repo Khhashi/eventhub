@@ -6,7 +6,7 @@ import EventCover from "../components/EventCover"
 import { prepareImage } from "../utils/image"
 import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
-import { formatLongDate, roleLabel, sortEvents } from "../utils/events"
+import { formatWhen, roleLabel, sortEvents } from "../utils/events"
 
 const supportedPictureTypes = ["image/jpeg", "image/png", "image/webp"]
 // Profilbilder vises i alle lister, så de må være små.
@@ -25,7 +25,7 @@ function ProfileEvents({ title, events, empty, action }) {
               <EventCover event={event} />
               <div>
                 <h3><Link to={`/events/${event._id}`}>{event.title}</Link></h3>
-                <p>{formatLongDate(event.date)}</p>
+                <p>{formatWhen(event)}</p>
                 <p>{event.location}</p>
               </div>
             </li>

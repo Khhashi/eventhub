@@ -1,4 +1,4 @@
-/* Møteplass: hvit flate og stor typografi. Fargene kommer fra arrangementene selv (EventCover). */
+/* Møteplass: hvit flate, stor typografi og bilder. */
 
 :root {
   --ink: #16161d;
@@ -274,40 +274,25 @@ button:disabled {
   text-decoration: underline;
 }
 
-/* Motiv: to former som møtes */
+/* Bilder */
 
 .cover {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   border-radius: 20px;
-  isolation: isolate;
+  background: #e4e4ea;
 }
 
-.cover svg,
 .cover img {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.cover img {
   object-fit: cover;
 }
 
-.cover__left,
-.cover__right {
-  mix-blend-mode: multiply;
-  transition: transform 450ms var(--ease);
-}
-
-.cover svg > g {
-  mix-blend-mode: multiply;
-}
-
-.cover--muted svg,
 .cover--muted img {
-  filter: saturate(0.25) opacity(0.75);
+  filter: grayscale(1) opacity(0.7);
 }
 
 .cover__date {
@@ -322,31 +307,41 @@ button:disabled {
   font-weight: 600;
 }
 
-.event-tile:hover .cover__left,
-.next-event:hover .cover__left {
-  transform: translateX(16px);
-}
-
-.event-tile:hover .cover__right,
-.next-event:hover .cover__right {
-  transform: translateX(-16px);
-}
-
 /* Neste arrangement */
 
 .next-event {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  min-height: 440px;
+  position: relative;
+  display: flex;
+  min-height: clamp(460px, 62vh, 640px);
   overflow: hidden;
   border-radius: 32px;
+  background: var(--ink);
+  color: var(--white);
+  isolation: isolate;
   text-decoration: none;
+}
+
+.next-event .cover {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+/* Holder hvit tekst lesbar også på lyse bilder. */
+.next-event .cover::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(80deg, rgb(12 12 18 / 80%) 20%, rgb(12 12 18 / 52%) 55%, rgb(12 12 18 / 10%));
+  content: "";
 }
 
 .next-event__text {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  width: min(100%, 760px);
   padding: clamp(24px, 4vw, 52px);
 }
 
@@ -356,6 +351,7 @@ button:disabled {
 }
 
 .next-event__title {
+  max-width: 100%;
   margin: auto 0 20px;
   padding-top: 32px;
   font-size: clamp(2.5rem, 6vw, 5.2rem);
@@ -364,7 +360,6 @@ button:disabled {
   line-height: 0.98;
   overflow-wrap: break-word;
   text-wrap: balance;
-  max-width: 100%;
 }
 
 .next-event__details {
@@ -373,44 +368,16 @@ button:disabled {
   font-size: 1.1rem;
 }
 
+.next-event .button-secondary {
+  background: var(--white);
+  color: var(--ink);
+}
+
 .next-event__details span::first-letter,
 .event-tile p::first-letter,
 .event-row p::first-letter,
 .detail-facts p::first-letter {
   text-transform: uppercase;
-}
-
-.next-event .cover {
-  aspect-ratio: auto;
-  border-radius: 0;
-}
-
-.next-event .cover svg,
-.next-event .cover img {
-  position: absolute;
-  inset: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .next-event .cover svg > g:first-child > g {
-    animation: meet-left 900ms var(--ease) backwards;
-  }
-
-  .next-event .cover svg > g:last-child > g {
-    animation: meet-right 900ms var(--ease) backwards;
-  }
-}
-
-@keyframes meet-left {
-  from {
-    transform: translateX(-70px);
-  }
-}
-
-@keyframes meet-right {
-  from {
-    transform: translateX(70px);
-  }
 }
 
 /* Overskrift og filtre */
@@ -515,6 +482,11 @@ textarea:focus-visible {
 
 .event-tile__title a {
   text-decoration: none;
+}
+
+.event-tile__title a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 /* Hele flisen er klikkbar; knappene ligger over. */
@@ -817,19 +789,19 @@ textarea:focus-visible {
 }
 
 .detail-cover .cover {
-  aspect-ratio: 1;
-  max-height: calc(100vh - 48px);
-  width: 100%;
+  aspect-ratio: auto;
   border-radius: 32px;
 }
 
-.detail-cover .cover--image {
-  aspect-ratio: auto;
+.detail-cover img {
+  height: auto;
+  max-height: calc(100vh - 80px);
 }
 
-.detail-cover .cover--image img {
-  height: auto;
-  max-height: inherit;
+.detail-cover__note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .detail-facts {
@@ -1212,9 +1184,8 @@ textarea:focus-visible {
     position: static;
   }
 
-  .detail-cover .cover {
-    aspect-ratio: 4 / 3;
-    max-height: 420px;
+  .detail-cover img {
+    max-height: 460px;
   }
 }
 
@@ -1315,27 +1286,12 @@ textarea:focus-visible {
   }
 
   .next-event {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
+    min-height: 500px;
     border-radius: 28px;
   }
 
-  .next-event .cover {
-    order: -1;
-    height: 230px;
-  }
-
-  .next-event__text {
-    padding-top: 8px;
-  }
-
-  .next-event:has(.cover--image) .next-event__text {
-    padding-top: 24px;
-  }
-
-  .next-event__title {
-    margin: 8px 0 14px;
-    padding: 0;
+  .next-event .cover::after {
+    background: linear-gradient(to top, rgb(12 12 18 / 88%) 30%, rgb(12 12 18 / 50%) 70%, rgb(12 12 18 / 45%));
   }
 
   .list-heading {
@@ -1379,12 +1335,5 @@ textarea:focus-visible {
     width: 120px;
     height: 120px;
     font-size: 3.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cover__left,
-  .cover__right {
-    transition: none;
   }
 }

@@ -5,7 +5,7 @@ import { categoryLabel, formatLongDate, formatShortDate } from "../utils/events"
 export default function EventPreview({ title, image, date, location, category }) {
   return (
     <div className="event-tile" aria-hidden="true">
-      <EventCover seed={title} image={image}>
+      <EventCover event={{ title, category }} image={image} priority>
         <span className="cover__date">{date ? formatShortDate(date) : "Dato"}</span>
       </EventCover>
       <p className="event-tile__title">{title || "Navnet på arrangementet"}</p>

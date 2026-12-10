@@ -1,5 +1,6 @@
 import { useLocation } from "react-router-dom"
 import { loginWithGoogle } from "../api/auth"
+import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
 
 export default function Login() {
@@ -17,6 +18,7 @@ export default function Login() {
 
   return (
     <MessagePage
+      photo={PAGE_PHOTOS.login}
       title="Logg inn for å delta"
       text="Når du er logget inn, kan du melde deg på arrangementer og lage dine egne."
     >

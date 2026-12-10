@@ -12,6 +12,8 @@ import EventsMap from "../components/EventsMap"
 import EventCover from "../components/EventCover"
 import EventLink from "../components/EventLink"
 import NextEvent from "../components/NextEvent"
+import Toast from "../components/Toast"
+import animateUpdate from "../utils/animateUpdate"
 import {
   attendeeLabel,
   categoryLabel,
@@ -42,6 +44,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
   const [mapEventId, setMapEventId] = useState(null)
   const [focusRequest, setFocusRequest] = useState(null)
   const mapRef = useRef(null)
+  const closeMessage = useCallback(() => setMessage(null), [])
   const pageSize = 8
 
   const loadEvents = useCallback(async (isInitialLoad = true) => {
@@ -116,7 +119,6 @@ export default function EventList({ initialEvents = null, onLoad }) {
     } catch (err) {
       console.error("Registrering feilet", err)
       setMessage({ type: "error", text: "Noe gikk galt. Prøv igjen." })
-      setLoadError("Kunne ikke lagre endringen. Viser tidligere data.")
     } finally {
       setPendingActions((prev) => {
         const next = new Set(prev)
@@ -142,7 +144,6 @@ export default function EventList({ initialEvents = null, onLoad }) {
     } catch (err) {
       console.error("Sletting feilet", err)
       setMessage({ type: "error", text: "Kunne ikke slette arrangementet. Prøv igjen." })
-      setLoadError("Kunne ikke lagre endringen. Viser tidligere data.")
     } finally {
       setPendingActions((prev) => {
         const next = new Set(prev)
@@ -216,7 +217,12 @@ export default function EventList({ initialEvents = null, onLoad }) {
     const canRegister = Boolean(user) && !isPast(ev)
 
     return (
-      <li key={ev._id} className="event-tile" data-event-card>
+      <li
+        key={ev._id}
+        className="event-tile"
+        style={{ viewTransitionName: `event-${ev._id}` }}
+        data-event-card
+      >
         <div className="event-tile__media">
           <EventCover event={ev} />
           <div className="event-tile__text">
@@ -275,10 +281,12 @@ export default function EventList({ initialEvents = null, onLoad }) {
                 key={value}
                 type="button"
                 aria-pressed={dateFilter === value}
-                onClick={() => {
-                  setDateFilter(value)
-                  setPage(1)
-                }}
+                onClick={() =>
+                  animateUpdate(() => {
+                    setDateFilter(value)
+                    setPage(1)
+                  })
+                }
               >
                 {label}
               </button>
@@ -306,10 +314,12 @@ export default function EventList({ initialEvents = null, onLoad }) {
                 key={value}
                 type="button"
                 aria-pressed={category === value}
-                onClick={() => {
-                  setCategory(value)
-                  setPage(1)
-                }}
+                onClick={() =>
+                  animateUpdate(() => {
+                    setCategory(value)
+                    setPage(1)
+                  })
+                }
               >
                 {value === "all" ? "Alle kategorier" : categoryLabel(value)}
               </button>
@@ -322,7 +332,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
             Viser {visibleEvents.length} av {events.length} arrangementer
           </p>
           {hasFilters && (
-            <button type="button" className="text-button" onClick={resetFilters}>
+            <button type="button" className="text-button" onClick={() => animateUpdate(resetFilters)}>
               Nullstill
             </button>
           )}
@@ -331,11 +341,6 @@ export default function EventList({ initialEvents = null, onLoad }) {
           </button>
         </div>
 
-        {message && (
-          <div className={`message message--${message.type}`} role="status" aria-live="polite">
-            {message.text}
-          </div>
-        )}
 
         {loadError && (
           <div className="message message--error" role="status" aria-live="polite">
@@ -393,6 +398,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
           </nav>
         )}
       </div>
+      <Toast message={message} onClose={closeMessage} />
     </>
   )
 }

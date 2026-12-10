@@ -18,37 +18,24 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 
 ## Grensesnitt
 
-<img src="docs/media/forside.png" alt="Forsiden med neste arrangement i stort bilde" />
-
 <table>
   <tr>
+    <td width="50%"><img src="docs/media/forside.png" alt="Forsiden med neste arrangement i stort bilde" /><br />Forside</td>
     <td width="50%"><img src="docs/media/arrangementer.png" alt="Arrangementer som bildefliser med søk og filtre" /><br />Arrangementer</td>
-    <td width="50%"><img src="docs/media/arrangementsdetaljer.png" alt="Detaljside med bilde, påmelding og deltakere" /><br />Detaljer</td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/media/arrangementsdetaljer.png" alt="Detaljside med bilde, påmelding og deltakere" /><br />Detaljer</td>
     <td width="50%"><img src="docs/media/opprett.png" alt="Skjema for nytt arrangement med forhåndsvisning" /><br />Nytt arrangement</td>
-    <td width="50%"><img src="docs/media/innlogging.png" alt="Innloggingsside med knapp for Google-innlogging" /><br />Innlogging</td>
   </tr>
 </table>
 
 ### På mobil
 
-<table>
-  <tr>
-    <td width="25%"><img src="docs/media/mobil-forside.png" alt="Forsiden på mobil med neste arrangement" /><br />Forside</td>
-    <td width="25%"><img src="docs/media/mobil-arrangementer.png" alt="Søk, kategorier og arrangementer på mobil" /><br />Arrangementer</td>
-    <td width="25%"><img src="docs/media/mobil-detaljer.png" alt="Detaljside på mobil med fast påmeldingsknapp" /><br />Detaljer</td>
-    <td width="25%"><img src="docs/media/mobil-opprett.png" alt="Skjema for nytt arrangement på mobil" /><br />Nytt arrangement</td>
-  </tr>
-</table>
-
-Alt som kan gjøres på PC, kan også gjøres på mobil. Møteplass kan legges på hjemskjermen og åpnes som en app: velg **Legg til på Hjem-skjerm** i delemenyen i Safari, eller **Legg til på startsiden** i menyen i Chrome.
-
-#### Omvisning
-
 <p align="center">
-  <img src="docs/media/mobil-omvisning.gif" width="240" alt="Møteplass på mobil: blar i arrangementer, søker, åpner et arrangement og går til innlogging" />
+  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Møteplass på mobil: blar i arrangementer, søker, åpner et arrangement og går til innlogging" />
 </p>
+
+Møteplass kan legges på hjemskjermen og åpnes som en app: velg **Legg til på Hjem-skjerm** i delemenyen i Safari, eller **Legg til på startsiden** i menyen i Chrome.
 
 Skjermbildene viser eksempeldata.
 

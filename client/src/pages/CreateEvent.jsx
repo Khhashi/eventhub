@@ -5,18 +5,21 @@ import AddressAutocomplete from "../components/AddressAutocomplete"
 import ImagePicker from "../components/ImagePicker"
 import EventPreview from "../components/EventPreview"
 
+const EMPTY_FORM = {
+  title: "",
+  description: "",
+  date: "",
+  time: "",
+  location: "",
+  capacity: "",
+  category: "",
+  customCategory: "",
+}
+
 export default function CreateEvent() {
   const navigate = useNavigate()
 
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    date: "",
-    time: "",
-    location: "",
-    category: "",
-    customCategory: "",
-  })
+  const [form, setForm] = useState(EMPTY_FORM)
 
   // Bildet holdes utenfor tekstfeltene, så skrevet tekst aldri kan bli brukt som bildeadresse.
   const [image, setImage] = useState(null)
@@ -38,20 +41,13 @@ export default function CreateEvent() {
 
     try {
       const { customCategory, ...eventData } = form
+      eventData.capacity = form.capacity ? Number(form.capacity) : null
       eventData.category = form.category === "Annet" ? customCategory : form.category
       await createEvent(image ? { ...eventData, image } : eventData)
 
       setSuccess("Arrangementet er opprettet.")
 
-      setForm({
-        title: "",
-        description: "",
-        date: "",
-    time: "",
-        location: "",
-        category: "",
-        customCategory: "",
-      })
+      setForm(EMPTY_FORM)
       setImage(null)
 
       setTimeout(() => {
@@ -140,6 +136,19 @@ export default function CreateEvent() {
           <AddressAutocomplete
             id="location"
             value={form.location}
+            onChange={handleChange}
+          />
+
+          <label htmlFor="capacity">Antall plasser (valgfritt)</label>
+          <input
+            id="capacity"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            max="10000"
+            name="capacity"
+            placeholder="Plass til alle"
+            value={form.capacity}
             onChange={handleChange}
           />
 

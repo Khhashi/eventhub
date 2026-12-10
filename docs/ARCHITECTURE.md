@@ -134,6 +134,7 @@ classDiagram
         String time
         String location
         String category
+        Number capacity
         String image
         Date imageUpdatedAt
         ObjectId createdBy
@@ -276,6 +277,7 @@ erDiagram
         string time "lokal tid på stedet"
         string location
         string category
+        number capacity
         string image "hentes ikke med i lister"
         date imageUpdatedAt
         ObjectId createdBy
@@ -332,6 +334,11 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 - *Valg:* Nettsiden har et manifest og ikoner, så den kan legges på hjemskjermen.
 - *Alternativ:* Egne apper for iOS og Android.
 - *Hvorfor:* Én kodebase og samme funksjoner overalt. Appen krever nett, siden påmeldinger må være oppdatert.
+
+**ADR-10: Én liste for påmeldte og venteliste**
+- *Valg:* Påmeldingene lagres i rekkefølge, og de første opp til `capacity` har plass.
+- *Alternativ:* Egen liste for dem som venter.
+- *Hvorfor:* Den neste rykker opp av seg selv når noen melder seg av, og to som melder seg på samtidig kan ikke få samme plass.
 
 ## 9. Testing
 

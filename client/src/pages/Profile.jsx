@@ -6,13 +6,13 @@ import EventCover from "../components/EventCover"
 import { prepareImage } from "../utils/image"
 import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
-import { formatWhen, roleLabel, sortEvents } from "../utils/events"
+import { formatWhen, isWaiting, roleLabel, sortEvents } from "../utils/events"
 
 const supportedPictureTypes = ["image/jpeg", "image/png", "image/webp"]
 // Profilbilder vises i alle lister, så de må være små.
 const PICTURE_SIZE = 400
 
-function ProfileEvents({ title, events, empty, action }) {
+function ProfileEvents({ title, events, empty, action, user }) {
   return (
     <section>
       <h2>{title} ({events.length})</h2>
@@ -27,6 +27,7 @@ function ProfileEvents({ title, events, empty, action }) {
                 <h3><Link to={`/events/${event._id}`}>{event.title}</Link></h3>
                 <p>{formatWhen(event)}</p>
                 <p>{event.location}</p>
+                {isWaiting(event, user) && <p className="event-row__waiting">Du står på venteliste</p>}
               </div>
             </li>
           ))}
@@ -217,6 +218,7 @@ export default function Profile() {
         <ProfileEvents
           title="Påmeldt"
           events={registeredEvents}
+          user={user}
           empty="Du er ikke påmeldt noe ennå."
           action={<Link to="/events">Finn et arrangement</Link>}
         />

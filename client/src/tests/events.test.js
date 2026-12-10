@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatWhen, sortEvents } from "../utils/events"
+import { attendeeLabel, formatWhen, isWaiting, registerLabel, sortEvents } from "../utils/events"
 
 describe("formatWhen", () => {
   it("shows the time when there is one", () => {
@@ -17,5 +17,27 @@ describe("sortEvents", () => {
     ]
 
     expect(sortEvents(events).map((event) => event.title)).toEqual(["Dagen før", "Morgen", "Kveld"])
+  })
+})
+
+describe("waiting list", () => {
+  const [kari, ola, per] = ["kari", "ola", "per"].map((_id) => ({ _id }))
+
+  it("gives the first ones a spot and lets the next in line take over", () => {
+    const full = { capacity: 1, attendees: [kari, ola] }
+    expect(isWaiting(full, kari)).toBe(false)
+    expect(isWaiting(full, ola)).toBe(true)
+    expect(isWaiting({ ...full, attendees: [ola] }, ola)).toBe(false)
+  })
+
+  it.each([
+    [{ attendees: [kari] }, "1 påmeldt", "Meld deg på"],
+    [{ capacity: 2, attendees: [kari] }, "1 av 2 plasser tatt", "Meld deg på"],
+    [{ capacity: 1, attendees: [kari] }, "Fullt", "Still deg på venteliste"],
+    [{ capacity: 1, attendees: [per] }, "Fullt", "Meld deg av"],
+    [{ capacity: 1, attendees: [kari, per] }, "Fullt, 1 på venteliste", "Forlat ventelisten"],
+  ])("describes %o", (event, label, action) => {
+    expect(attendeeLabel(event)).toBe(label)
+    expect(registerLabel(event, per)).toBe(action)
   })
 })

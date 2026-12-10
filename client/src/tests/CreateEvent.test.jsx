@@ -42,6 +42,8 @@ describe("CreateEvent", () => {
     expect(screen.getByText("lørdag 14. februar 2026 kl. 18:30")).toBeInTheDocument()
     await user.type(screen.getByPlaceholderText(/gate eller sted/i), "Oslo")
 
+    await user.type(screen.getByLabelText(/antall plasser/i), "12")
+
     await user.selectOptions(
       screen.getByRole("combobox"),
       "Music"
@@ -56,6 +58,7 @@ describe("CreateEvent", () => {
       date: "2026-02-14",
       time: "18:30",
       location: "Oslo",
+      capacity: 12,
       category: "Music",
       image: "data:image/jpeg;base64,bilde",
     })

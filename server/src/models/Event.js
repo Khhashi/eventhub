@@ -21,6 +21,10 @@ const eventSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Maks antall deltakere. Uten verdi er det plass til alle.
+    capacity: { type: Number },
+
+    // I påmeldt rekkefølge. De første får plass, og resten står på venteliste.
     attendees: [
       {
         type: mongoose.Schema.Types.ObjectId,

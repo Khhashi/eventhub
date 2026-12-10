@@ -1,6 +1,6 @@
 import React from "react"
 import { describe, it, expect } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import Navbar from "../components/Navbar.jsx"
 
@@ -35,6 +35,22 @@ describe("Navbar", () => {
       "href",
       "/login"
     )
+  })
+
+  it("gets a background when the front page photo is scrolled past", () => {
+    const { container } = renderNavbar(null)
+    const hero = document.createElement("section")
+    hero.className = "next-event"
+    let bottom = 500
+    hero.getBoundingClientRect = () => ({ bottom })
+    document.body.append(hero)
+
+    fireEvent.scroll(window)
+    expect(container.firstChild).not.toHaveClass("navbar--solid")
+    bottom = 40
+    fireEvent.scroll(window)
+    expect(container.firstChild).toHaveClass("navbar--solid")
+    hero.remove()
   })
 
   it("uses one short name for each page", () => {

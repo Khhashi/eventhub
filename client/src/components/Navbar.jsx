@@ -12,11 +12,12 @@ import { roleLabel } from "../utils/events"
 export default function Navbar({ user, onLogout }) {
   const { pathname } = useLocation()
 
+  // Samme navn på alle skjermer. Bare plasseringen er forskjellig.
   const links = [
-    { to: "/events", label: "Arrangementer", compact: "Arrangement", icon: CalendarDaysIcon },
-    { to: "/profile", label: "Profil", compact: "Profil", icon: UserCircleIcon },
-    !user && { to: "/login", label: "Logg inn", compact: "Logg inn", icon: ArrowLeftOnRectangleIcon },
-    { to: "/create", label: "Opprett arrangement", compact: "Nytt arrangement", icon: PlusIcon, create: true },
+    { to: "/events", label: "Arrangementer", icon: CalendarDaysIcon },
+    { to: "/profile", label: "Profil", icon: UserCircleIcon },
+    !user && { to: "/login", label: "Logg inn", icon: ArrowLeftOnRectangleIcon },
+    { to: "/create", label: "Opprett", icon: PlusIcon, create: true },
   ].filter(Boolean)
 
   return (
@@ -28,17 +29,15 @@ export default function Navbar({ user, onLogout }) {
         </Link>
 
         <nav className="navbar__links" aria-label="Hovedmeny">
-          {links.map(({ to, label, compact, icon, create }) => (
+          {links.map(({ to, label, icon, create }) => (
             <Link
               key={to}
               to={to}
               className={create ? "navbar__create" : undefined}
-              aria-label={label}
               aria-current={pathname === to ? "page" : undefined}
             >
               {createElement(icon, { className: "navbar__icon", "aria-hidden": true })}
-              <span className="navbar__label">{label}</span>
-              <span className="navbar__label-compact" aria-hidden="true">{compact}</span>
+              <span>{label}</span>
             </Link>
           ))}
         </nav>

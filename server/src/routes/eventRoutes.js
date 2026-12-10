@@ -3,6 +3,7 @@ import express from "express"
 import {
   getEvents,
   getEventById,
+  getEventImage,
   createEvent,
   updateEvent,
   deleteEvent,
@@ -18,6 +19,8 @@ const router = express.Router()
 router.get("/", getEvents)
 
 router.get("/:id", getEventById)
+
+router.get("/:id/image", getEventImage)
 
 router.post(
   "/",

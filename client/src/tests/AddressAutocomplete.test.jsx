@@ -59,7 +59,7 @@ describe("AddressAutocomplete", () => {
     render(<Harness />)
     const input = screen.getByPlaceholderText(/gate eller sted/i)
     await user.click(input)
-    await user.click(await screen.findByRole("button", { name: "Karl Johans gate 1, 0154 OSLO" }))
+    await user.click(await screen.findByRole("option", { name: "Karl Johans gate 1, 0154 OSLO" }))
 
     expect(input).toHaveValue("Karl Johans gate 1, 0154 OSLO")
     const url = new URL(fetch.mock.calls[0][0])
@@ -97,7 +97,7 @@ describe("AddressAutocomplete", () => {
     await user.type(input, "Bergen")
     await act(async () => resolveFirst({ ok: true, json: async () => ({ adresser: [suggestion] }) }))
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
-    expect(screen.queryByRole("button", { name: /Karl Johans gate/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("option", { name: /Karl Johans gate/ })).not.toBeInTheDocument()
     expect(input).toHaveValue("Bergen")
   })
 })

@@ -80,6 +80,7 @@ describe("EventList", () => {
 
     expect(await screen.findByText("Ingen kommende arrangementer")).toBeInTheDocument()
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    expect(document.querySelectorAll(".next-event .photo-slides img")).toHaveLength(3)
   })
 
   it("can show only the next seven days", async () => {

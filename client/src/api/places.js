@@ -6,6 +6,8 @@ const OSM_URL = "https://nominatim.openstreetmap.org/search"
 const PREFERRED_PLACES = ["By", "Tettsted", "Tettbebyggelse", "Bydel", "Kommune"]
 
 const cache = new Map()
+const STORAGE_PREFIX = "eventhub:coordinates:v1:"
+const CACHE_TTL = 30 * 24 * 60 * 60 * 1000
 let osmQueue = Promise.resolve()
 let lastOsmRequestAt = 0
 
@@ -83,14 +85,52 @@ const lookUp = async (query) => {
   }
 }
 
-export function findCoordinates(location) {
-  const query = location.trim()
-  if (!cache.has(query)) {
-    const request = lookUp(query).catch((error) => {
-      cache.delete(query)
-      throw error
-    })
-    cache.set(query, request)
+const readStoredCoordinates = (key) => {
+  if (typeof window === "undefined") return null
+
+  try {
+    const cached = JSON.parse(window.localStorage.getItem(`${STORAGE_PREFIX}${encodeURIComponent(key)}`))
+    if (!cached || Date.now() - cached.savedAt > CACHE_TTL) return null
+    return toCoordinates(cached.latitude, cached.longitude)
+  } catch {
+    return null
   }
-  return cache.get(query)
+}
+
+const storeCoordinates = (key, coordinates) => {
+  if (typeof window === "undefined" || !coordinates) return
+
+  try {
+    window.localStorage.setItem(
+      `${STORAGE_PREFIX}${encodeURIComponent(key)}`,
+      JSON.stringify({ ...coordinates, savedAt: Date.now() })
+    )
+  } catch {
+    // Kartet fungerer også når nettleseren ikke tillater lokal lagring.
+  }
+}
+
+export function findCoordinates(location) {
+  const query = location.trim().replace(/\s+/g, " ")
+  if (!query) return Promise.resolve(null)
+
+  const key = query.toLocaleLowerCase("nb-NO")
+  if (!cache.has(key)) {
+    const stored = readStoredCoordinates(key)
+    if (stored) {
+      cache.set(key, Promise.resolve(stored))
+    } else {
+      const request = lookUp(query)
+        .then((coordinates) => {
+          storeCoordinates(key, coordinates)
+          return coordinates
+        })
+        .catch((error) => {
+          cache.delete(key)
+          throw error
+        })
+      cache.set(key, request)
+    }
+  }
+  return cache.get(key)
 }

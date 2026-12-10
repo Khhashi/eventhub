@@ -209,10 +209,14 @@ export default function EventList({ initialEvents = null, onLoad }) {
     )
   }
 
+  const focusMap = (id) => {
+    setMapEventId(id)
+    setFocusRequest({ id })
+  }
+
   const showOnMap = (event) => {
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    setMapEventId(event._id)
-    setFocusRequest({ id: event._id })
+    focusMap(event._id)
     mapRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" })
   }
 
@@ -379,6 +383,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
                   events={paginatedEvents}
                   selectedId={mapEventId}
                   onSelect={setMapEventId}
+                  onShow={focusMap}
                   focusRequest={focusRequest}
                 />
               </section>

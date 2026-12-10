@@ -20,8 +20,11 @@ import {
   formatShortDate,
   isAttending,
   isPast,
+  isWaiting,
+  registerLabel,
+  splitAttendees,
 } from "../utils/events"
-import { ArrowLeftIcon, CalendarDaysIcon, MapPinIcon, ShareIcon } from "@heroicons/react/24/outline"
+import { ArrowLeftIcon, CalendarDaysIcon, MapPinIcon, ShareIcon, UserGroupIcon } from "@heroicons/react/24/outline"
 
 function Person({ person }) {
   return (
@@ -91,7 +94,7 @@ export default function EventDetails() {
   }
 
   const isRegistered = isAttending(event, user)
-  const attendees = event.attendees || []
+  const { going, waiting } = splitAttendees(event)
 
   const handleRegister = async () => {
     if (isRegisterLoading) return
@@ -104,12 +107,12 @@ export default function EventDetails() {
           text: "Du er meldt av.",
         })
       } else {
-        await registerForEvent(event._id)
-        setMessage({
-          type: "success",
-          text: "Du er påmeldt.",
-          celebrate: true,
-        })
+        const updated = await registerForEvent(event._id)
+        setMessage(
+          updated && isWaiting(updated, user)
+            ? { type: "success", text: "Du står på venteliste, og får plass hvis noen melder seg av." }
+            : { type: "success", text: "Du er påmeldt.", celebrate: true }
+        )
       }
 
       void load()
@@ -184,6 +187,12 @@ export default function EventDetails() {
               <p>{formatWhen(event)}</p>
               <MapPinIcon aria-hidden="true" />
               <p>{event.location}</p>
+              {event.capacity && event.attendees && (
+                <>
+                  <UserGroupIcon aria-hidden="true" />
+                  <p>{attendeeLabel(event)}</p>
+                </>
+              )}
             </div>
 
             <div className="button-row detail-actions">
@@ -196,11 +205,7 @@ export default function EventDetails() {
                   onClick={handleRegister}
                   disabled={isRegisterLoading}
                 >
-                  {isRegisterLoading
-                    ? "Lagrer..."
-                    : isRegistered
-                      ? "Meld deg av"
-                      : "Meld deg på"}
+                  {isRegisterLoading ? "Lagrer..." : registerLabel(event, user)}
                 </button>
               ) : (
                 <Link to="/login" state={{ from: location }} className="detail-cta button-primary">
@@ -233,16 +238,27 @@ export default function EventDetails() {
 
             {event.attendees && (
               <section className="detail-section">
-                <h2>{attendees.length > 0 ? attendeeLabel(event) : "Påmeldte"}</h2>
-                {attendees.length === 0 ? (
+                <h2>{going.length > 0 ? `${going.length} ${going.length === 1 ? "påmeldt" : "påmeldte"}` : "Påmeldte"}</h2>
+                {going.length === 0 ? (
                   <p>Ingen har meldt seg på ennå.</p>
                 ) : (
                   <ul className="people">
-                    {attendees.map((attendee) => (
+                    {going.map((attendee) => (
                       <li key={attendee._id}><Person person={attendee} /></li>
                     ))}
                   </ul>
                 )}
+              </section>
+            )}
+
+            {waiting.length > 0 && (
+              <section className="detail-section">
+                <h2>Venteliste</h2>
+                <ol className="people">
+                  {waiting.map((person) => (
+                    <li key={person._id}><Person person={person} /></li>
+                  ))}
+                </ol>
               </section>
             )}
           </div>

@@ -25,5 +25,11 @@ export default function validateEvent(data) {
     if (!isValid) return "Klokkeslettet er ugyldig."
   }
 
+  // null betyr at det er plass til alle.
+  if (data.capacity !== undefined && data.capacity !== null) {
+    const isValid = Number.isInteger(data.capacity) && data.capacity >= 1 && data.capacity <= 10000
+    if (!isValid) return "Antall plasser må være et helt tall fra 1 til 10000."
+  }
+
   return null
 }

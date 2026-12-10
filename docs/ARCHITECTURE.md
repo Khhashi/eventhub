@@ -2,22 +2,20 @@
 
 Dette dokumentet beskriver hvordan Møteplass er bygget, og hvorfor. Det er ment for utviklere som vil forstå systemet før de leser koden.
 
-## Grensesnitt og demonstrasjon
+## Grensesnitt
 
-Bildene og videoen viser den offentlige demoen slik den så ut 16. november 2026, uten innlogging. Omvisningen demonstrerer søk, filtrering, arrangementsdetaljer og innlogging.
+Skjermbildene viser eksempeldata.
 
 <table>
   <tr>
-    <td width="50%"><img src="media/arrangementer.png" alt="Arrangementsoversikt med søk, filtre og kart" /><br />Arrangementsoversikt</td>
-    <td width="50%"><img src="media/arrangementsdetaljer.png" alt="Detaljside med arrangementsinformasjon og kart" /><br />Arrangementsdetaljer</td>
+    <td width="50%"><img src="media/forside.png" alt="Forsiden med neste arrangement" /><br />Forside</td>
+    <td width="50%"><img src="media/arrangementer.png" alt="Arrangementer som bildefliser" /><br />Arrangementer</td>
   </tr>
   <tr>
-    <td width="50%"><img src="media/innlogging.png" alt="Innloggingsside med Google-innlogging" /><br />Innlogging</td>
-    <td width="50%"><img src="media/mobil-oversikt.png" alt="Arrangementsoversikt på mobil" /><br />Mobilvisning</td>
+    <td width="50%"><img src="media/arrangementsdetaljer.png" alt="Detaljside med bilde og påmelding" /><br />Detaljer</td>
+    <td width="50%"><img src="media/mobil-oversikt.png" alt="Forsiden på mobil" width="240" /><br />Mobil</td>
   </tr>
 </table>
-
-[Se hvordan Møteplass fungerer (MP4, ca. 50 sekunder)](media/slik-fungerer-moteplass.mp4). Videoen har forklarende tekst uten lyd og viser den offentlige delen av nettsiden.
 
 ## 1. Kontekst og mål
 
@@ -41,10 +39,12 @@ Møteplass er et sted der folk kan finne arrangementer og samles. Arrangører la
 | Funksjonelt | Arrangører og admin kan opprette arrangementer |
 | Funksjonelt | Eier eller admin kan endre og slette et arrangement |
 | Funksjonelt | Innloggede brukere kan melde seg på og av |
+| Funksjonelt | Arrangører kan legge ved ett bilde per arrangement |
 | Funksjonelt | Profilside med egne og påmeldte arrangementer, og profilbilde |
 | Ikke-funksjonelt | Sanntidsoppdatering via WebSocket (Socket.IO) |
 | Ikke-funksjonelt | Passord hashes med bcrypt, token lagres i httpOnly-cookie |
-| Ikke-funksjonelt | Sikkerhetsheadere med Helmet og CORS med liste over tillatte domener |
+| Ikke-funksjonelt | Content-Security-Policy, andre sikkerhetsheadere og CORS med liste over tillatte domener |
+| Ikke-funksjonelt | Grenser for innloggingsforsøk og endringer |
 | Ikke-funksjonelt | Ingen hemmeligheter i koden, kun miljøvariabler |
 
 ## 3. Systemkontekst
@@ -62,7 +62,7 @@ flowchart LR
 
 Express serverer både API-et (`/api/*`) og den bygde React-appen (`client/dist`) fra samme tjeneste. Alle andre stier returnerer `index.html`, slik at React Router tar over.
 
-Klienten henter adresseforslag fra Kartverket. Kartforhåndsvisningen viser Kartverkets topografiske kart og finner koordinater i Kartverkets adresse- og stedsnavnregistre. OpenStreetMap/Nominatim er reserve for stedsoppslag når Kartverket ikke har treff. Disse forespørslene gjøres fra nettleseren, separat fra appens API.
+Klienten henter adresseforslag fra Kartverket. Kartene viser Kartverkets gråtonekart og finner koordinater i Kartverkets adresse- og stedsnavnregistre. OpenStreetMap/Nominatim er reserve for stedsoppslag når Kartverket ikke har treff. Disse forespørslene gjøres fra nettleseren, separat fra appens API.
 
 ## 4. Komponenter og lag
 
@@ -70,19 +70,21 @@ Klienten henter adresseforslag fra Kartverket. Kartforhåndsvisningen viser Kart
 flowchart TB
     subgraph Client[client – React + Vite]
         Pages[pages<br/>EventList, EventDetails, CreateEvent, EditEvent, Profile, Login]
-        Hooks[hooks<br/>useAuth]
-        Api[api<br/>http, auth, events, socket]
-        Pages --> Hooks
+        Comp[components<br/>EventsMap, EventCover, ImagePicker, Navbar]
+        Hooks[hooks<br/>useAuth, useCoordinates]
+        Api[api<br/>http, auth, events, places, socket]
+        Pages --> Comp --> Hooks
         Pages --> Api
         Hooks --> Api
     end
     subgraph Server[server – Express]
         Routes[routes<br/>authRoutes, eventRoutes]
-        MW[middleware<br/>protect, authorize, errorHandler]
+        MW[middleware<br/>security, protect, authorize, validateId, errorHandler]
         Ctrl[controllers<br/>authController, eventController]
         Models[models<br/>User, Event]
         Socket[socket.js]
         Routes --> MW --> Ctrl --> Models
+        Ctrl --> Utils[utils<br/>validateEvent, image, oauthState]
         Ctrl -->|emit| Socket
     end
     Api -->|REST| Routes
@@ -92,12 +94,13 @@ flowchart TB
 | Del | Ansvar |
 |---|---|
 | **routes** | Kobler URL og HTTP-metode til riktig middleware og controller |
-| **middleware** | `protect` leser JWT fra Bearer-header eller cookie. `authorize` sjekker rolle. `errorHandler` gir felles feilsvar |
+| **middleware** | `protect` leser JWT fra Bearer-header eller cookie. `authorize` sjekker rolle. `security` setter sikkerhetsheadere og grenser. `validateId` avviser ugyldige ID-er. `errorHandler` gir felles feilsvar uten interne detaljer |
 | **controllers** | Forretningslogikk: eiersjekk, påmelding og sending av sanntidshendelser |
 | **models** | Mongoose-skjemaer, validering og passord-hashing |
 | **socket.js** | Verifiserer JWT ved tilkobling og sender hendelser til klientene |
 | **client/api** | All kommunikasjon med serveren er samlet her, så sidene ikke kjenner til URL-er |
-| **client/components** | Gjenbrukbare grensesnittdeler, blant annet sidefelt, adresseforslag og kartforhåndsvisning |
+| **client/components** | Gjenbrukbare grensesnittdeler, blant annet toppmeny, kart, bilder og adresseforslag |
+| **client/utils/cover.js** | Velger stemningsbilde ut fra tittel og kategori |
 
 ## UML-diagrammer
 
@@ -129,6 +132,8 @@ classDiagram
         Date date
         String location
         String category
+        String image
+        Date imageUpdatedAt
         ObjectId createdBy
         ObjectId[] attendees
         Date createdAt
@@ -213,9 +218,10 @@ sequenceDiagram
 
     Bruker->>C: Logg inn med Google
     C->>S: GET /api/auth/google
-    S-->>Bruker: Redirect til Google
+    S-->>Bruker: Sett engangsverdi (state) i cookie og redirect til Google
     Bruker->>G: Godkjenner
-    G-->>S: /api/auth/google/callback?code=...
+    G-->>S: /api/auth/google/callback?code=...&state=...
+    S->>S: Sammenlign state med cookien
     S->>G: Bytt code mot token og verifiser id_token
     S->>DB: Finn eller opprett bruker
     S-->>Bruker: Sett httpOnly-cookie (JWT, 7 dager) og redirect til /events
@@ -265,6 +271,8 @@ erDiagram
         date date
         string location
         string category
+        string image "hentes ikke med i lister"
+        date imageUpdatedAt
         ObjectId createdBy
         ObjectId[] attendees
         date createdAt
@@ -300,15 +308,30 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 - *Alternativ:* Betalt plan hos Render.
 - *Hvorfor:* Render sin gratisplan sover etter 15 minutter. Pingen holder appen våken når den mest sannsynlig besøkes.
 
+**ADR-6: Bilder i eget endepunkt**
+- *Valg:* Arrangementsbildet lagres i MongoDB, men hentes fra `/api/events/:id/image`.
+- *Alternativ:* Sende bildet med i listen, eller bruke en fillagringstjeneste.
+- *Hvorfor:* Listen forblir liten, og nettleseren kan mellomlagre bildene. Det krever ingen ny tjeneste.
+
+**ADR-7: Kart fra Kartverket**
+- *Valg:* Kartfliser, adresser og stedsnavn hentes fra Kartverket.
+- *Alternativ:* OpenStreetMap til alt, eller en betalt karttjeneste.
+- *Hvorfor:* Gratis, uten API-nøkkel og godt på norske adresser. OpenStreetMap er reserve når Kartverket ikke har treff.
+
+**ADR-8: Stemningsbilder i appen**
+- *Valg:* Et utvalg CC0-bilder følger med appen og velges ut fra tema.
+- *Alternativ:* Hente bilder fra en bildetjeneste.
+- *Hvorfor:* Ingen nøkler, ingen sporing og ingen ekstern tjeneste som kan falle ut.
+
 ## 9. Testing
 
-- **Server:** Vitest og Supertest mot en MongoDB i minnet (`mongodb-memory-server`). Testene dekker innlogging, arrangementer, profil og tilgang.
-- **Klient:** Vitest og Testing Library. Testene dekker sider, skjemaer og `useAuth`.
+- **Server:** Vitest og Supertest mot en MongoDB i minnet (`mongodb-memory-server`). Testene dekker innlogging, arrangementer, bilder, profil, tilgang og sikkerhetsreglene. Google etterlignes i testene.
+- **Klient:** Vitest og Testing Library. Testene dekker sider, skjemaer, kart, stedsoppslag, bildevalg og `useAuth`.
 
 ## 10. Begrensninger og videre arbeid
 
 - **Sanntid til alle:** Hendelser sendes til alle tilkoblede. Rommene `event:<id>` opprettes, men brukes ikke ennå. Neste steg er å sende bare til dem som ser på arrangementet.
-- **Profilbilder i databasen:** Bildene lagres som base64 i MongoDB (maks 2 MB). En fillagringstjeneste ville vært bedre ved flere brukere.
+- **Bilder i databasen:** Bildene lagres som base64 i MongoDB (maks 2 MB). En fillagringstjeneste ville vært bedre ved flere brukere.
 - **Store deltakerlister:** Innebygde lister blir tunge ved svært mange påmeldte.
-- **Opprydding:** `express-session` og `profileController.js` er ikke i bruk og kan fjernes.
+- **Docker:** `Dockerfile` legger klienten i `server/public`, men serveren leser `client/dist`. Helsesjekken bruker `/api/health`, som ikke finnes. Begge deler må rettes før imaget kan brukes i produksjon.
 - **Kaldstart:** Utenom hverdager 07–20 kan første besøk ta opptil ett minutt.

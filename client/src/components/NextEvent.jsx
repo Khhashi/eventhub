@@ -13,7 +13,7 @@ const countdown = (date) => {
 }
 
 // Fyller toppen av forsiden. Menyen legger seg oppå bildet (se .navbar i index.css).
-export default function NextEvent({ event, user }) {
+export default function NextEvent({ event, user, userLoaded }) {
   return (
     <section
       className="next-event"
@@ -42,11 +42,9 @@ export default function NextEvent({ event, user }) {
           </div>
           {event ? (
             <EventLink event={event} className="button-secondary">Se arrangementet</EventLink>
-          ) : (
-            <Link to="/create" className="button-secondary">
-              {user ? "Opprett arrangement" : "Logg inn for å opprette"}
-            </Link>
-          )}
+          ) : userLoaded && !user ? (
+            <Link to="/create" className="button-secondary">Logg inn for å opprette</Link>
+          ) : null}
         </div>
       </div>
     </section>

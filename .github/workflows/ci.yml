@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Jobbene trenger bare å lese koden.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  server:
+    name: Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: Tester
+        run: npm test
+
+  client:
+    name: Klient
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - name: Tester
+        run: npm test
+      - run: npm run build
+
+  audit:
+    name: Sårbare pakker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: npm audit --audit-level=high --prefix server
+      - run: npm audit --audit-level=high --prefix client
+      - run: npm audit --audit-level=high
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t moteplass .
+      - name: Start appen og sjekk at den svarer
+        run: |
+          docker network create test
+          docker run -d --name db --network test mongo:7
+          docker run -d --name app --network test -p 3000:3000 \
+            -e MONGO_URI=mongodb://db:27017/test \
+            -e JWT_SECRET="$(openssl rand -hex 32)" \
+            -e CLIENT_URL=http://localhost:3000 \
+            -e GOOGLE_CLIENT_ID=test \
+            -e GOOGLE_CLIENT_SECRET=test \
+            -e GOOGLE_REDIRECT_URI=http://localhost:3000/api/auth/google/callback \
+            moteplass
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors \
+            http://localhost:3000/api/health
+          curl --fail --silent http://localhost:3000/api/events
+          curl --fail --silent http://localhost:3000/events | grep -q 'id="root"'
+      - name: Vis loggen hvis noe feilet
+        if: failure()
+        run: docker logs app

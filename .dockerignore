@@ -1,0 +1,9 @@
+# Hemmeligheter og lokale filer skal aldri inn i Docker-imaget.
+**/.env
+**/.env.*
+**/node_modules
+**/coverage
+client/dist
+.git
+.github
+docs

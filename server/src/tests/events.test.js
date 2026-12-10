@@ -230,6 +230,52 @@ describe("Events", () => {
     expect(res.status).toBe(400)
   })
 
+  it("user cannot register for an event that is over", async () => {
+    const event = await Event.create({
+      title: "Past Event",
+      description: "Description",
+      date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+      category: "Art",
+      location: "Trondheim",
+      createdBy: organizer._id,
+    })
+
+    const res = await request(app)
+      .post(`/api/events/${event._id}/register`)
+      .set("Authorization", `Bearer ${userToken}`)
+
+    expect(res.status).toBe(400)
+    expect((await Event.findById(event._id)).attendees).toHaveLength(0)
+  })
+
+  it("keeps every change when people register and leave at the same time", async () => {
+    const event = await Event.create({
+      title: "Busy Event",
+      description: "Description",
+      date: new Date(),
+      category: "Art",
+      location: "Trondheim",
+      createdBy: organizer._id,
+      attendees: [user._id],
+    })
+    const send = (action, token) =>
+      request(app)
+        .post(`/api/events/${event._id}/${action}`)
+        .set("Authorization", `Bearer ${token}`)
+
+    const results = await Promise.all([
+      send("unregister", userToken),
+      send("register", organizerToken),
+      send("register", organizerToken),
+      send("register", adminToken),
+    ])
+    const attendees = (await Event.findById(event._id)).attendees.map(String)
+
+    expect(results.filter((res) => res.status === 200)).toHaveLength(3)
+    expect(attendees).toHaveLength(2)
+    expect(attendees).not.toContain(user._id.toString())
+  })
+
   it("returns 404 if event not found when deleting", async () => {
     const fakeId = "507f1f77bcf86cd799439011"
 

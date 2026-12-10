@@ -33,7 +33,8 @@ export const sortEvents = (events) =>
   [...events].sort((a, b) => {
     const aPast = isPast(a)
     if (aPast !== isPast(b)) return aPast ? 1 : -1
-    const difference = new Date(a.date) - new Date(b.date)
+    const difference =
+      startOfDay(a.date) - startOfDay(b.date) || (a.time || "").localeCompare(b.time || "")
     return aPast ? -difference : difference
   })
 
@@ -44,6 +45,10 @@ export const formatLongDate = (date) =>
     month: "long",
     year: "numeric",
   })
+
+// Klokkeslettet er lokal tid på stedet, og regnes derfor ikke om.
+export const formatWhen = ({ date, time }) =>
+  time ? `${formatLongDate(date)} kl.\u00a0${time}` : formatLongDate(date)
 
 export const formatShortDate = (date) =>
   new Date(date).toLocaleDateString("nb-NO", { day: "numeric", month: "short" })

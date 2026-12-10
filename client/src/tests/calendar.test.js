@@ -17,4 +17,11 @@ describe("createCalendarFile", () => {
     expect(file).toContain("DESCRIPTION:Linje 1\\nLinje 2\r\n")
     expect(file).toMatch(/DTSTAMP:\d{8}T\d{6}Z/)
   })
+
+  it("starts at the chosen time", () => {
+    const file = createCalendarFile({ _id: "1", title: "Tur", date: "2026-12-20", time: "18:30" })
+
+    expect(file).toContain("DTSTART:20261220T183000\r\n")
+    expect(file).not.toContain("DTEND")
+  })
 })

@@ -1,5 +1,5 @@
 # Bygg klienten
-FROM node:25-alpine AS client-builder
+FROM node:22-alpine AS client-builder
 WORKDIR /app/client
 COPY client/package*.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ COPY client/ ./
 RUN npm run build
 
 # Ferdig image
-FROM node:25-alpine
+FROM node:22-alpine
 WORKDIR /app/server
 ENV NODE_ENV=production
 

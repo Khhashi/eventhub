@@ -333,5 +333,4 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 - **Sanntid til alle:** Hendelser sendes til alle tilkoblede. Rommene `event:<id>` opprettes, men brukes ikke ennå. Neste steg er å sende bare til dem som ser på arrangementet.
 - **Bilder i databasen:** Bildene lagres som base64 i MongoDB (maks 2 MB). En fillagringstjeneste ville vært bedre ved flere brukere.
 - **Store deltakerlister:** Innebygde lister blir tunge ved svært mange påmeldte.
-- **Docker:** `Dockerfile` legger klienten i `server/public`, men serveren leser `client/dist`. Helsesjekken bruker `/api/health`, som ikke finnes. Begge deler må rettes før imaget kan brukes i produksjon.
 - **Kaldstart:** Utenom hverdager 07–20 kan første besøk ta opptil ett minutt.

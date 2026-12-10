@@ -12,7 +12,10 @@ vi.mock("../api/http", () => ({
   }),
 }))
 
+vi.mock("../utils/image", () => ({ prepareImage: vi.fn() }))
+
 import { request } from "../api/http"
+import { prepareImage } from "../utils/image"
 
 describe("Profile", () => {
   it("explains unsupported profile image formats without uploading them", async () => {
@@ -32,6 +35,26 @@ describe("Profile", () => {
     )
     expect(input).toHaveValue("")
     expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  it("shrinks the profile picture before uploading it", async () => {
+    prepareImage.mockResolvedValueOnce("data:image/jpeg;base64,liten")
+    render(
+      <MemoryRouter>
+        <Profile />
+      </MemoryRouter>
+    )
+
+    const input = await screen.findByLabelText(/bytt profilbilde/i)
+    const file = new File(["stort bilde"], "meg.jpg", { type: "image/jpeg" })
+    fireEvent.change(input, { target: { files: [file] } })
+
+    expect(await screen.findByText("Profilbildet er oppdatert.")).toBeInTheDocument()
+    expect(prepareImage).toHaveBeenCalledWith(file, 400)
+    expect(request).toHaveBeenLastCalledWith("/auth/profile/picture", {
+      method: "PUT",
+      body: JSON.stringify({ picture: "data:image/jpeg;base64,liten" }),
+    })
   })
 
   it("asks logged-out users to log in instead of showing an error", async () => {

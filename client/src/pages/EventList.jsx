@@ -14,6 +14,7 @@ import useMediaQuery from "../hooks/useMediaQuery"
 import {
   attendeeLabel,
   categoryLabel,
+  eventImageUrl,
   formatLongDate,
   formatShortDate,
   isAttending,
@@ -209,7 +210,7 @@ export default function EventList() {
 
     return (
       <li key={ev._id} className="event-tile">
-        <EventCover seed={ev.title} muted={isPast(ev)}>
+        <EventCover seed={ev.title} image={eventImageUrl(ev)} muted={isPast(ev)}>
           <span className="cover__date" aria-hidden="true">{formatShortDate(ev.date)}</span>
         </EventCover>
         <h3 className="event-tile__title"><Link to={`/events/${ev._id}`}>{ev.title}</Link></h3>

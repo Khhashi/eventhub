@@ -57,6 +57,14 @@ Response:
 }
 ```
 
+### Get Event Image
+```
+GET /events/:id/image
+
+Response: the image file, or 404 when the event has no image.
+Events with an image have an "imageUpdatedAt" timestamp.
+```
+
 ### Create Event (Requires Authentication)
 ```
 POST /events
@@ -68,7 +76,8 @@ Body:
   "description": "Event description",
   "date": "2026-11-17T19:00:00Z",
   "location": "Oslo",
-  "category": "sports"
+  "category": "sports",
+  "image": "data:image/jpeg;base64,..." (optional, JPEG/PNG/WebP, max 2 MB)
 }
 
 Response: { "event": { ... } }
@@ -85,7 +94,8 @@ Body: (All fields optional)
   "description": "New description",
   "date": "2026-11-18T19:00:00Z",
   "location": "New Location",
-  "category": "music"
+  "category": "music",
+  "image": "data:image/jpeg;base64,..." (omit to keep the image, null to remove it)
 }
 
 Response: { "event": { ... } }

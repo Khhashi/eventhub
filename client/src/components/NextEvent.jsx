@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import EventCover from "./EventCover"
 import { getCover } from "../utils/cover"
-import { daysUntil, formatLongDate } from "../utils/events"
+import { daysUntil, eventImageUrl, formatLongDate } from "../utils/events"
 
 const countdown = (date) => {
   const days = daysUntil(date)
@@ -36,7 +36,7 @@ export default function NextEvent({ event }) {
         </span>
         <span className="button-primary">{event ? "Se arrangementet" : "Opprett arrangement"}</span>
       </span>
-      <EventCover seed={seed} fit="meet" />
+      <EventCover seed={seed} image={event && eventImageUrl(event)} fit="meet" />
     </Link>
   )
 }

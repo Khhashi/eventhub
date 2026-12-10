@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { createEvent } from "../api/events"
 import AddressAutocomplete from "../components/AddressAutocomplete"
+import ImagePicker from "../components/ImagePicker"
 import EventPreview from "../components/EventPreview"
 
 export default function CreateEvent() {
@@ -21,10 +22,8 @@ export default function CreateEvent() {
   const [loading, setLoading] = useState(false)
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    })
+    const { name, value } = e.target
+    setForm((current) => ({ ...current, [name]: value }))
   }
 
   const handleSubmit = async (e) => {
@@ -103,6 +102,11 @@ export default function CreateEvent() {
             required
           />
 
+          <ImagePicker
+            image={form.image}
+            onChange={(image) => setForm((current) => ({ ...current, image }))}
+          />
+
           <label htmlFor="date">Dato</label>
           <input
             id="date"
@@ -167,6 +171,7 @@ export default function CreateEvent() {
       <aside className="form-page__preview">
         <EventPreview
           title={form.title}
+          image={form.image}
           date={form.date}
           location={form.location}
           category={form.category === "Annet" ? form.customCategory : form.category}

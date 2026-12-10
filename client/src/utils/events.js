@@ -48,6 +48,11 @@ export const formatLongDate = (date) =>
 export const formatShortDate = (date) =>
   new Date(date).toLocaleDateString("nb-NO", { day: "numeric", month: "short" })
 
+export const eventImageUrl = (event) =>
+  event.imageUpdatedAt
+    ? `${import.meta.env.VITE_API_URL || ""}/api/events/${event._id}/image?v=${Date.parse(event.imageUpdatedAt)}`
+    : null
+
 export const attendeeLabel = (event) => {
   const count = event.attendees?.length || 0
   return `${count} ${count === 1 ? "påmeldt" : "påmeldte"}`

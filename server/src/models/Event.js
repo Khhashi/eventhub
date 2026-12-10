@@ -9,6 +9,10 @@ const eventSchema = new mongoose.Schema(
 
     category: { type: String },
 
+    // Bildet hentes fra /api/events/:id/image, så listene slipper å sende det med.
+    image: { type: String, select: false },
+    imageUpdatedAt: { type: Date },
+
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -22,7 +26,15 @@ const eventSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: {
+      transform: (_doc, ret) => {
+        delete ret.image
+        return ret
+      },
+    },
+  }
 )
 
 export default mongoose.model("Event", eventSchema)

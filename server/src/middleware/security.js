@@ -17,6 +17,7 @@ export const securityHeaders = helmet({
         "'self'",
         "data:",
         "https://cache.kartverket.no",
+        "https://tile.openstreetmap.org",
         "https://*.googleusercontent.com",
       ],
       connectSrc: [
@@ -32,7 +33,7 @@ export const securityHeaders = helmet({
     },
   },
   frameguard: { action: "deny" },
-  // Nominatim krever å se hvilket nettsted oppslaget kommer fra.
+  // OpenStreetMap krever å se hvilket nettsted oppslaget kommer fra.
   referrerPolicy: { policy: "strict-origin-when-cross-origin" },
 })
 

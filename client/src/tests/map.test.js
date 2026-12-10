@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { groupByPlace, norgeskartUrl, toPoint, toUtm33 } from "../utils/map"
+import { groupByPlace, largeMap, toPoint, toUtm33 } from "../utils/map"
 
 describe("groupByPlace", () => {
   it("gathers events at the same place in one pin and skips unknown places", () => {
@@ -35,8 +35,15 @@ describe("toUtm33", () => {
   })
 })
 
-describe("norgeskartUrl", () => {
+describe("largeMap", () => {
   it("searches for the place when the position is unknown", () => {
-    expect(norgeskartUrl("Møllergata, Oslo")).toBe("https://norgeskart.no/?sok=M%C3%B8llergata%2C%20Oslo")
+    expect(largeMap("Møllergata, Oslo").url).toBe("https://norgeskart.no/?sok=M%C3%B8llergata%2C%20Oslo")
+  })
+
+  it("uses OpenStreetMap abroad", () => {
+    const { label, url } = largeMap("Paris", { latitude: 48.8, longitude: 2.3, abroad: true })
+
+    expect(label).toBe("Åpne i OpenStreetMap")
+    expect(url).toContain("mlat=48.8&mlon=2.3")
   })
 })

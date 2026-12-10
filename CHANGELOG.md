@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-10
+
+### Added
+- Kartet dekker hele verden med OpenStreetMap. Norge vises fortsatt med Kartverkets kart
+- Arrangementer i utlandet vises på kartet
+
 ## [3.1.1] - 2026-12-10
 
 ### Added

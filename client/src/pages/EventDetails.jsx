@@ -17,7 +17,6 @@ import {
   attendeeLabel,
   categoryLabel,
   formatWhen,
-  formatShortDate,
   isAttending,
   isPast,
   isWaiting,
@@ -174,7 +173,6 @@ export default function EventDetails() {
         <div className="detail-grid">
           <div className="detail-cover" data-event-cover={event._id}>
             <EventCover event={event} priority />
-            {!event.imageUpdatedAt && <p className="detail-cover__note">Illustrasjonsbilde</p>}
           </div>
 
           <div className="detail-card">
@@ -264,10 +262,9 @@ export default function EventDetails() {
           </div>
         </div>
 
-        <section className="map-section">
-          <h2>Finn frem</h2>
-          <MapPreview location={event.location} label={formatShortDate(event.date)} images={pinImages(event)} />
-        </section>
+        <div className="map-section">
+          <MapPreview location={event.location} images={pinImages(event)} />
+        </div>
 
         <Toast message={message} onClose={closeMessage} />
       </div>

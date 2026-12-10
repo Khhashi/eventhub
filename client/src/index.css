@@ -1620,13 +1620,12 @@ textarea:focus-visible {
   isolation: isolate;
 }
 
-.message-page__photos {
+.photo-slides {
   position: absolute;
-  z-index: -1;
   inset: 0;
 }
 
-.message-page__photos img {
+.photo-slides img {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -1634,16 +1633,20 @@ textarea:focus-visible {
 }
 
 /* Uten animasjon vises bare det første bildet. */
-.message-page__photos img + img {
+.photo-slides img + img {
   opacity: 0;
 }
 
 /* Holder menyen lesbar også på lyse bilder. */
-.message-page__photos::after {
+.message-page .photo-slides::after {
   position: absolute;
   inset: 0;
   background: linear-gradient(to bottom, rgb(14 17 54 / 66%), rgb(14 17 54 / 12%) 220px);
   content: "";
+}
+
+.message-page .photo-slides {
+  z-index: -1;
 }
 
 .message-page__card {
@@ -2241,7 +2244,7 @@ textarea:focus-visible {
     animation-delay: 110ms;
   }
 
-  .next-event .cover img {
+  .next-event .cover > img {
     animation: hero-settle 1800ms var(--ease) backwards;
   }
 
@@ -2263,11 +2266,11 @@ textarea:focus-visible {
   }
 
   /* Hvert bilde vises i seks sekunder mens det sakte kommer nærmere. */
-  .message-page__photos img {
+  .photo-slides img {
     animation: photo-drift 18s ease-out both;
   }
 
-  .message-page__photos img + img {
+  .photo-slides img + img {
     animation: photo-drift 18s ease-out both, photo-fade 1600ms ease both;
     animation-delay: calc(var(--i) * 6s);
   }

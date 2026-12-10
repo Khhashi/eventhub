@@ -38,6 +38,8 @@ describe("CreateEvent", () => {
       new File(["x"], "x.jpg", { type: "image/jpeg" })
     )
     await user.type(screen.getByLabelText(/dato/i), "2026-02-14")
+    await user.type(screen.getByLabelText("Klokkeslett"), "18:30")
+    expect(screen.getByText("lørdag 14. februar 2026 kl. 18:30")).toBeInTheDocument()
     await user.type(screen.getByPlaceholderText(/gate eller sted/i), "Oslo")
 
     await user.selectOptions(
@@ -52,6 +54,7 @@ describe("CreateEvent", () => {
       title: "Test event",
       description: "Hei",
       date: "2026-02-14",
+      time: "18:30",
       location: "Oslo",
       category: "Music",
       image: "data:image/jpeg;base64,bilde",

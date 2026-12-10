@@ -26,7 +26,13 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
   const pointsKey = JSON.stringify(points)
 
   useEffect(() => {
-    const map = L.map(containerRef.current, { scrollWheelZoom: false, zoomControl: false })
+    // Med berøring blar én finger på siden og to fingre flytter kartet. Ellers setter man seg fast i kartet.
+    const isTouch = Boolean(window.matchMedia?.("(pointer: coarse)").matches)
+    const map = L.map(containerRef.current, {
+      dragging: !isTouch,
+      scrollWheelZoom: false,
+      zoomControl: false,
+    })
     mapRef.current = map
 
     L.control.zoom({ position: "topright", zoomInTitle: "Zoom inn", zoomOutTitle: "Zoom ut" }).addTo(map)

@@ -69,8 +69,21 @@ export const toUtm33 = ({ latitude, longitude }) => {
   return { east: Math.round(east), north: Math.round(north) }
 }
 
-export const norgeskartUrl = (location, coordinates) => {
-  if (!coordinates) return `https://norgeskart.no/?sok=${encodeURIComponent(location)}`
-  const { east, north } = toUtm33(coordinates)
-  return `https://norgeskart.no/?lat=${north}&lon=${east}&zoom=14`
+// Norgeskart dekker bare Norge, så steder i utlandet åpnes i OpenStreetMap.
+export const largeMap = (location, coordinates) => {
+  if (coordinates?.abroad) {
+    const { latitude, longitude } = coordinates
+    return {
+      label: "Åpne i OpenStreetMap",
+      url: `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`,
+    }
+  }
+
+  const { east, north } = coordinates ? toUtm33(coordinates) : {}
+  return {
+    label: "Åpne i Norgeskart",
+    url: coordinates
+      ? `https://norgeskart.no/?lat=${north}&lon=${east}&zoom=14`
+      : `https://norgeskart.no/?sok=${encodeURIComponent(location)}`,
+  }
 }

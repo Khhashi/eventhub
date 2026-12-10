@@ -49,4 +49,26 @@ describe("findCoordinates", () => {
       longitude: 10.96,
     })
   })
+
+  it("finds cities abroad before small Norwegian places with the same name", async () => {
+    respondWith({
+      "/stedsnavn/v1/navn": {
+        navn: [{ navneobjekttype: "Bruk", representasjonspunkt: { nord: 60, øst: 11 } }],
+      },
+      "/search": [{ lat: "48.85", lon: "2.35", address: { country_code: "fr" } }],
+    })
+
+    expect(await findCoordinates("Paris")).toEqual({ latitude: 48.85, longitude: 2.35, abroad: true })
+  })
+
+  it("uses the small Norwegian place when OpenStreetMap has no match", async () => {
+    respondWith({
+      "/stedsnavn/v1/navn": {
+        navn: [{ navneobjekttype: "Bruk", representasjonspunkt: { nord: 60, øst: 11 } }],
+      },
+      "/search": [],
+    })
+
+    expect(await findCoordinates("Nordre Testgard")).toEqual({ latitude: 60, longitude: 11 })
+  })
 })

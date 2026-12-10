@@ -224,6 +224,7 @@ export default function EditEvent() {
       </div>
 
       <aside className="form-page__preview">
+        <h2>Slik ser det ut</h2>
         <EventPreview
           title={form.title}
           image={currentImage}

@@ -1111,20 +1111,38 @@ textarea:focus-visible {
   object-fit: cover;
 }
 
-/* Detaljside. Et lyst blått felt øverst går helt opp bak menyen. */
+/* Detaljside. Bildet til arrangementet gir farge til bakgrunnen, helt opp bak menyen. */
 
 .event-theme {
+  position: relative;
   margin-top: calc(-84px - var(--top));
   padding-top: calc(84px + var(--top));
-  background: linear-gradient(to bottom, var(--soft), var(--paper) 560px);
+  overflow: clip;
+  isolation: isolate;
 }
 
-.event-theme .button-secondary {
-  background: var(--white);
+.event-theme__glow {
+  position: absolute;
+  z-index: -1;
+  inset: -80px -10% auto;
+  height: 760px;
+  opacity: 0.5;
+  filter: blur(70px) saturate(1.7);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
 }
 
-.event-theme .button-secondary:hover:not(:disabled) {
-  background: var(--soft);
+.event-theme__glow .cover {
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: 0;
+}
+
+/* Lys nok til at mørk tekst alltid er lesbar, også på mørke bilder. */
+.event-theme__glow::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(250 251 254 / 45%);
+  content: "";
 }
 
 .event-theme .detail-cta.button-primary {
@@ -1140,15 +1158,18 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   margin-bottom: 16px;
-  color: var(--muted);
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 82%);
+  color: var(--ink);
   font-weight: 500;
   text-decoration: none;
 }
 
 .back-link:hover {
-  color: var(--ink);
+  background: var(--white);
 }
 
 .back-link svg {
@@ -1158,14 +1179,13 @@ textarea:focus-visible {
 
 .detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template: "cover card" auto "about card" 1fr / minmax(0, 1.35fr) minmax(0, 1fr);
   align-items: start;
-  gap: 32px clamp(32px, 6vw, 88px);
+  gap: 0 clamp(24px, 3.4vw, 48px);
 }
 
 .detail-cover {
-  position: sticky;
-  top: 100px;
+  grid-area: cover;
 }
 
 .detail-cover .cover {
@@ -1176,7 +1196,7 @@ textarea:focus-visible {
 
 .detail-cover img {
   height: auto;
-  max-height: calc(100vh - 150px);
+  max-height: min(70vh, 640px);
 }
 
 .detail-cover__note {
@@ -1185,22 +1205,61 @@ textarea:focus-visible {
   font-size: 0.9rem;
 }
 
-.detail-grid .category-tag {
-  margin-bottom: 16px;
+/* Alt man trenger for å bestemme seg. Følger med når man blar. */
+.detail-card {
+  position: sticky;
+  top: 100px;
+  grid-area: card;
+  padding: clamp(24px, 2.8vw, 38px);
+  border-radius: 32px;
+  background: var(--white);
+  box-shadow: 0 24px 60px rgb(22 26 66 / 12%);
+}
+
+.detail-card h1 {
+  font-size: clamp(2.2rem, 3.6vw, 3.3rem);
+}
+
+.detail-card .category-tag {
+  margin-bottom: 18px;
+  background: var(--soft);
+  color: var(--blue-deep);
 }
 
 .detail-facts {
-  margin: 24px 0 28px;
-  font-size: 1.2rem;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px 14px;
+  margin: 26px 0 30px;
+  font-size: 1.1rem;
+  font-weight: 500;
 }
 
-.detail-facts p:not(:first-child) {
-  color: var(--muted);
+.detail-facts svg {
+  width: 26px;
+  height: 26px;
+  color: var(--blue);
+}
+
+.detail-actions > * {
+  flex: 1;
+}
+
+.detail-actions .detail-cta,
+.detail-actions .detail-over {
+  flex: 1 0 100%;
+}
+
+.detail-cta {
+  min-height: 56px;
+}
+
+.detail-about {
+  grid-area: about;
 }
 
 .detail-over {
-  align-self: center;
-  margin-right: 10px;
+  margin-bottom: 6px;
   font-weight: 600;
 }
 
@@ -1252,15 +1311,19 @@ textarea:focus-visible {
 
 .form-page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-columns: minmax(0, 1fr) 380px;
   align-items: start;
-  gap: clamp(40px, 8vw, 120px);
+  gap: clamp(32px, 6vw, 88px);
   padding-top: 32px;
 }
 
 .form-page form {
   display: grid;
-  margin-top: 16px;
+  margin-top: 28px;
+  padding: 8px clamp(20px, 3vw, 40px) clamp(24px, 3vw, 40px);
+  border-radius: 32px;
+  background: var(--white);
+  box-shadow: 0 24px 60px rgb(22 26 66 / 8%);
 }
 
 .form-page label {
@@ -1283,7 +1346,11 @@ textarea:focus-visible {
 
 .form-page__preview {
   position: sticky;
-  top: 32px;
+  top: 116px;
+}
+
+.form-page__preview h2 {
+  margin-bottom: 14px;
 }
 
 .image-picker {
@@ -1620,7 +1687,17 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 36px;
-  margin: 28px 0 64px;
+  margin: 16px 0 56px;
+  padding: clamp(24px, 4vw, 52px);
+  border-radius: 36px;
+  background:
+    radial-gradient(90% 130% at 100% 0%, rgb(255 122 77 / 30%), transparent 60%),
+    radial-gradient(90% 140% at 0% 100%, rgb(51 80 240 / 24%), transparent 65%),
+    var(--white);
+}
+
+.profile-header .button-secondary {
+  background: var(--white);
 }
 
 .profile-header h1 {
@@ -1733,17 +1810,22 @@ textarea:focus-visible {
 
 @media (max-width: 900px) {
   .form-page,
-  .detail-grid,
   .profile-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .form-page__preview {
-    display: none;
+    position: static;
+    width: min(100%, 400px);
   }
 
-  .detail-cover {
+  .detail-grid {
+    grid-template: "cover" "card" "about" / minmax(0, 1fr);
+  }
+
+  .detail-card {
     position: static;
+    margin-top: 16px;
   }
 
   .detail-cover img {
@@ -1958,7 +2040,7 @@ textarea:focus-visible {
     flex-direction: column;
     align-items: flex-start;
     gap: 22px;
-    margin: 12px 0 48px;
+    margin: 4px 0 40px;
   }
 
   .profile-avatar {

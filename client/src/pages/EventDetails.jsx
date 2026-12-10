@@ -21,7 +21,7 @@ import {
   isAttending,
   isPast,
 } from "../utils/events"
-import { ArrowLeftIcon, CalendarDaysIcon, ShareIcon } from "@heroicons/react/24/outline"
+import { ArrowLeftIcon, CalendarDaysIcon, MapPinIcon, ShareIcon } from "@heroicons/react/24/outline"
 
 function Person({ person }) {
   return (
@@ -159,6 +159,9 @@ export default function EventDetails() {
 
   return (
     <div className="event-theme">
+      <div className="event-theme__glow" aria-hidden="true">
+        <EventCover event={event} priority />
+      </div>
       <div className="page">
         <Link to="/events" className="back-link">
           <ArrowLeftIcon aria-hidden="true" />
@@ -171,13 +174,15 @@ export default function EventDetails() {
             {!event.imageUpdatedAt && <p className="detail-cover__note">Illustrasjonsbilde</p>}
           </div>
 
-          <div>
+          <div className="detail-card">
             <span className="category-tag">
               {categoryLabel(event.category)}
             </span>
             <h1>{event.title}</h1>
             <div className="detail-facts">
+              <CalendarDaysIcon aria-hidden="true" />
               <p>{formatLongDate(event.date)}</p>
+              <MapPinIcon aria-hidden="true" />
               <p>{event.location}</p>
             </div>
 
@@ -204,14 +209,16 @@ export default function EventDetails() {
               )}
               <button type="button" className="button-secondary" onClick={handleCalendar}>
                 <CalendarDaysIcon className="button-icon" aria-hidden="true" />
-                Legg i kalender
+                Kalender
               </button>
               <button type="button" className="button-secondary" onClick={handleShare}>
                 <ShareIcon className="button-icon" aria-hidden="true" />
-                Del arrangement
+                Del
               </button>
             </div>
+          </div>
 
+          <div className="detail-about">
             <section className="detail-section">
               <h2>Om arrangementet</h2>
               <p className="detail-description">{event.description}</p>

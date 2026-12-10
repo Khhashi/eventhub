@@ -17,7 +17,12 @@ import tur from "../assets/covers/tur.webp"
 import vinter from "../assets/covers/vinter.webp"
 import workshop from "../assets/covers/workshop.webp"
 
-export const PAGE_PHOTOS = { login: hagefest, notFound: fjell, profile: kafe, error: vinter }
+export const PAGE_PHOTOS = {
+  login: [hagefest, trening, marked, idrettshall],
+  notFound: [fjell],
+  profile: [sommer],
+  error: [vinter],
+}
 
 // Hvor langt fra venstre motivet ligger. Da viser smale skjermer det samme som brede.
 const FOCUS = new Map([

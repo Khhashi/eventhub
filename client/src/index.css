@@ -486,6 +486,10 @@ button:disabled {
     backdrop-filter: blur(16px);
   }
 
+  .app-layout:has(.event-theme) .navbar {
+    background: rgb(250 251 254 / 72%);
+  }
+
   @supports (animation-timeline: scroll()) {
     .app-layout:has(.next-event) .navbar {
       position: fixed;
@@ -2064,11 +2068,122 @@ textarea:focus-visible {
   overflow: clip;
 }
 
+/* Det valgte filteret glir bort til det neste. */
+
+.segmented button[aria-pressed="true"] {
+  view-transition-name: date-filter;
+}
+
+.chips button[aria-pressed="true"] {
+  view-transition-name: category-filter;
+}
+
+::view-transition-group(date-filter),
+::view-transition-group(category-filter) {
+  z-index: 1;
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+::view-transition-old(date-filter),
+::view-transition-old(category-filter) {
+  display: none;
+}
+
+::view-transition-new(date-filter),
+::view-transition-new(category-filter) {
+  width: 100%;
+  height: 100%;
+  animation: none;
+}
+
+/* Menyen ligger alltid øverst, også mens kortene flytter seg. */
+@media (min-width: 761px) {
+  .navbar {
+    view-transition-name: menu;
+  }
+}
+
+@media (max-width: 760px) {
+  .navbar__links {
+    view-transition-name: menu;
+  }
+}
+
+::view-transition-group(menu) {
+  z-index: 2;
+}
+
 /* Animasjon. Alt ligger her, og bare for dem som ikke har bedt om mindre bevegelse. */
 
 @media (prefers-reduced-motion: no-preference) {
   .event-tile .cover img {
     transition: transform 700ms var(--ease);
+  }
+
+  .event-tile .cover,
+  .event-row .cover,
+  .back-link svg,
+  .navbar__icon {
+    transition: transform 420ms var(--ease), box-shadow 420ms var(--ease);
+  }
+
+  @media (hover: hover) {
+    .event-tile__media:hover .cover {
+      box-shadow: 0 26px 50px rgb(22 26 66 / 28%);
+      transform: translateY(-8px);
+    }
+
+    .event-row:hover .cover {
+      transform: scale(1.06) rotate(-1.5deg);
+    }
+
+    .back-link:hover svg {
+      transform: translateX(-5px);
+    }
+
+    .navbar__create:hover .navbar__icon {
+      transform: rotate(90deg);
+    }
+  }
+
+  /* Fanen man velger på mobil, hopper lett. */
+  .navbar__links a[aria-current] .navbar__icon {
+    animation: tab-hop 460ms var(--ease);
+  }
+
+  /* Innholdet på en ny side kommer inn i rekkefølge. Bildet på detaljsiden glir inn for seg selv. */
+  /* Knappene er unntatt: påmeldingen er festet til skjermen på mobil, og ville fulgt med i bevegelsen. */
+  .detail-card > :not(.detail-actions),
+  .detail-about > *,
+  .form-page h1,
+  .form-page form > *,
+  .profile-header > *,
+  .event-row {
+    animation: rise-soft 620ms calc(var(--step, 0) * 55ms) var(--ease) backwards;
+  }
+
+  :is(.detail-card, .detail-about, .form-page form, .profile-header, .event-rows) > :nth-child(2) {
+    --step: 1;
+  }
+
+  :is(.detail-card, .detail-about, .form-page form, .profile-header, .event-rows) > :nth-child(3) {
+    --step: 2;
+  }
+
+  :is(.detail-card, .detail-about, .form-page form, .profile-header, .event-rows) > :nth-child(n + 4) {
+    --step: 3;
+  }
+
+  .profile-header {
+    background-size: 160% 160%, 160% 160%, auto;
+    animation: profile-glow 14s ease-in-out infinite alternate;
+  }
+
+  /* Et lysglimt viser at siden laster. */
+  .skeleton {
+    background: linear-gradient(100deg, var(--soft) 35%, #f6f8fe 50%, var(--soft) 65%) 0 0 / 220% 100%;
+    animation: shimmer 1500ms linear infinite;
   }
 
   .button-primary,
@@ -2191,6 +2306,39 @@ textarea:focus-visible {
       animation-timeline: view();
       animation-range: entry 0% entry 55%;
     }
+  }
+}
+
+@keyframes tab-hop {
+  40% {
+    transform: translateY(-5px) scale(1.12);
+  }
+}
+
+@keyframes rise-soft {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes profile-glow {
+  from {
+    background-position: 100% 0%, 0% 100%, 0 0;
+  }
+
+  to {
+    background-position: 40% 60%, 60% 30%, 0 0;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 130% 0;
+  }
+
+  to {
+    background-position: -90% 0;
   }
 }
 

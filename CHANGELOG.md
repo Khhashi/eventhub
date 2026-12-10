@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-10
+
+### Added
+- Arrangementsbildene vises som markører på kartet, og infokortet viser bilder
+- Målestokk på kartet
+- Forhåndsvisning i skjemaene også på mobil
+- Animasjon når man filtrerer, åpner et arrangement og bytter side
+
+### Changed
+- Kartet er Kartverkets detaljerte norgeskart i farger
+- Forsidebildet viser samme motiv på mobil og PC
+- Menyen har de samme navnene på alle skjermer
+- Ny innloggingsside med store bilder. 404 og utlogget profil har samme oppsett
+- Detaljsiden samler dato, sted og påmelding i ett kort, og henter farge fra bildet
+
+### Removed
+- Den ekstra opprett-knappen på forsiden
+
 ## [3.0.0] - 2026-12-10
 
 ### Added

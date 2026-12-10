@@ -1,3 +1,5 @@
+<img src="docs/media/logo.svg" width="72" alt="Logoen til Møteplass: to mennesker som danner en m" />
+
 # Møteplass
 
 [![Release](https://img.shields.io/github/v/release/Khhashi/eventhub?include_prereleases)](https://github.com/Khhashi/eventhub/releases)

@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ett kart i full bredde med alle arrangementene i listen
 - Forsidebilde i full bredde, bildekort og kategoriknapper
 - Bildet glir over til detaljsiden når et arrangement åpnes
+- Ny logo og nytt faneikon
+- Animasjoner som respekterer innstillingen for mindre bevegelse
+- Beskjeder som er synlige uansett hvor på siden man er
+- Menyen følger med på PC, og påmeldingen er alltid synlig på mobil
 
 ### Changed
 - Kart, adresser og stedsnavn hentes fra Kartverket

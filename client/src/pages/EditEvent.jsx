@@ -134,6 +134,7 @@ export default function EditEvent() {
           <label htmlFor="edit-title">Tittel</label>
           <input
             id="edit-title"
+            maxLength={120}
             name="title"
             placeholder="Tittel"
             value={form.title}
@@ -144,6 +145,7 @@ export default function EditEvent() {
           <label htmlFor="edit-description">Beskrivelse</label>
           <textarea
             id="edit-description"
+            maxLength={5000}
             name="description"
             placeholder="Beskrivelse"
             value={form.description}
@@ -193,6 +195,7 @@ export default function EditEvent() {
               <label htmlFor="edit-custom-category">Skriv kategori</label>
               <textarea
                 id="edit-custom-category"
+                maxLength={60}
                 name="customCategory"
                 value={form.customCategory || ""}
                 onChange={handleChange}

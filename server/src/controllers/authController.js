@@ -1,6 +1,9 @@
 import jwt from "jsonwebtoken"
 import User from "../models/User.js"
 
+// Passordet og e-posten må være tekst. Objekter kunne ellers blitt tolket som databasespørringer.
+const isText = (value, max) => typeof value === "string" && value.trim() !== "" && value.length <= max
+
 const generateToken = (id) => {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is not defined")
@@ -13,10 +16,18 @@ const generateToken = (id) => {
 
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body
+    const { name, email, password } = req.body ?? {}
 
-    if (!name || !email || !password) {
+    if (!isText(name, 100) || !isText(email, 254) || !isText(password, 200)) {
       return res.status(400).json({ message: "Fyll ut alle feltene." })
+    }
+
+    if (!/^[^\s@]+@[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: "Skriv en gyldig e-postadresse." })
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({ message: "Passordet må ha minst 8 tegn." })
     }
 
     const existingUser = await User.findOne({ email })
@@ -47,9 +58,9 @@ export const registerUser = async (req, res) => {
 
 export const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body
+    const { email, password } = req.body ?? {}
 
-    if (!email || !password) {
+    if (!isText(email, 254) || !isText(password, 200)) {
       return res.status(400).json({
         message: "E-post og passord er påkrevd.",
       })

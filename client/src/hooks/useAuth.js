@@ -27,7 +27,7 @@ export default function useAuth() {
   }, [])
 
   useEffect(() => {
-    refresh()
+    void Promise.resolve().then(refresh)
   }, [refresh])
 
   const logout = useCallback(() => {

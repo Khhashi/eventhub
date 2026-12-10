@@ -1,5 +1,6 @@
 import { Server } from "socket.io"
 import jwt from "jsonwebtoken"
+import mongoose from "mongoose"
 import User from "./models/User.js"
 
 let io = null
@@ -32,9 +33,11 @@ export function initSocket(server) {
 
       if (!token) return next(new Error("Du må logge inn først."))
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET)
+      const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+        algorithms: ["HS256"],
+      })
 
-      const user = await User.findById(decoded.id)
+      const user = await User.findById(decoded.id).select("_id role").lean()
       if (!user) return next(new Error("Unauthorized"))
 
       socket.user = user
@@ -45,20 +48,14 @@ export function initSocket(server) {
   })
 
   io.on("connection", (socket) => {
-    console.log("Socket connected:", socket.user.email)
-
     socket.join("global")
 
     socket.on("join_event", (eventId) => {
-      socket.join(`event:${eventId}`)
+      if (mongoose.isObjectIdOrHexString(eventId)) socket.join(`event:${eventId}`)
     })
 
     socket.on("leave_event", (eventId) => {
-      socket.leave(`event:${eventId}`)
-    })
-
-    socket.on("disconnect", () => {
-      console.log("Socket disconnected:", socket.user.email)
+      if (mongoose.isObjectIdOrHexString(eventId)) socket.leave(`event:${eventId}`)
     })
   })
 }

@@ -4,6 +4,9 @@ import { OAuth2Client } from "google-auth-library"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
 import { protect } from "../middleware/authMiddleware.js"
+import { createLoginLimiter } from "../middleware/security.js"
+import { validateImage } from "../utils/image.js"
+import { consumeState, createState } from "../utils/oauthState.js"
 import {
   registerUser,
   loginUser,
@@ -47,7 +50,7 @@ const generateToken = (id) => {
 
 
 router.post("/register", registerUser)
-router.post("/login", loginUser)
+router.post("/login", createLoginLimiter(), loginUser)
 
 router.post("/logout", (req, res) => {
   res.clearCookie("eventflow_token", { httpOnly: true, sameSite: "lax" })
@@ -81,14 +84,11 @@ router.get("/profile", protect, async (req, res) => {
 })
 
 router.put("/profile/picture", protect, async (req, res) => {
-  const { picture } = req.body
+  const { picture } = req.body ?? {}
+  const error = validateImage(picture)
 
-  if (!picture || !/^data:image\/(jpeg|png|webp);base64,/.test(picture)) {
-    return res.status(400).json({ message: "Last opp et gyldig bilde." })
-  }
-
-  if (picture.length > 3 * 1024 * 1024) {
-    return res.status(400).json({ message: "Bildet er for stort. Maks størrelse er 2 MB." })
+  if (error) {
+    return res.status(400).json({ message: error })
   }
 
   const user = await User.findByIdAndUpdate(
@@ -113,6 +113,7 @@ router.get("/google", (req, res) => {
       access_type: "offline",
       scope: ["profile", "email"],
       redirect_uri: GOOGLE_REDIRECT_URI,
+      state: createState(res),
     })
 
     return res.redirect(url)
@@ -131,7 +132,7 @@ router.get("/google/callback", async (req, res) => {
 
     const { code } = req.query
 
-    if (!code) {
+    if (!consumeState(req, res) || typeof code !== "string") {
       return res.redirect(`${CLIENT_URL}/login`)
     }
 
@@ -172,7 +173,7 @@ router.get("/google/callback", async (req, res) => {
 
     return res.redirect(`${CLIENT_URL}/events`)
   } catch (err) {
-    console.error("Google auth error:", err)
+    console.error("Google auth error:", err.message)
     return res.redirect(`${CLIENT_URL}/login`)
   }
 })

@@ -24,6 +24,18 @@ describe("LeafletMap", () => {
     expect(options.zoom2({ z: 9 })).toBe("09")
   })
 
+  it.each([
+    [true, false],
+    [false, true],
+  ])("lets one finger scroll the page (touch: %s)", (matches, dragging) => {
+    vi.stubGlobal("matchMedia", () => ({ matches }))
+    const createMap = vi.spyOn(L, "map")
+    render(<LeafletMap points={points} label="Kart" />)
+
+    expect(createMap.mock.calls[0][1].dragging).toBe(dragging)
+    vi.unstubAllGlobals()
+  })
+
   it("shows one pin per place and reports which one is clicked", () => {
     const onSelect = vi.fn()
     render(<LeafletMap points={points} selectedId="a" onSelect={onSelect} label="Kart" />)

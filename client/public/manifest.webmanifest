@@ -1,0 +1,30 @@
+{
+  "name": "Møteplass",
+  "short_name": "Møteplass",
+  "description": "Finn arrangementer i nærheten, meld deg på og lag dine egne.",
+  "lang": "nb",
+  "id": "/",
+  "start_url": "/events",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafbfe",
+  "theme_color": "#fafbfe",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -531,6 +531,7 @@ button:disabled {
 
 .search-field {
   position: relative;
+  width: min(100%, 560px);
 }
 
 .search-field svg {
@@ -2032,6 +2033,10 @@ textarea:focus-visible {
     padding: 6px var(--gutter);
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  .search-field {
+    width: 100%;
   }
 
   .search-field input:not([type="file"]) {

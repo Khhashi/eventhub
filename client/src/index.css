@@ -1479,7 +1479,8 @@ textarea:focus-visible {
 }
 
 .address-suggestion:hover,
-.address-suggestion:focus-visible {
+.address-suggestion:focus-visible,
+.address-suggestion--active {
   background: var(--soft);
 }
 

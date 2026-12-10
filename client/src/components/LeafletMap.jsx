@@ -5,8 +5,11 @@ import L from "leaflet"
 const TILE_URL =
   "https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{zoom2}/{y}/{x}.png"
 
-// Nær nok til at gatenavn og bygninger vises.
-const PLACE_ZOOM = 16
+// Her viser Kartverket gatenavn, terreng og bygninger uten at fargene blir for harde.
+const PLACE_ZOOM = 15
+
+// Lenger ut enn dette mister kartet detaljene. Steder langt unna vises derfor ikke samtidig.
+const NEARBY_METERS = 40000
 
 const createPin = ({ label, images = [] }, index) => {
   const pin = document.createElement("span")
@@ -43,7 +46,12 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const markersRef = useRef(new Map())
+  const selectedRef = useRef(selectedId)
   const pointsKey = JSON.stringify(points)
+
+  useEffect(() => {
+    selectedRef.current = selectedId
+  }, [selectedId])
 
   useEffect(() => {
     // Med berøring blar én finger på siden og to fingre flytter kartet. Ellers setter man seg fast i kartet.
@@ -59,7 +67,7 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
     L.control.scale({ position: "bottomright", imperial: false }).addTo(map)
     L.tileLayer(TILE_URL, {
       attribution: '&copy; <a href="https://www.kartverket.no/">Kartverket</a>',
-      minZoom: 4,
+      minZoom: 6,
       maxZoom: 18,
       // Kartverket navngir zoomnivåene med to siffer (00-18).
       zoom2: ({ z }) => String(z).padStart(2, "0"),
@@ -103,7 +111,10 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
     }
 
     if (currentPoints.length > 0) {
-      const bounds = currentPoints.map((point) => [point.latitude, point.longitude])
+      const positions = currentPoints.map((point) => L.latLng(point.latitude, point.longitude))
+      const index = currentPoints.findIndex((point) => point.id === selectedRef.current)
+      const center = positions[Math.max(0, index)]
+      const bounds = positions.filter((position) => position.distanceTo(center) < NEARBY_METERS)
       map.fitBounds(bounds, { ...viewOptions(map, PLACE_ZOOM), animate: false })
     }
 
@@ -128,7 +139,10 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
 
     const map = mapRef.current
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    map.fitBounds([marker.getLatLng()], { ...viewOptions(map, PLACE_ZOOM), animate: !reduceMotion })
+    const bounds = L.latLngBounds([marker.getLatLng()])
+    const options = viewOptions(map, PLACE_ZOOM)
+    if (reduceMotion) map.fitBounds(bounds, { ...options, animate: false })
+    else map.flyToBounds(bounds, { ...options, duration: 1.4 })
   }, [focus])
 
   return <div ref={containerRef} className="map__leaflet" role="region" aria-label={label} />

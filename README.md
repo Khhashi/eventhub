@@ -3,6 +3,8 @@
 # Møteplass
 
 [![Release](https://img.shields.io/github/v/release/Khhashi/eventhub?include_prereleases)](https://github.com/Khhashi/eventhub/releases)
+[![CI](https://github.com/Khhashi/eventhub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Khhashi/eventhub/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Khhashi/eventhub/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Khhashi/eventhub/actions/workflows/codeql.yml)
 ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
@@ -29,7 +31,20 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
   </tr>
 </table>
 
-### Omvisning på mobil
+### På mobil
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/media/mobil-forside.png" alt="Forsiden på mobil med neste arrangement" /><br />Forside</td>
+    <td width="25%"><img src="docs/media/mobil-arrangementer.png" alt="Søk, kategorier og arrangementer på mobil" /><br />Arrangementer</td>
+    <td width="25%"><img src="docs/media/mobil-detaljer.png" alt="Detaljside på mobil med fast påmeldingsknapp" /><br />Detaljer</td>
+    <td width="25%"><img src="docs/media/mobil-opprett.png" alt="Skjema for nytt arrangement på mobil" /><br />Nytt arrangement</td>
+  </tr>
+</table>
+
+Alt som kan gjøres på PC, kan også gjøres på mobil. Møteplass kan legges på hjemskjermen og åpnes som en app: velg **Legg til på Hjem-skjerm** i delemenyen i Safari, eller **Legg til på startsiden** i menyen i Chrome.
+
+#### Omvisning
 
 <p align="center">
   <img src="docs/media/mobil-omvisning.gif" width="240" alt="Møteplass på mobil: blar i arrangementer, søker, åpner et arrangement og går til innlogging" />
@@ -54,7 +69,7 @@ Skjermbildene viser eksempeldata.
 
 ## Teknologi
 
-React, React Router, Vite, Leaflet · Node.js, Express 5 · MongoDB, Mongoose · Google OAuth 2.0, JWT · Socket.IO · Vitest, Testing Library, Supertest · Render
+React, React Router, Vite, Leaflet · Node.js, Express 5 · MongoDB, Mongoose · Google OAuth 2.0, JWT · Socket.IO · Vitest, Testing Library, Supertest · GitHub Actions, CodeQL, Dependabot · Render
 
 ## Kjør lokalt
 
@@ -91,7 +106,7 @@ npm test --prefix client      # bare klienten
 npm run lint --prefix client
 ```
 
-Servertestene laster ned MongoDB første gang de kjøres.
+Servertestene laster ned MongoDB første gang de kjøres. GitHub Actions kjører testene på hver pull request.
 
 ### Med Docker
 
@@ -111,7 +126,8 @@ Frontend: `http://localhost:5173` | Backend: `http://localhost:3000`
 - **Content-Security-Policy** – Nettleseren laster bare innhold fra kildene appen bruker
 - **Grenser for forsøk** – Gjentatte mislykkede innlogginger og store mengder endringer stoppes
 - **Validering** – Serveren sjekker alle felt, og at opplastede bilder faktisk er bilder
-- **Bilder uten skjulte data** – Arrangementsbilder krympes i nettleseren, og GPS-posisjon fjernes
+- **Automatiske sjekker** – CodeQL leter etter sårbarheter i koden, og sårbare pakker stopper i CI
+- **Bilder uten skjulte data** – Bilder krympes i nettleseren, og GPS-posisjon fjernes
 
 Les mer i [sikkerhetspolicyen](SECURITY.md).
 

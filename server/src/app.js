@@ -1,6 +1,5 @@
 import express from "express"
 import cors from "cors"
-import helmet from "helmet"
 import dotenv from "dotenv"
 import path from "path"
 import { fileURLToPath } from "url"
@@ -8,11 +7,17 @@ import { fileURLToPath } from "url"
 import authRoutes from "./routes/authRoutes.js"
 import eventRoutes from "./routes/eventRoutes.js"
 import errorHandler from "./middleware/errorHandler.js"
+import { createWriteLimiter, securityHeaders } from "./middleware/security.js"
 
 dotenv.config()
 
 const app = express()
 
+// Antall proxyer foran appen. Trengs for å se brukerens egen IP-adresse.
+app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1))
+
+app.use(securityHeaders)
+app.use("/api", createWriteLimiter())
 app.use(express.json({ limit: "4mb" }))
 
 app.use(
@@ -29,15 +34,11 @@ app.use(
         return callback(null, true)
       }
 
-      return callback(new Error("Opprinnelsen er ikke tillatt."))
+      const error = new Error("Opprinnelsen er ikke tillatt.")
+      error.status = 403
+      return callback(error)
     },
     credentials: true,
-  })
-)
-
-app.use(
-  helmet({
-    contentSecurityPolicy: false,
   })
 )
 

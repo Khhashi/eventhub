@@ -21,10 +21,7 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
   useEffect(() => {
     const query = value.trim()
 
-    if (query.length < 3 || query === selectedAddress.current) {
-      setSuggestions([])
-      return undefined
-    }
+    if (query.length < 3 || query === selectedAddress.current) return undefined
 
     const controller = new AbortController()
     const timeout = window.setTimeout(async () => {
@@ -79,6 +76,7 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
       <input
         id={id}
         name="location"
+        maxLength={200}
         value={value}
         onChange={(event) => {
           selectedAddress.current = null

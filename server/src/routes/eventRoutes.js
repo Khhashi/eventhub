@@ -12,8 +12,11 @@ import {
 } from "../controllers/eventController.js"
 
 import { protect, authorize } from "../middleware/authMiddleware.js"
+import validateId from "../middleware/validateId.js"
 
 const router = express.Router()
+
+router.param("id", validateId)
 
 
 router.get("/", getEvents)

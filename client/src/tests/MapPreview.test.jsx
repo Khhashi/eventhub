@@ -32,9 +32,9 @@ describe("MapPreview", () => {
     const map = await screen.findByTestId("leaflet-map")
     expect(map).toHaveAttribute("data-latitude", "60.3913")
     expect(map).toHaveAttribute("data-longitude", "5.3221")
-    expect(screen.getByRole("link", { name: "Større kart" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Åpne i Norgeskart" })).toHaveAttribute(
       "href",
-      expect.stringContaining("mlat=60.3913&mlon=5.3221")
+      expect.stringMatching(/^https:\/\/norgeskart\.no\/\?lat=\d{7}&lon=-?\d+&zoom=14$/)
     )
     expect(screen.getByRole("link", { name: "Veibeskrivelse" })).toHaveAttribute(
       "href",

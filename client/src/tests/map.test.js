@@ -13,7 +13,14 @@ describe("groupByPlace", () => {
     const points = groupByPlace(events, { Oslo: oslo, Ingensteds: { coordinates: null } }).map(toPoint)
 
     expect(points).toEqual([
-      { id: "1", latitude: 59.9, longitude: 10.7, label: "2 arrangementer", title: "Tur, Fotball" },
+      {
+        id: "1",
+        latitude: 59.9,
+        longitude: 10.7,
+        label: "2 arrangementer",
+        images: [expect.stringContaining("tur")],
+        title: "Tur, Fotball",
+      },
     ])
   })
 })

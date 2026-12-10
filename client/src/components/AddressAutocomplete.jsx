@@ -9,6 +9,7 @@ const formatAddress = (suggestion) => {
 
 export default function AddressAutocomplete({ value, onChange, id = "location" }) {
   const [suggestions, setSuggestions] = useState([])
+  const [activeIndex, setActiveIndex] = useState(-1)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [focused, setFocused] = useState(false)
@@ -41,6 +42,7 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
         if (!Array.isArray(data.adresser)) throw new Error("Ugyldig svar fra adresseoppslag")
         if (!controller.signal.aborted) {
           setSuggestions(data.adresser.filter((address) => address.adresseid && address.adressetekst))
+          setActiveIndex(-1)
         }
       } catch {
         if (!controller.signal.aborted) {
@@ -68,7 +70,29 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
       },
     })
     setSuggestions([])
+    setActiveIndex(-1)
     setFocused(false)
+  }
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      setDismissed(true)
+      setActiveIndex(-1)
+      return
+    }
+
+    if (!suggestions.length) return
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault()
+      setActiveIndex((current) => Math.min(current + 1, suggestions.length - 1))
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault()
+      setActiveIndex((current) => current <= 0 ? suggestions.length - 1 : current - 1)
+    } else if (event.key === "Enter" && activeIndex >= 0) {
+      event.preventDefault()
+      handleSelect(suggestions[activeIndex])
+    }
   }
 
   return (
@@ -82,6 +106,7 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
           selectedAddress.current = null
           setDismissed(false)
           setSuggestions([])
+          setActiveIndex(-1)
           setLoading(false)
           setError("")
           onChange(event)
@@ -90,9 +115,10 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
           setFocused(true)
           setDismissed(false)
         }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setDismissed(true)
-        }}
+        onKeyDown={handleKeyDown}
+        role="combobox"
+        aria-expanded={focused && !dismissed && (loading || suggestions.length > 0)}
+        aria-activedescendant={activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined}
         onBlur={() => {
           blurTimeout.current = window.setTimeout(() => setFocused(false), 150)
         }}
@@ -107,12 +133,16 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
       {focused && !dismissed && (loading || suggestions.length > 0) && (
         <div id={`${id}-suggestions`} className="address-suggestions" role="listbox">
           {loading && <div className="address-suggestion-status">Søker etter adresser...</div>}
-          {suggestions.map((suggestion) => (
+          {suggestions.map((suggestion, index) => (
             <button
               key={suggestion.adresseid}
+              id={`${id}-option-${index}`}
               type="button"
+              role="option"
+              aria-selected={index === activeIndex}
               className="address-suggestion"
               onMouseDown={(event) => event.preventDefault()}
+              onMouseMove={() => setActiveIndex(index)}
               onClick={() => handleSelect(suggestion)}
             >
               <span>{formatAddress(suggestion)}</span>

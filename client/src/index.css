@@ -886,16 +886,38 @@ textarea:focus-visible {
   left: 24px;
   display: grid;
   gap: 4px;
-  width: 330px;
+  width: 350px;
   max-height: calc(100% - 48px);
   padding: 24px;
   overflow: auto;
   border-radius: 22px;
   background: var(--white);
+  box-shadow: 0 14px 40px rgb(22 26 66 / 20%);
   color: var(--muted);
 }
 
+.map__event {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  font-size: 0.95rem;
+}
+
 .map__event + .map__event {
+  margin-top: 8px;
+}
+
+.map__event .cover {
+  aspect-ratio: 1;
+  border-radius: 18px;
+}
+
+.map__event .map__title {
+  font-size: 1.15rem;
+}
+
+.map__place {
   margin-top: 10px;
 }
 
@@ -943,32 +965,52 @@ textarea:focus-visible {
   margin-left: 6px;
 }
 
+/* Markøren er et lite bilde av arrangementet. Spissen peker på stedet. */
 .map-pin {
   position: absolute;
-  bottom: 9px;
+  bottom: 10px;
   left: 0;
-  padding: 8px 15px;
+  display: grid;
+  justify-items: center;
+  font: 600 0.9rem/1.2 "Schibsted Grotesk Variable", sans-serif;
+  white-space: nowrap;
+  translate: -50%;
+  transform-origin: 50% calc(100% + 10px);
+}
+
+/* Mer presis enn reglene til Leaflet, som ellers bestemmer bredden. */
+.map .map__leaflet .map-pin img {
+  width: 62px;
+  height: 62px;
+  margin-bottom: -14px;
+  border: 3px solid var(--white);
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgb(22 26 66 / 34%);
+  object-fit: cover;
+}
+
+.map-pin span {
+  z-index: 1;
+  padding: 6px 13px;
   border-radius: 999px;
   background: var(--white);
-  box-shadow: 0 3px 14px rgb(22 26 66 / 24%);
+  box-shadow: 0 3px 12px rgb(22 26 66 / 26%);
   color: var(--ink);
-  font: 600 0.95rem/1.2 "Schibsted Grotesk Variable", sans-serif;
-  white-space: nowrap;
-  transform: translateX(-50%);
 }
 
 .map-pin::after {
   position: absolute;
-  bottom: -9px;
-  left: calc(50% - 8px);
-  border: 8px solid transparent;
-  border-top: 10px solid var(--white);
+  z-index: 1;
+  bottom: -8px;
+  left: calc(50% - 7px);
+  border: 7px solid transparent;
+  border-top: 9px solid var(--white);
   border-bottom: 0;
   content: "";
 }
 
-.map-pin-anchor:hover .map-pin,
-.map-pin-anchor--selected .map-pin {
+.map-pin-anchor:hover .map-pin span,
+.map-pin-anchor--selected .map-pin span {
   background: var(--blue);
   color: var(--white);
 }
@@ -978,11 +1020,27 @@ textarea:focus-visible {
   border-top-color: var(--blue);
 }
 
+.map-pin-anchor--selected .map-pin {
+  scale: 1.18;
+}
+
+/* Ringen på bakken under det valgte stedet. */
+.map-pin-anchor--selected::before {
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(51 80 240 / 32%);
+  content: "";
+}
+
 .map-pin-anchor:focus-visible {
   outline: 0;
 }
 
-.map-pin-anchor:focus-visible .map-pin {
+.map-pin-anchor:focus-visible .map-pin span {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
@@ -1010,6 +1068,18 @@ textarea:focus-visible {
 .map .leaflet-control-attribution {
   padding: 3px 12px;
   border-radius: 10px 0 0;
+}
+
+.map .leaflet-control-scale {
+  margin: 0 14px 10px 0;
+}
+
+.map .leaflet-control-scale-line {
+  border-color: var(--ink);
+  background: rgb(255 255 255 / 82%);
+  color: var(--ink);
+  font: 600 0.78rem/1.5 "Schibsted Grotesk Variable", sans-serif;
+  text-shadow: none;
 }
 
 /* Viser hvem som kommer */
@@ -1625,19 +1695,30 @@ textarea:focus-visible {
 
   .map {
     border-radius: 28px;
-    background: var(--field);
+    overflow: visible;
+    background: none;
   }
 
   .map__canvas {
-    height: 380px;
+    height: 420px;
+    overflow: hidden;
+    border-radius: 28px;
   }
 
+  /* Samme svevende kort som på PC, men halvveis under kartet så det ikke dekker markørene. */
   .map__card {
-    position: static;
+    position: relative;
+    bottom: auto;
+    left: auto;
     width: auto;
     max-height: none;
-    border-radius: 0;
-    background: none;
+    margin: -44px 12px 0;
+  }
+
+  /* Kilde og målestokk må være synlige over kortet. */
+  .map .leaflet-control-attribution {
+    margin-bottom: 44px;
+    border-radius: 10px 0 0 10px;
   }
 
   .app-layout {
@@ -1891,8 +1972,20 @@ textarea:focus-visible {
     --reach: 190px;
   }
 
-  .map-pin-anchor--selected .map-pin {
-    animation: pin-hop 420ms var(--ease);
+  .map-pin {
+    transition: scale 320ms var(--ease);
+  }
+
+  .map__leaflet:not(.map__leaflet--seen) .map-pin {
+    opacity: 0;
+  }
+
+  .map__leaflet--seen .map-pin {
+    animation: pin-drop 620ms calc(var(--i) * 90ms) var(--ease) backwards;
+  }
+
+  .map-pin-anchor--selected::before {
+    animation: pin-pulse 2200ms ease-out infinite;
   }
 
   @supports (animation-timeline: view()) {
@@ -1987,9 +2080,27 @@ textarea:focus-visible {
   }
 }
 
-@keyframes pin-hop {
-  40% {
-    transform: translate(-50%, -10px);
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70px) scale(0.6);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+}
+
+@keyframes pin-pulse {
+  from {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.9);
   }
 }
 

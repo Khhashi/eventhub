@@ -24,7 +24,7 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
     <td width="50%"><img src="docs/media/arrangementer.png" alt="Arrangementer som bildefliser med søk og filtre" /><br />Arrangementer</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/media/arrangementsdetaljer.png" alt="Detaljside med bilde, påmelding og deltakere" /><br />Detaljer</td>
+    <td width="50%"><img src="docs/media/arrangementsdetaljer-kart.webp" alt="Arrangementsdetaljer med OpenStreetMap-kart, valgt arrangement og kartmarkør" /><br />Detaljer med kart</td>
     <td width="50%"><img src="docs/media/opprett.png" alt="Skjema for nytt arrangement med forhåndsvisning" /><br />Nytt arrangement</td>
   </tr>
 </table>

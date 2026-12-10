@@ -37,10 +37,15 @@ describe("Navbar", () => {
     )
   })
 
-  it("provides compact labels for the mobile navigation", () => {
+  it("uses one short name for each page", () => {
     renderNavbar(null)
 
-    expect(screen.getByText("Arrangement")).toBeInTheDocument()
-    expect(screen.getByText("Nytt arrangement")).toBeInTheDocument()
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "møteplass",
+      "Arrangementer",
+      "Profil",
+      "Logg inn",
+      "Opprett",
+    ])
   })
 })

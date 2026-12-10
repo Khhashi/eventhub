@@ -1,9 +1,15 @@
 import { useEffect, useRef } from "react"
 import L from "leaflet"
 
-// Kartverkets offisielle norgeskart i originale farger, med veier, stedsnavn, bygninger og høydekurver.
-const TILE_URL =
+// OpenStreetMap dekker hele verden. Kartverkets mer detaljerte norgeskart ligger oppå,
+// og er gjennomsiktig utenfor Norge.
+const WORLD_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+const NORWAY_URL =
   "https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{zoom2}/{y}/{x}.png"
+
+const NORWAY_BOUNDS = [[57, 2], [72, 32]]
+// Lenger ut har norgeskartet harde farger og få detaljer.
+const NORWAY_MIN_ZOOM = 9
 
 // Her viser Kartverket gatenavn, terreng og bygninger uten at fargene blir for harde.
 const PLACE_ZOOM = 15
@@ -60,14 +66,22 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
       dragging: !isTouch,
       scrollWheelZoom: false,
       zoomControl: false,
+      minZoom: 2,
+      maxZoom: 18,
+      worldCopyJump: true,
     })
     mapRef.current = map
 
     L.control.zoom({ position: "topright", zoomInTitle: "Zoom inn", zoomOutTitle: "Zoom ut" }).addTo(map)
     L.control.scale({ position: "bottomright", imperial: false }).addTo(map)
-    L.tileLayer(TILE_URL, {
+    L.tileLayer(WORLD_URL, {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 18,
+    }).addTo(map)
+    L.tileLayer(NORWAY_URL, {
       attribution: '&copy; <a href="https://www.kartverket.no/">Kartverket</a>',
-      minZoom: 6,
+      bounds: NORWAY_BOUNDS,
+      minZoom: NORWAY_MIN_ZOOM,
       maxZoom: 18,
       // Kartverket navngir zoomnivåene med to siffer (00-18).
       zoom2: ({ z }) => String(z).padStart(2, "0"),

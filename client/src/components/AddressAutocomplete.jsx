@@ -96,7 +96,7 @@ export default function AddressAutocomplete({ value, onChange, id = "location" }
         onBlur={() => {
           blurTimeout.current = window.setTimeout(() => setFocused(false), 150)
         }}
-        placeholder="Skriv gate eller sted, f.eks. Karl Johans gate"
+        placeholder="Skriv gate eller sted, også i utlandet"
         autoComplete="street-address"
         aria-autocomplete="list"
         aria-controls={`${id}-suggestions`}

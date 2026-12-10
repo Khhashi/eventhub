@@ -63,7 +63,7 @@ flowchart LR
 
 Express serverer både API-et (`/api/*`) og den bygde React-appen (`client/dist`) fra samme tjeneste. Alle andre stier returnerer `index.html`, slik at React Router tar over.
 
-Klienten henter adresseforslag fra Kartverket. Kartene viser Kartverkets norgeskart i farger og finner koordinater i Kartverkets adresse- og stedsnavnregistre. OpenStreetMap/Nominatim er reserve for stedsoppslag når Kartverket ikke har treff. Disse forespørslene gjøres fra nettleseren, separat fra appens API.
+Klienten henter adresseforslag fra Kartverket. Kartene viser Kartverkets norgeskart i farger, med OpenStreetMap for resten av verden, og finner koordinater i Kartverkets adresse- og stedsnavnregistre. OpenStreetMap/Nominatim finner steder i utlandet og andre steder Kartverket ikke har treff på. Disse forespørslene gjøres fra nettleseren, separat fra appens API.
 
 ## 4. Komponenter og lag
 
@@ -317,7 +317,7 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 - *Hvorfor:* Listen forblir liten, og nettleseren kan mellomlagre bildene. Det krever ingen ny tjeneste.
 
 **ADR-7: Kart fra Kartverket**
-- *Valg:* Kartfliser, adresser og stedsnavn hentes fra Kartverket.
+- *Valg:* Kartfliser, adresser og stedsnavn hentes fra Kartverket. OpenStreetMap dekker resten av verden.
 - *Alternativ:* OpenStreetMap til alt, eller en betalt karttjeneste.
 - *Hvorfor:* Gratis, uten API-nøkkel og godt på norske adresser. OpenStreetMap er reserve når Kartverket ikke har treff.
 

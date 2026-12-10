@@ -19,5 +19,11 @@ export default function validateEvent(data) {
     if (!isValid) return "Datoen er ugyldig."
   }
 
+  // Tomt klokkeslett betyr at det ikke er bestemt.
+  if (data.time !== undefined && data.time !== "") {
+    const isValid = typeof data.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(data.time)
+    if (!isValid) return "Klokkeslettet er ugyldig."
+  }
+
   return null
 }

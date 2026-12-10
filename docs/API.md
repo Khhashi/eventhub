@@ -47,6 +47,7 @@ Innlogging gir et JWT som varer i 7 dager. Nettleseren får det i en `httpOnly`-
   "title": "Fellestur i marka",
   "description": "Ta med niste og gode sko.",
   "date": "2026-12-14T00:00:00.000Z",
+  "time": "18:00",
   "location": "Karl Johans gate 1, 0154 Oslo",
   "category": "Friluft",
   "imageUpdatedAt": "2026-12-09T22:42:04.823Z",
@@ -66,6 +67,7 @@ Innlogging gir et JWT som varer i 7 dager. Nettleseren får det i en `httpOnly`-
 | `title` | Tekst, maks 120 tegn. Må være unik ved opprettelse |
 | `description` | Tekst, maks 5000 tegn |
 | `date` | Gyldig dato |
+| `time` | Valgfritt. Klokkeslett på stedet, `TT:MM`. Send tom tekst for å fjerne det |
 | `location` | Tekst, maks 200 tegn |
 | `category` | Tekst, maks 60 tegn. Appen bruker `Music`, `Tech`, `Sports` eller egen tekst |
 | `image` | Valgfritt. Ved endring: utelat feltet for å beholde bildet, send `null` for å fjerne det |

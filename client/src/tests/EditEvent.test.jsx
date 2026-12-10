@@ -63,6 +63,7 @@ describe("EditEvent", () => {
     expect(updateEvent).toHaveBeenCalledTimes(1)
     expect(updateEvent).toHaveBeenCalledWith("123", {
       _id: "123",
+      time: "",
       title: "New title",
       description: "Old desc",
       location: "Oslo",

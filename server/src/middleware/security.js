@@ -16,7 +16,6 @@ export const securityHeaders = helmet({
       imgSrc: [
         "'self'",
         "data:",
-        "https://cache.kartverket.no",
         "https://tile.openstreetmap.org",
         "https://*.googleusercontent.com",
       ],

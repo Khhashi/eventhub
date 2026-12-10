@@ -5,7 +5,7 @@ import MessagePage from "../components/MessagePage"
 export default function NotFound() {
   return (
     <MessagePage
-      photo={PAGE_PHOTOS.notFound}
+      photos={PAGE_PHOTOS.notFound}
       title="Siden finnes ikke"
       text="Denne adressen peker ikke til en side i Møteplass."
     >

@@ -73,7 +73,7 @@ export default function EventDetails() {
   if (error) {
     return (
       <MessagePage
-        photo={PAGE_PHOTOS.error}
+        photos={PAGE_PHOTOS.error}
         title={error}
         text="Det kan være slettet, eller så er lenken feil."
       >

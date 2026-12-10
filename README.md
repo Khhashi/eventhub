@@ -58,7 +58,7 @@ React, React Router, Vite, Leaflet · Node.js, Express 5 · MongoDB, Mongoose ·
 
 ## Kjør lokalt
 
-Krever Node.js 20, MongoDB og Google OAuth-klient.
+Krever Node.js 22, MongoDB og Google OAuth-klient.
 
 ### Med npm
 

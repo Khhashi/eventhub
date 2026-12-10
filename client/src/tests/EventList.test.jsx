@@ -69,6 +69,27 @@ describe("EventList", () => {
     expect(await screen.findAllByRole("button", { name: "Meld deg på" })).toHaveLength(2)
   })
 
+  it("can show only the next seven days", async () => {
+    const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString()
+    const base = { description: "Hei", location: "Oslo", attendees: [] }
+    fetchEvents.mockResolvedValueOnce([
+      { ...base, _id: "1", title: "Om tre dager", date: inDays(3) },
+      { ...base, _id: "2", title: "Om ti dager", date: inDays(10) },
+      { ...base, _id: "3", title: "I forrige uke", date: inDays(-5) },
+    ])
+
+    render(
+      <MemoryRouter>
+        <EventList />
+      </MemoryRouter>
+    )
+    fireEvent.click(await screen.findByRole("button", { name: "Neste 7 dager" }))
+
+    expect(
+      screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)
+    ).toEqual(["Om tre dager"])
+  })
+
   it("filters by category", async () => {
     const base = { description: "Hei", location: "Oslo", attendees: [], date: "2026-02-14" }
     fetchEvents.mockResolvedValueOnce([

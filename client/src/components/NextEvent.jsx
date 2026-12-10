@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import EventCover from "./EventCover"
+import EventLink from "./EventLink"
 import { daysUntil, formatLongDate } from "../utils/events"
 
 const countdown = (date) => {
@@ -9,27 +10,37 @@ const countdown = (date) => {
   return `om ${days} dager`
 }
 
+// Fyller toppen av forsiden. Menyen legger seg oppå bildet (se .navbar i index.css).
 export default function NextEvent({ event }) {
   return (
-    <Link to={event ? `/events/${event._id}` : "/create"} className="next-event">
+    <section
+      className="next-event"
+      data-event-card
+      aria-label={event ? `Neste arrangement: ${event.title}` : "Neste arrangement"}
+    >
       <EventCover event={event || { title: "" }} priority />
-      <span className="next-event__text">
-        <span className="next-event__when">
+      <div className="next-event__text">
+        <p className="next-event__when">
           {event ? `Neste arrangement er ${countdown(event.date)}` : "Ingen kommende arrangementer"}
-        </span>
-        <span className="next-event__title">{event ? event.title : "Lag det neste"}</span>
-        <span className="next-event__details">
+        </p>
+        <div className="next-event__footer">
+          <div className="next-event__details">
+            {event ? (
+              <>
+                <p>{formatLongDate(event.date)}</p>
+                <p>{event.location}</p>
+              </>
+            ) : (
+              <p>Velg dato og sted, så kan folk melde seg på.</p>
+            )}
+          </div>
           {event ? (
-            <>
-              <span>{formatLongDate(event.date)}</span>
-              <span>{event.location}</span>
-            </>
+            <EventLink event={event} className="button-secondary">Se arrangementet</EventLink>
           ) : (
-            <span>Velg dato og sted, så kan folk melde seg på.</span>
+            <Link to="/create" className="button-secondary">Opprett arrangement</Link>
           )}
-        </span>
-        <span className="button-secondary">{event ? "Se arrangementet" : "Opprett arrangement"}</span>
-      </span>
-    </Link>
+        </div>
+      </div>
+    </section>
   )
 }

@@ -6,7 +6,7 @@ import {
   useNavigationType,
   Navigate,
 } from "react-router-dom"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import EventList from "./pages/EventList"
 import CreateEvent from "./pages/CreateEvent"
 import EditEvent from "./pages/EditEvent"
@@ -37,9 +37,11 @@ export default function App() {
   const navigationType = useNavigationType()
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
+  // Huskes her, så oversikten vises med en gang når man går tilbake til den.
+  const [events, setEvents] = useState(null)
 
   // Nye sider starter øverst. Tilbakeknappen beholder plasseringen.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (navigationType !== "POP") document.documentElement.scrollTop = 0
   }, [navigationType, pathname])
 
@@ -83,7 +85,7 @@ export default function App() {
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Navigate to="/events" replace />} />
-          <Route path="/events" element={<EventList />} />
+          <Route path="/events" element={<EventList initialEvents={events} onLoad={setEvents} />} />
           <Route path="/events/:id" element={<EventDetails />} />
           <Route
             path="/events/:id/edit"

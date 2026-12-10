@@ -295,30 +295,16 @@ button:disabled {
   filter: grayscale(1) opacity(0.7);
 }
 
-.cover__date {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  padding: 5px 13px;
-  border-radius: 999px;
-  background: var(--white);
-  color: var(--ink);
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
 /* Neste arrangement */
 
 .next-event {
   position: relative;
   display: flex;
-  min-height: clamp(460px, 62vh, 640px);
+  min-height: min(88svh, 900px);
   overflow: hidden;
-  border-radius: 32px;
   background: var(--ink);
   color: var(--white);
   isolation: isolate;
-  text-decoration: none;
 }
 
 .next-event .cover {
@@ -329,55 +315,90 @@ button:disabled {
   border-radius: 0;
 }
 
-/* Holder hvit tekst lesbar også på lyse bilder. */
+/* Holder hvit tekst og meny lesbar også på lyse bilder. */
 .next-event .cover::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(80deg, rgb(12 12 18 / 80%) 20%, rgb(12 12 18 / 52%) 55%, rgb(12 12 18 / 10%));
+  background:
+    linear-gradient(to bottom, rgb(12 12 18 / 62%), transparent 190px),
+    linear-gradient(to top, rgb(12 12 18 / 82%), rgb(12 12 18 / 58%) 170px, transparent 400px);
   content: "";
 }
 
 .next-event__text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: min(100%, 760px);
-  padding: clamp(24px, 4vw, 52px);
+  align-self: flex-end;
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 130px var(--gutter) clamp(28px, 4vw, 52px);
 }
 
 .next-event__when {
-  font-size: 1.1rem;
+  margin-bottom: 8px;
+  font-size: 1.15rem;
   font-weight: 600;
 }
 
-.next-event__title {
-  max-width: 100%;
-  margin: auto 0 20px;
-  padding-top: 32px;
-  font-size: clamp(2.5rem, 6vw, 5.2rem);
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 0.98;
-  overflow-wrap: break-word;
-  text-wrap: balance;
+.next-event__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
 }
 
 .next-event__details {
-  display: grid;
-  margin-bottom: 26px;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 
 .next-event .button-secondary {
+  min-height: 54px;
+  padding: 14px 28px;
   background: var(--white);
   color: var(--ink);
 }
 
-.next-event__details span::first-letter,
+.next-event :focus-visible {
+  outline-color: var(--white);
+}
+
+.next-event__details p::first-letter,
 .event-tile p::first-letter,
 .event-row p::first-letter,
 .detail-facts p::first-letter {
   text-transform: uppercase;
+}
+
+/* Menyen ligger oppå bildet på forsiden. */
+.app-layout:has(.next-event, .skeleton--hero) .navbar {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.app-layout:has(.next-event) .navbar {
+  color: var(--white);
+}
+
+.app-layout:has(.next-event) .navbar :focus-visible {
+  outline-color: var(--white);
+}
+
+@media (min-width: 761px) {
+  .app-layout:has(.next-event) .navbar__links a:not(.navbar__create) {
+    color: var(--white);
+  }
+
+  .app-layout:has(.next-event) .navbar__links a.navbar__create {
+    background: var(--white);
+    color: var(--ink);
+  }
+}
+
+.app-layout:has(.next-event) .navbar__identity span {
+  color: inherit;
 }
 
 /* Overskrift og filtre */
@@ -393,8 +414,53 @@ button:disabled {
 
 .filters {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: 10px;
+  gap: 16px;
+}
+
+.search-field {
+  position: relative;
+}
+
+.search-field svg {
+  position: absolute;
+  top: 50%;
+  left: 24px;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.search-field input:not([type="file"]) {
+  min-height: 68px;
+  padding: 16px 28px 16px 62px;
+  border-radius: 999px;
+  font-size: 1.2rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips button {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #ebebf0;
+  font-weight: 500;
+}
+
+.chips button:hover {
+  background: #dddde5;
+}
+
+.chips button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
 }
 
 input:not([type="file"]),
@@ -406,6 +472,12 @@ textarea {
   border: 1px solid #8b8b99;
   border-radius: 14px;
   background: var(--white);
+}
+
+select {
+  padding-right: 48px;
+  appearance: none;
+  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316161d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center / 20px;
 }
 
 input:focus-visible,
@@ -461,39 +533,65 @@ textarea:focus-visible {
 
 .event-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-  gap: 44px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 44px 20px;
 }
 
-.event-tile {
+/* Bildet og teksten deler samme rute. Teksten er ikke posisjonert, så lenken dekker hele bildet. */
+.event-tile__media {
   position: relative;
-  color: var(--muted);
+  display: grid;
+  color: var(--white);
+}
+
+.event-tile__media > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.event-tile .cover {
+  aspect-ratio: 4 / 5;
+  border-radius: 28px;
+}
+
+.event-tile .cover::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(12 12 18 / 88%), rgb(12 12 18 / 60%) 32%, transparent 68%);
+  content: "";
+}
+
+.event-tile .cover img {
+  transition: transform 700ms var(--ease);
+}
+
+.event-tile__media:hover .cover img {
+  transform: scale(1.05);
+}
+
+.event-tile__text {
+  z-index: 1;
+  align-self: end;
+  padding: 26px;
 }
 
 .event-tile__title {
-  margin: 16px 0 6px;
-  color: var(--ink);
-  font-size: 1.5rem;
+  margin: 6px 0 10px;
+  font-size: clamp(1.8rem, 2.6vw, 2.3rem);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+  letter-spacing: -0.045em;
+  line-height: 1;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .event-tile__title a {
   text-decoration: none;
 }
 
-.event-tile__title a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-
-/* Hele flisen er klikkbar; knappene ligger over. */
 .event-tile__title a::after,
 .event-row h3 a::after {
   position: absolute;
-  z-index: 1;
   inset: 0;
   content: "";
 }
@@ -505,41 +603,26 @@ textarea:focus-visible {
 
 .event-tile__title a:focus-visible::after,
 .event-row h3 a:focus-visible::after {
-  border-radius: 20px;
+  border-radius: 28px;
   outline: 3px solid var(--blue);
   outline-offset: 4px;
-}
-
-.event-tile__description {
-  display: -webkit-box;
-  margin-top: 10px;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  color: var(--ink);
 }
 
 .event-tile__facts {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 18px;
-  margin-top: 10px;
-  color: var(--ink);
+  margin-top: 14px;
   font-size: 0.95rem;
   font-weight: 600;
 }
 
 .event-tile__actions {
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  width: fit-content;
   gap: 6px 16px;
-  margin-top: 14px;
-  color: var(--ink);
+  margin-top: 6px;
 }
 
 .event-tile__actions .button-primary,
@@ -789,6 +872,7 @@ textarea:focus-visible {
 }
 
 .detail-cover .cover {
+  view-transition-name: event-cover;
   aspect-ratio: auto;
   border-radius: 32px;
 }
@@ -1017,6 +1101,11 @@ textarea:focus-visible {
 .skeleton {
   border-radius: 32px;
   background: #ebebf0;
+}
+
+.skeleton--hero {
+  height: min(88svh, 900px);
+  border-radius: 0;
 }
 
 .skeleton--title {
@@ -1285,13 +1374,27 @@ textarea:focus-visible {
     display: block;
   }
 
-  .next-event {
-    min-height: 500px;
-    border-radius: 28px;
+  .next-event,
+  .skeleton--hero {
+    min-height: calc(100svh - 68px - env(safe-area-inset-bottom));
   }
 
-  .next-event .cover::after {
-    background: linear-gradient(to top, rgb(12 12 18 / 88%) 30%, rgb(12 12 18 / 50%) 70%, rgb(12 12 18 / 45%));
+  .next-event .button-secondary {
+    width: 100%;
+  }
+
+  /* Kategoriene kan dras sidelengs, helt ut til skjermkanten. */
+  .chips {
+    flex-wrap: nowrap;
+    margin: -6px calc(-1 * var(--gutter));
+    padding: 6px var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .search-field input:not([type="file"]) {
+    min-height: 60px;
+    font-size: 1.05rem;
   }
 
   .list-heading {
@@ -1320,10 +1423,6 @@ textarea:focus-visible {
     padding: 6px 8px;
   }
 
-  .filters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .profile-header {
     flex-direction: column;
     align-items: flex-start;
@@ -1335,5 +1434,25 @@ textarea:focus-visible {
     width: 120px;
     height: 120px;
     font-size: 3.2rem;
+  }
+}
+
+/* Bildet glir mellom oversikten og detaljsiden. */
+
+::view-transition-group(event-cover) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(event-cover),
+::view-transition-new(event-cover) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-tile .cover img {
+    transition: none;
   }
 }

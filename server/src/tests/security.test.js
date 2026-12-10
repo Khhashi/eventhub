@@ -115,6 +115,11 @@ describe("Input validation", () => {
     expect(validateEvent({ ...valid, title: " " })).toMatch(/Tittelen/)
     expect(validateEvent({ ...valid, title: "x".repeat(121) })).toMatch(/120/)
     expect(validateEvent({ ...valid, date: "i morgen" })).toMatch(/Datoen/)
+    expect(validateEvent({ ...valid, time: "18:30" })).toBeNull()
+    expect(validateEvent({ ...valid, time: "" })).toBeNull()
+    for (const time of ["24:00", "9:00", "18:60", null, { $ne: "" }]) {
+      expect(validateEvent({ ...valid, time })).toMatch(/Klokkeslettet/)
+    }
   })
 
   it("accepts real images only", () => {

@@ -1357,6 +1357,17 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  column-gap: 14px;
+}
+
+.field-pair > div {
+  display: grid;
+  min-width: 0;
+}
+
 .form-page textarea {
   min-height: 140px;
   resize: vertical;

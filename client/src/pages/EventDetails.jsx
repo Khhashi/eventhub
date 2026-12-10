@@ -17,6 +17,7 @@ import {
   attendeeLabel,
   categoryLabel,
   formatWhen,
+  formatShortDate,
   isAttending,
   isPast,
   isWaiting,
@@ -263,7 +264,7 @@ export default function EventDetails() {
         </div>
 
         <div className="map-section">
-          <MapPreview location={event.location} images={pinImages(event)} />
+          <MapPreview location={event.location} label={formatShortDate(event.date)} images={pinImages(event)} />
         </div>
 
         <Toast message={message} onClose={closeMessage} />

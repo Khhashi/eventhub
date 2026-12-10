@@ -4,6 +4,7 @@ import { createEvent } from "../api/events"
 import AddressAutocomplete from "../components/AddressAutocomplete"
 import ImagePicker from "../components/ImagePicker"
 import EventPreview from "../components/EventPreview"
+import { CATEGORY_OPTIONS } from "../utils/events"
 
 const EMPTY_FORM = {
   title: "",
@@ -127,7 +128,6 @@ export default function CreateEvent() {
                 name="time"
                 value={form.time}
                 onChange={handleChange}
-                required
               />
             </div>
           </div>
@@ -161,10 +161,9 @@ export default function CreateEvent() {
             required
           >
             <option value="">Velg kategori</option>
-            <option value="Music">Musikk</option>
-            <option value="Tech">Teknologi</option>
-            <option value="Sports">Sport</option>
-            <option value="Annet">Annet</option>
+            {CATEGORY_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
           </select>
 
           {form.category === "Annet" && (

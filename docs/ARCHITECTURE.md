@@ -56,14 +56,14 @@ flowchart LR
     App -->|Mongoose| DB[(MongoDB)]
     App -->|OAuth 2.0| Google[Google-innlogging]
     App <-->|Socket.IO| Bruker
-    Bruker -->|adresseforslag, kart og stedsoppslag| Kartverket[Kartverket]
-    Bruker -->|reserve for stedsoppslag| OSM[OpenStreetMap]
+    Bruker -->|adresseforslag og norske adresser| Kartverket[Kartverket / Geonorge]
+    Bruker -->|kartfliser og reserve for stedsoppslag| OSM[OpenStreetMap]
     Cron[cron-job.org] -->|ping| App
 ```
 
 Express serverer både API-et (`/api/*`) og den bygde React-appen (`client/dist`) fra samme tjeneste. Alle andre stier returnerer `index.html`, slik at React Router tar over.
 
-Klienten henter adresseforslag fra Kartverket. Kartene viser Kartverkets norgeskart i farger, med OpenStreetMap for resten av verden, og finner koordinater i Kartverkets adresse- og stedsnavnregistre. OpenStreetMap/Nominatim finner steder i utlandet og andre steder Kartverket ikke har treff på. Disse forespørslene gjøres fra nettleseren, separat fra appens API.
+Klienten henter adresseforslag og norske stedsnavn fra Kartverket/Geonorge. OpenStreetMap leverer kartfliser over hele verden og brukes av Nominatim som reserve for stedsoppslag. Arrangementssteder vises med blå markører med dato eller antall arrangementer, og infokortet viser arrangementene på valgt sted. Kartflisene lastes bare for området brukeren ser. Kartet krever ingen API-nøkkel.
 
 ## 4. Komponenter og lag
 
@@ -320,10 +320,10 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 - *Alternativ:* Sende bildet med i listen, eller bruke en fillagringstjeneste.
 - *Hvorfor:* Listen forblir liten, og nettleseren kan mellomlagre bildene. Det krever ingen ny tjeneste.
 
-**ADR-7: Kart fra Kartverket**
-- *Valg:* Kartfliser, adresser og stedsnavn hentes fra Kartverket. OpenStreetMap dekker resten av verden.
-- *Alternativ:* OpenStreetMap til alt, eller en betalt karttjeneste.
-- *Hvorfor:* Gratis, uten API-nøkkel og godt på norske adresser. OpenStreetMap er reserve når Kartverket ikke har treff.
+**ADR-7: Gratis kart fra OpenStreetMap**
+- *Valg:* OpenStreetMap brukes som kartgrunnlag over hele verden. Kartverket/Geonorge brukes fortsatt til norske adresseforslag og stedsoppslag.
+- *Alternativ:* Kartverkets kartlag eller en betalt karttjeneste.
+- *Hvorfor:* Ett gratis kartlag gir samme uttrykk i Norge og utlandet, reduserer antall flisforespørsler og krever ingen API-nøkkel. Tydelig OpenStreetMap-attribusjon vises på kartet.
 
 **ADR-8: Stemningsbilder i appen**
 - *Valg:* Et utvalg CC0-bilder følger med appen og velges ut fra tema.

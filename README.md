@@ -21,10 +21,10 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 <table>
   <tr>
     <td width="50%"><img src="docs/media/forside.png" alt="Forsiden med neste arrangement i stort bilde" /><br />Forside</td>
-    <td width="50%"><img src="docs/media/arrangementer.png" alt="Arrangementer som bildefliser med søk og filtre" /><br />Arrangementer</td>
+    <td width="50%"><img src="docs/media/arrangementsoversikt-oppdatert.jpg" alt="Oppdatert arrangementsoversikt med kompakt søk, filtre og arrangementskort" /><br />Arrangementsoversikt</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/media/arrangementsdetaljer.png" alt="Detaljside med bilde, påmelding og deltakere" /><br />Detaljer</td>
+    <td width="50%"><img src="docs/media/arrangementsdetaljer-kart-oppdatert.jpg" alt="Arrangementsdetalj med OpenStreetMap-kart, kartmarkør og veibeskrivelse" /><br />Detaljer med kart</td>
     <td width="50%"><img src="docs/media/opprett.png" alt="Skjema for nytt arrangement med forhåndsvisning" /><br />Nytt arrangement</td>
   </tr>
 </table>
@@ -44,7 +44,9 @@ Skjermbildene viser eksempeldata.
 **For alle**
 - Se, søke i og filtrere arrangementer
 - Se neste arrangement øverst, med nedtelling
-- Se alle arrangementene med bilde på et detaljert kart fra Kartverket, med resten av verden fra OpenStreetMap
+- Se arrangementene på et lettlest OpenStreetMap-kart med tydelige markører
+- Velg en kategori fra de samme kategoriene som brukes i oversikten
+- Få adresseforslag som kan velges med tastatur
 - Få veibeskrivelse, legge i kalender og dele
 
 **Med innlogging**
@@ -131,4 +133,4 @@ Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for UML-diagrammer og designbesl
 - **[Lisens](LICENSE)** – MIT
 - **[Stemningsbilder](client/src/assets/covers/README.md)** – CC0, laget med en bildemodell
 
-Kartdata: © [Kartverket](https://www.kartverket.no/)
+Kartdata: © [OpenStreetMap-bidragsytere](https://www.openstreetmap.org/copyright)

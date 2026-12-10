@@ -6,12 +6,12 @@ import { eventImageUrl, isPast } from "../utils/events"
 export default function EventCover({
   event,
   image = eventImageUrl(event),
-  photo = getCoverPhoto(event),
   priority = false,
   children,
 }) {
   const [failedImage, setFailedImage] = useState(null)
   const ownImage = image && image !== failedImage ? image : null
+  const photo = getCoverPhoto(event)
   const isMuted = Boolean(event.date) && isPast(event)
 
   return (

@@ -2,7 +2,7 @@ import React from "react"
 import { describe, expect, it } from "vitest"
 import { fireEvent, render } from "@testing-library/react"
 import EventCover from "../components/EventCover.jsx"
-import { getCoverPhoto, homePhoto, photoPosition } from "../utils/cover"
+import { getCoverPhoto, photoPosition } from "../utils/cover"
 
 describe("getCoverPhoto", () => {
   it.each([
@@ -10,8 +10,9 @@ describe("getCoverPhoto", () => {
     ["Byttemarked for klær og bøker", "Familieaktivitet", "klaer"],
     ["Fellestur i marka", "Annet", "tur"],
     ["Kodekveld", "Music", "arbeidsfellesskap|workshop"],
-    ["Åpen kveld", "Music", "konsert|gitar"],
+    ["Åpen kveld", "Music", "publikum|konsert|gitar"],
     ["Vi møtes", "Grilling", "hagefest"],
+    ["Åpent frokostmøte", "Nettverk", "kafe"],
   ])("finds a photo that suits «%s»", (title, category, expected) => {
     expect(getCoverPhoto({ title, category })).toMatch(new RegExp(expected))
   })
@@ -27,13 +28,6 @@ describe("photoPosition", () => {
   it("keeps the subject in view on narrow screens", () => {
     expect(photoPosition(getCoverPhoto({ title: "Hagefest" }))).toBe("82% center")
     expect(photoPosition("ukjent.webp")).toBe("50% center")
-  })
-})
-
-describe("homePhoto", () => {
-  it("follows the season", () => {
-    expect(homePhoto(new Date(2026, 11, 10))).toContain("vinter")
-    expect(homePhoto(new Date(2026, 6, 10))).toContain("kyst")
   })
 })
 

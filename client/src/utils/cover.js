@@ -21,7 +21,7 @@ import workshop from "../assets/covers/workshop.webp"
 
 export const PAGE_PHOTOS = {
   // Vises når ingen arrangementer er på vei. Alle viser folk som møtes.
-  home: [publikum, trening, kurs],
+  home: [marked, trening, kurs],
   login: [hagefest, trening, kurs, publikum],
   notFound: [fjell],
   profile: [sommer],
@@ -39,7 +39,7 @@ const FOCUS = new Map([
   [klaer, "32%"],
   [konsert, "42%"],
   [kurs, "38%"],
-  [marked, "88%"],
+  [marked, "44%"],
   [sommer, "100%"],
   [spill, "40%"],
   [trening, "18%"],

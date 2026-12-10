@@ -2,7 +2,7 @@ import React from "react"
 import { describe, expect, it } from "vitest"
 import { fireEvent, render } from "@testing-library/react"
 import EventCover from "../components/EventCover.jsx"
-import { getCoverPhoto } from "../utils/cover"
+import { getCoverPhoto, photoPosition } from "../utils/cover"
 
 describe("getCoverPhoto", () => {
   it.each([
@@ -20,6 +20,13 @@ describe("getCoverPhoto", () => {
     const event = { title: "Noe helt annet" }
     expect(getCoverPhoto(event)).toBeTruthy()
     expect(getCoverPhoto(event)).toBe(getCoverPhoto(event))
+  })
+})
+
+describe("photoPosition", () => {
+  it("keeps the subject in view on narrow screens", () => {
+    expect(photoPosition(getCoverPhoto({ title: "Hagefest" }))).toBe("82% center")
+    expect(photoPosition("ukjent.webp")).toBe("50% center")
   })
 })
 

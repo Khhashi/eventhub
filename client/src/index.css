@@ -264,9 +264,12 @@ button:disabled {
 }
 
 .navbar__links a.navbar__create {
+  display: inline-flex;
   order: 1;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
-  padding: 11px 20px;
+  padding: 11px 22px 11px 17px;
   border-radius: 999px;
   background: var(--nav-button);
   color: var(--nav-button-text);
@@ -277,9 +280,15 @@ button:disabled {
   background: color-mix(in srgb, var(--nav-button) 85%, var(--ink));
 }
 
-.navbar__icon,
-.navbar__label-compact {
+.navbar__icon {
   display: none;
+}
+
+.navbar__create .navbar__icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
 }
 
 .navbar__user {
@@ -1606,7 +1615,8 @@ textarea:focus-visible {
   }
 
   :root {
-    --hero: calc(100svh - 68px - env(safe-area-inset-bottom));
+    /* Lavere enn skjermen, så bildet viser det samme motivet som på PC og listen synes under. */
+    --hero: min(74svh, 620px);
   }
 
   .map-section {
@@ -1678,7 +1688,6 @@ textarea:focus-visible {
 
   .navbar__links a.navbar__create,
   .navbar__links a.navbar__create:hover {
-    flex: 1.25;
     background: none;
     color: var(--ink);
   }
@@ -1697,17 +1706,10 @@ textarea:focus-visible {
     width: 40px;
     height: 28px;
     padding: 4px;
+    stroke-width: 2;
     border-radius: 999px;
     background: var(--blue);
     color: var(--white);
-  }
-
-  .navbar__label {
-    display: none;
-  }
-
-  .navbar__label-compact {
-    display: block;
   }
 
   .next-event .button-secondary {

@@ -28,21 +28,15 @@ export default function NextEvent({ event }) {
         <p className="next-event__when">
           {event ? `Neste arrangement er ${countdown(event.date)}` : "Ingen kommende arrangementer"}
         </p>
-        <div className="next-event__footer">
-          <div className="next-event__details">
-            {event ? (
-              <>
-                <p>{formatWhen(event)}</p>
-                <p>{event.location}</p>
-              </>
-            ) : (
-              <p>Ingen kommende arrangementer ennå.</p>
-            )}
-          </div>
-          {event ? (
+        {event && (
+          <div className="next-event__footer">
+            <div className="next-event__details">
+              <p>{formatWhen(event)}</p>
+              <p>{event.location}</p>
+            </div>
             <EventLink event={event} className="button-secondary">Se arrangementet</EventLink>
-          ) : null}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   )

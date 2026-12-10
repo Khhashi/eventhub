@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react"
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline"
+import { norgeskartUrl } from "../utils/map"
 
 const LeafletMap = lazy(() => import("./LeafletMap.jsx"))
 
@@ -7,9 +8,6 @@ function MapLinks({ location, coordinates }) {
   if (!location) return null
 
   const position = coordinates && `${coordinates.latitude},${coordinates.longitude}`
-  const mapUrl = coordinates
-    ? `https://www.openstreetmap.org/?mlat=${coordinates.latitude}&mlon=${coordinates.longitude}#map=16/${coordinates.latitude}/${coordinates.longitude}`
-    : `https://www.openstreetmap.org/search?query=${encodeURIComponent(location)}`
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(position || location)}`
 
   return (
@@ -17,8 +15,8 @@ function MapLinks({ location, coordinates }) {
       <a href={directionsUrl} target="_blank" rel="noreferrer" className="button-primary">
         Veibeskrivelse
       </a>
-      <a href={mapUrl} target="_blank" rel="noreferrer" className="text-button">
-        Større kart
+      <a href={norgeskartUrl(location, coordinates)} target="_blank" rel="noreferrer" className="text-button">
+        Åpne i Norgeskart
         <ArrowUpRightIcon aria-hidden="true" />
       </a>
     </div>

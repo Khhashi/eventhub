@@ -21,3 +21,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Ny hovedversjon av Node må byttes samtidig i package.json, CI og Docker.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

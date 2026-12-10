@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react"
 import { Link, useParams, useNavigate } from "react-router-dom"
 import { fetchEventById, updateEvent } from "../api/events"
 import AddressAutocomplete from "../components/AddressAutocomplete"
-import { eventImageUrl } from "../utils/events"
+import { CATEGORY_OPTIONS, eventImageUrl } from "../utils/events"
 import ImagePicker from "../components/ImagePicker"
 import EventPreview from "../components/EventPreview"
 
@@ -31,7 +31,7 @@ export default function EditEvent() {
         return
       }
 
-      const standardCategories = ["Music", "Tech", "Sports", "Annet"]
+      const standardCategories = CATEGORY_OPTIONS.map(({ value }) => value)
       const hasCategory = Boolean(event.category)
       setForm({
         ...event,
@@ -218,10 +218,9 @@ export default function EditEvent() {
             onChange={handleChange}
           >
             <option value="">Velg kategori</option>
-            <option value="Music">Musikk</option>
-            <option value="Tech">Teknologi</option>
-            <option value="Sports">Sport</option>
-            <option value="Annet">Annet</option>
+            {CATEGORY_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
           </select>
 
           {form.category === "Annet" && (

@@ -1,10 +1,4 @@
-# Build stage for server
-FROM node:20-alpine AS server-builder
-WORKDIR /app/server
-COPY server/package*.json ./
-RUN npm ci
-
-# Build stage for client
+# Bygg klienten
 FROM node:20-alpine AS client-builder
 WORKDIR /app/client
 COPY client/package*.json ./
@@ -12,26 +6,24 @@ RUN npm ci
 COPY client/ ./
 RUN npm run build
 
-# Production stage
+# Ferdig image
 FROM node:20-alpine
-WORKDIR /app
+WORKDIR /app/server
+ENV NODE_ENV=production
 
-# Install server dependencies
-COPY server/package*.json ./server/
-RUN cd server && npm ci --omit=dev
+COPY server/package*.json ./
+RUN npm ci --omit=dev
+COPY server/ ./
 
-# Copy built client
-COPY --from=client-builder /app/client/dist ./server/public
+# Serveren leser den ferdige klienten herfra (se server/src/app.js)
+COPY --from=client-builder /app/client/dist /app/client/dist
 
-# Copy server code
-COPY server/ ./server/
+# Kjør uten administratorrettigheter
+USER node
 
-# Expose port
 EXPOSE 3000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000/api/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget -qO- "http://127.0.0.1:${PORT:-3000}/api/health" || exit 1
 
-# Start server
-CMD ["npm", "start", "--prefix", "server"]
+CMD ["node", "src/index.js"]

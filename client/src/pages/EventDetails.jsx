@@ -9,6 +9,7 @@ import { getMe } from "../api/auth"
 import MapPreview from "../components/MapPreview.jsx"
 import Toast from "../components/Toast"
 import EventCover from "../components/EventCover"
+import { createCalendarFile } from "../utils/calendar"
 import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
 import {
@@ -144,32 +145,15 @@ export default function EventDetails() {
   }
 
   const handleCalendar = () => {
-    const start = new Date(event.date)
-    const end = new Date(start.getTime() + 2 * 60 * 60 * 1000)
-    const formatDate = (date) => date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z"
-    const escapeText = (text) => String(text).replace(/[,;\\]/g, "\\$&").replace(/\n/g, "\\n")
-    const calendar = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Moteplass//Arrangement//NO",
-      "BEGIN:VEVENT",
-      `UID:${event._id}@moteplass`,
-      `DTSTAMP:${formatDate(new Date())}`,
-      `DTSTART:${formatDate(start)}`,
-      `DTEND:${formatDate(end)}`,
-      `SUMMARY:${escapeText(event.title)}`,
-      `DESCRIPTION:${escapeText(event.description)}`,
-      `LOCATION:${escapeText(event.location)}`,
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\r\n")
-    const url = URL.createObjectURL(new Blob([calendar], { type: "text/calendar" }))
+    const file = new Blob([createCalendarFile(event)], { type: "text/calendar" })
+    const url = URL.createObjectURL(file)
     const link = document.createElement("a")
     link.href = url
-    link.download = `${event.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.ics`
+    link.download = `${event.title.replace(/[^a-z0-9æøå]+/gi, "-").toLowerCase()}.ics`
     link.click()
-    URL.revokeObjectURL(url)
-    setMessage({ type: "success", text: "Arrangementet er lagt til i kalenderen." })
+    // Noen mobilnettlesere trenger litt tid på å hente filen.
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+    setMessage({ type: "success", text: "Åpne kalenderfilen for å legge til arrangementet." })
   }
 
   return (

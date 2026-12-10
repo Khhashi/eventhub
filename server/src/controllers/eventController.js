@@ -3,6 +3,11 @@ import { getIO } from "../socket.js"
 import { parseImage, validateImage } from "../utils/image.js"
 import validateEvent from "../utils/validateEvent.js"
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// Arrangementer har bare dato, så de varer hele dagen.
+const hasEnded = (event) => Date.now() > event.date.getTime() + DAY_MS
+
 export const getEvents = async (req, res) => {
   try {
     const events = await Event.find()
@@ -207,7 +212,10 @@ export const deleteEvent = async (req, res) => {
   }
 }
 
+const populateEvent = (query) =>
+  query.populate("createdBy", "name picture").populate("attendees", "name picture")
 
+// Påmelding og avmelding gjøres i én databaseoperasjon, så samtidige endringer ikke overskriver hverandre.
 export const registerForEvent = async (req, res) => {
   try {
     const event = await Event.findById(req.params.id)
@@ -218,27 +226,30 @@ export const registerForEvent = async (req, res) => {
       })
     }
 
-    const alreadyRegistered = event.attendees.some(
-      (id) => id.toString() === req.user._id.toString()
+    if (hasEnded(event)) {
+      return res.status(400).json({
+        message: "Arrangementet er over.",
+      })
+    }
+
+    const updated = await populateEvent(
+      Event.findOneAndUpdate(
+        { _id: event._id, attendees: { $ne: req.user._id } },
+        { $addToSet: { attendees: req.user._id } },
+        { returnDocument: "after" }
+      )
     )
 
-    if (alreadyRegistered) {
+    if (!updated) {
       return res.status(400).json({
         message: "Du er allerede registrert.",
       })
     }
 
-    event.attendees.push(req.user._id)
-    await event.save()
-
-    const populated = await Event.findById(event._id)
-      .populate("createdBy", "name picture")
-      .populate("attendees", "name picture")
-
     const io = getIO()
-    if (io) io.emit("eventRegistrationUpdated", populated)
+    if (io) io.emit("eventRegistrationUpdated", updated)
 
-    res.status(200).json(populated)
+    res.status(200).json(updated)
   } catch {
     res.status(500).json({
       message: "Kunne ikke registrere",
@@ -248,28 +259,24 @@ export const registerForEvent = async (req, res) => {
 
 export const unregisterFromEvent = async (req, res) => {
   try {
-    const event = await Event.findById(req.params.id)
+    const updated = await populateEvent(
+      Event.findOneAndUpdate(
+        { _id: req.params.id },
+        { $pull: { attendees: req.user._id } },
+        { returnDocument: "after" }
+      )
+    )
 
-    if (!event) {
+    if (!updated) {
       return res.status(404).json({
         message: "Arrangement ikke funnet",
       })
     }
 
-    event.attendees = event.attendees.filter(
-      (id) => id.toString() !== req.user._id.toString()
-    )
-
-    await event.save()
-
-    const populated = await Event.findById(event._id)
-      .populate("createdBy", "name picture")
-      .populate("attendees", "name picture")
-
     const io = getIO()
-    if (io) io.emit("eventRegistrationUpdated", populated)
+    if (io) io.emit("eventRegistrationUpdated", updated)
 
-    res.status(200).json(populated)
+    res.status(200).json(updated)
   } catch {
     res.status(500).json({
       message: "Kunne ikke avregistrere",

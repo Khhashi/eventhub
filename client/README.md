@@ -15,7 +15,7 @@ React-appen til Møteplass, bygget med Vite. Se [README i rotmappen](../README.m
 |---|---|
 | `src/pages` | Én fil per side |
 | `src/components` | Gjenbrukbare deler, som kart, bilder og meny |
-| `src/api` | Kall til serveren og Kartverket |
+| `src/api` | Kall til serveren, Geonorge og OpenStreetMap |
 | `src/hooks` | Delt tilstand og oppslag |
 | `src/utils` | Datoer, kategorier, bildevalg og kartpunkter |
 | `src/assets/covers` | Stemningsbilder |

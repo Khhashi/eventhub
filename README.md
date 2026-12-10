@@ -44,7 +44,7 @@ Skjermbildene viser eksempeldata.
 **For alle**
 - Se, søke i og filtrere arrangementer
 - Se neste arrangement øverst, med nedtelling
-- Se arrangementene på Kartverkets rolige gråtonekart i Norge, med tydelige blå markører og OpenStreetMap for resten av verden
+- Se arrangementene på et lettlest OpenStreetMap-kart med tydelige markører
 - Få veibeskrivelse, legge i kalender og dele
 
 **Med innlogging**
@@ -131,4 +131,4 @@ Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for UML-diagrammer og designbesl
 - **[Lisens](LICENSE)** – MIT
 - **[Stemningsbilder](client/src/assets/covers/README.md)** – CC0, laget med en bildemodell
 
-Kartdata: © [Kartverket](https://www.kartverket.no/); © [OpenStreetMap-bidragsytere](https://www.openstreetmap.org/copyright)
+Kartdata: © [OpenStreetMap-bidragsytere](https://www.openstreetmap.org/copyright)

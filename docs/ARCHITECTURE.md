@@ -13,7 +13,7 @@ Skjermbildene viser eksempeldata.
   </tr>
   <tr>
     <td width="50%"><img src="media/arrangementsdetaljer.png" alt="Detaljside med bilde og påmelding" /><br />Detaljer</td>
-    <td width="50%"><img src="media/mobil-oversikt.png" alt="Forsiden på mobil" width="240" /><br />Mobil</td>
+    <td width="50%"><img src="media/mobil-forside.png" alt="Forsiden på mobil" width="240" /><br />Mobil</td>
   </tr>
 </table>
 
@@ -44,6 +44,7 @@ Møteplass er et sted der folk kan finne arrangementer og samles. Arrangører la
 | Ikke-funksjonelt | Sanntidsoppdatering via WebSocket (Socket.IO) |
 | Ikke-funksjonelt | Passord hashes med bcrypt, token lagres i httpOnly-cookie |
 | Ikke-funksjonelt | Content-Security-Policy, andre sikkerhetsheadere og CORS med liste over tillatte domener |
+| Ikke-funksjonelt | Alle funksjoner virker på mobil, med berøring og på skjermer ned til 320 piksler |
 | Ikke-funksjonelt | Grenser for innloggingsforsøk og endringer |
 | Ikke-funksjonelt | Ingen hemmeligheter i koden, kun miljøvariabler |
 
@@ -161,10 +162,12 @@ sequenceDiagram
         API->>DB: Hent arrangement
         alt Arrangementet finnes ikke
             API-->>Klient: 404 – ikke funnet
+        else Arrangementet er over
+            API-->>Klient: 400 – over
         else Brukeren er allerede påmeldt
             API-->>Klient: 400 – allerede påmeldt
         else Gyldig påmelding
-            API->>DB: Lagre bruker i attendees
+            API->>DB: Legg til bruker i attendees i én operasjon
             API->>DB: Hent oppdaterte brukerdata
             Note over API: Send sanntidsvarsel (se diagram 2)
             API-->>Klient: 200 – oppdatert arrangement
@@ -323,10 +326,16 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 - *Alternativ:* Hente bilder fra en bildetjeneste.
 - *Hvorfor:* Ingen nøkler, ingen sporing og ingen ekstern tjeneste som kan falle ut.
 
+**ADR-9: Installerbar nettside i stedet for egen mobilapp**
+- *Valg:* Nettsiden har et manifest og ikoner, så den kan legges på hjemskjermen.
+- *Alternativ:* Egne apper for iOS og Android.
+- *Hvorfor:* Én kodebase og samme funksjoner overalt. Appen krever nett, siden påmeldinger må være oppdatert.
+
 ## 9. Testing
 
 - **Server:** Vitest og Supertest mot en MongoDB i minnet (`mongodb-memory-server`). Testene dekker innlogging, arrangementer, bilder, profil, tilgang og sikkerhetsreglene. Google etterlignes i testene.
-- **Klient:** Vitest og Testing Library. Testene dekker sider, skjemaer, kart, stedsoppslag, bildevalg og `useAuth`.
+- **Klient:** Vitest og Testing Library. Testene dekker sider, skjemaer, kart, stedsoppslag, bildevalg, kalenderfil og `useAuth`.
+- **GitHub Actions:** [`ci.yml`](../.github/workflows/ci.yml) kjører testene, lint, bygg og `npm audit`, og starter Docker-imaget mot MongoDB. [`codeql.yml`](../.github/workflows/codeql.yml) leter etter sårbarheter.
 
 ## 10. Begrensninger og videre arbeid
 

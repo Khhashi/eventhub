@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Kartet bruker Kartverkets gråtonekart i Norge, med tydeligere blå arrangementsmarkører og et ryddigere infokort.
+- Bruker OpenStreetMap som ett gratis kartlag for hele verden.
+- Viser kartet mens arrangementsstedene slås opp, og reduserer kartets høyde på desktop og mobil.
 
 ## [3.4.0] - 2026-12-10
 

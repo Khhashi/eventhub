@@ -14,16 +14,13 @@ describe("LeafletMap", () => {
     vi.restoreAllMocks()
   })
 
-  it("covers the whole world and uses Kartverket in Norway", () => {
+  it("uses one OpenStreetMap layer for the whole world", () => {
     const tileLayer = vi.spyOn(L, "tileLayer")
     render(<LeafletMap points={points} label="Kart" />)
 
-    const [[worldUrl, world], [norwayUrl, norway]] = tileLayer.mock.calls
-    expect(worldUrl).toContain("https://tile.openstreetmap.org/")
-    expect(world.attribution).toContain("OpenStreetMap")
-    expect(norwayUrl).toContain("https://cache.kartverket.no/v1/wmts/1.0.0/topo/")
-    expect(norway.attribution).toContain("Kartverket")
-    expect(norway.zoom2({ z: 9 })).toBe("09")
+    expect(tileLayer).toHaveBeenCalledTimes(1)
+    expect(tileLayer.mock.calls[0][0]).toContain("https://tile.openstreetmap.org/")
+    expect(tileLayer.mock.calls[0][1].attribution).toContain("OpenStreetMap")
     expect(document.querySelector(".leaflet-control-scale")).toBeInTheDocument()
   })
 

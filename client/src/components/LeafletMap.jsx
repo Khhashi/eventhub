@@ -1,17 +1,8 @@
 import { useEffect, useRef } from "react"
 import L from "leaflet"
 
-// OpenStreetMap dekker hele verden. Kartverkets mer detaljerte norgeskart ligger oppå,
-// og er gjennomsiktig utenfor Norge.
+// Ett lett og globalt kartlag holder bakgrunnen enkel og reduserer antall flisforespørsler.
 const WORLD_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-const NORWAY_URL =
-  "https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/default/webmercator/{zoom2}/{y}/{x}.png"
-
-const NORWAY_BOUNDS = [[57, 2], [72, 32]]
-// Lenger ut har norgeskartet harde farger og få detaljer.
-const NORWAY_MIN_ZOOM = 9
-
-// Kartverkets gråtonekart gir et roligere bakteppe, så arrangementsmarkørene synes bedre.
 const PLACE_ZOOM = 15
 
 // Lenger ut enn dette mister kartet detaljene. Steder langt unna vises derfor ikke samtidig.
@@ -71,20 +62,16 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
       worldCopyJump: true,
     })
     mapRef.current = map
+    // Vis Norge mens stedene slås opp. Markørene zoomer kartet inn når de kommer fram.
+    map.setView([62, 10], 4, { animate: false })
 
     L.control.zoom({ position: "topright", zoomInTitle: "Zoom inn", zoomOutTitle: "Zoom ut" }).addTo(map)
     L.control.scale({ position: "bottomright", imperial: false }).addTo(map)
     L.tileLayer(WORLD_URL, {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 18,
-    }).addTo(map)
-    L.tileLayer(NORWAY_URL, {
-      attribution: '&copy; <a href="https://www.kartverket.no/">Kartverket</a>',
-      bounds: NORWAY_BOUNDS,
-      minZoom: NORWAY_MIN_ZOOM,
-      maxZoom: 18,
-      // Kartverket navngir zoomnivåene med to siffer (00-18).
-      zoom2: ({ z }) => String(z).padStart(2, "0"),
+      updateWhenIdle: true,
+      keepBuffer: 2,
     }).addTo(map)
 
     // Markørene faller på plass når kartet kommer til syne, ikke mens det er utenfor skjermen.

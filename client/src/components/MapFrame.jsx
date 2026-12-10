@@ -26,16 +26,21 @@ function MapLinks({ location, coordinates }) {
 
 // Kart med et svevende infokort. children er innholdet i kortet, over lenkene.
 export default function MapFrame({ points, status, location, coordinates, children, ...mapProps }) {
+  const isLookingUp = status === "Laster kart..."
+  const showMap = points.length > 0 || isLookingUp
   const placeholder = (text) => <div className="map__placeholder" role="status">{text}</div>
 
   return (
     <div className="map">
       <div className="map__canvas">
-        {points.length > 0 ? (
+        {showMap ? (
           <>
             <Suspense fallback={placeholder("Laster kart...")}>
               <LeafletMap points={points} {...mapProps} />
             </Suspense>
+            {points.length === 0 && isLookingUp && (
+              <div className="map__loading" role="status">Finner arrangementsstedene…</div>
+            )}
             <p className="map__hint">Flytt kartet med to fingre</p>
           </>
         ) : (

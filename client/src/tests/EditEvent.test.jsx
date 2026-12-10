@@ -10,6 +10,10 @@ vi.mock("../api/events", () => ({
   updateEvent: vi.fn(),
 }))
 
+vi.mock("../utils/image", () => ({
+  prepareImage: vi.fn(async () => "data:image/jpeg;base64,bilde"),
+}))
+
 import { fetchEventById, updateEvent } from "../api/events"
 
 const mockNavigate = vi.fn()
@@ -66,6 +70,47 @@ describe("EditEvent", () => {
     })
 
     expect(mockNavigate).toHaveBeenCalledWith("/events")
+  })
+
+  it.each([
+    ["removes", null],
+    ["replaces", "data:image/jpeg;base64,bilde"],
+  ])("%s the image when saving", async (action, image) => {
+    fetchEventById.mockResolvedValueOnce({
+      _id: "123",
+      title: "Title",
+      description: "Desc",
+      location: "Oslo",
+      date: "2026-02-14T00:00:00.000Z",
+      imageUpdatedAt: "2026-01-01T00:00:00.000Z",
+    })
+    updateEvent.mockResolvedValueOnce({})
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={["/events/123/edit"]}>
+        <Routes>
+          <Route path="/events/:id/edit" element={<EditEvent />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByAltText("Valgt bilde")).toHaveAttribute(
+      "src",
+      expect.stringContaining("/api/events/123/image")
+    )
+    if (image) {
+      await user.upload(
+        screen.getByLabelText("Bytt bilde"),
+        new File(["x"], "x.jpg", { type: "image/jpeg" })
+      )
+      expect(screen.getByAltText("Valgt bilde")).toHaveAttribute("src", image)
+    } else {
+      await user.click(screen.getByRole("button", { name: "Fjern bilde" }))
+    }
+    await user.click(screen.getByRole("button", { name: /lagre endringer/i }))
+
+    expect(updateEvent).toHaveBeenCalledWith("123", expect.objectContaining({ image }))
   })
 
   it("shows a not-found state with a link back to events", async () => {

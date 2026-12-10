@@ -11,6 +11,10 @@ export default function EditEvent() {
   const navigate = useNavigate()
 
   const [form, setForm] = useState(null)
+  // Bildet holdes utenfor tekstfeltene, så skrevet tekst aldri kan bli brukt som bildeadresse.
+  // Udefinert betyr at bildet ikke er endret, null at det er fjernet.
+  const [newImage, setNewImage] = useState(undefined)
+  const [savedImage, setSavedImage] = useState(null)
   const [error, setError] = useState("")
   const [loadError, setLoadError] = useState("")
   const [loadStatus, setLoadStatus] = useState("loading")
@@ -39,6 +43,8 @@ export default function EditEvent() {
           : "",
         date: event.date?.split("T")[0] || "",
       })
+      setSavedImage(eventImageUrl(event))
+      setNewImage(undefined)
       setLoadStatus("ready")
     } catch (loadError) {
       if (loadError.response?.status === 404) {
@@ -72,7 +78,7 @@ export default function EditEvent() {
       } else {
         delete eventData.category
       }
-      await updateEvent(id, eventData)
+      await updateEvent(id, newImage === undefined ? eventData : { ...eventData, image: newImage })
 
       navigate("/events")
 
@@ -116,8 +122,7 @@ export default function EditEvent() {
     )
   }
 
-  // Udefinert betyr at bildet ikke er endret, null at det er fjernet.
-  const currentImage = form.image === undefined ? eventImageUrl(form) : form.image
+  const currentImage = newImage === undefined ? savedImage : newImage
 
   return (
     <div className="page form-page">
@@ -155,7 +160,7 @@ export default function EditEvent() {
 
           <ImagePicker
             image={currentImage}
-            onChange={(image) => setForm((current) => ({ ...current, image }))}
+            onChange={setNewImage}
           />
 
           <label htmlFor="edit-date">Dato</label>

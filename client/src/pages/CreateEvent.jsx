@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { createEvent } from "../api/events"
 import AddressAutocomplete from "../components/AddressAutocomplete"
+import EventPreview from "../components/EventPreview"
 
 export default function CreateEvent() {
   const navigate = useNavigate()
@@ -65,19 +66,18 @@ export default function CreateEvent() {
   }
 
   return (
-    <div className="container">
-      <div className="form-card">
-        <p className="eyebrow">Nytt arrangement</p>
-        <h2>Opprett arrangement</h2>
+    <div className="page form-page">
+      <div>
+        <h1>Opprett arrangement</h1>
 
         {success && (
-          <div className="message-success" role="status" aria-live="polite">
+          <div className="message message--success" role="status" aria-live="polite">
             {success}
           </div>
         )}
 
         {error && (
-          <div className="message-error" role="status" aria-live="polite">
+          <div className="message message--error" role="status" aria-live="polite">
             {error}
           </div>
         )}
@@ -151,16 +151,27 @@ export default function CreateEvent() {
             </>
           )}
 
-          <button
-            type="submit"
-            className="button-primary"
-            disabled={loading}
-          >
-            {loading ? "Oppretter..." : "Opprett arrangement"}
-          </button>
-          <Link to="/events" className="button-secondary">Avbryt</Link>
+          <div className="button-row">
+            <button
+              type="submit"
+              className="button-primary"
+              disabled={loading}
+            >
+              {loading ? "Oppretter..." : "Opprett arrangement"}
+            </button>
+            <Link to="/events" className="button-secondary">Avbryt</Link>
+          </div>
         </form>
       </div>
+
+      <aside className="form-page__preview">
+        <EventPreview
+          title={form.title}
+          date={form.date}
+          location={form.location}
+          category={form.category === "Annet" ? form.customCategory : form.category}
+        />
+      </aside>
     </div>
   )
 }

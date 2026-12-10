@@ -2,8 +2,35 @@ import { useEffect, useState } from "react"
 import { request } from "../api/http"
 import { Link } from "react-router-dom"
 import { XMarkIcon } from "@heroicons/react/24/outline"
+import EventCover from "../components/EventCover"
+import MessagePage from "../components/MessagePage"
+import { formatLongDate, isPast, roleLabel, sortEvents } from "../utils/events"
 
 const supportedPictureTypes = ["image/jpeg", "image/png", "image/webp"]
+
+function ProfileEvents({ title, events, empty, action }) {
+  return (
+    <section>
+      <h2>{title} ({events.length})</h2>
+      {events.length === 0 ? (
+        <p className="profile-empty">{empty} {action}</p>
+      ) : (
+        <ul className="event-rows">
+          {sortEvents(events).map((event) => (
+            <li key={event._id} className="event-row">
+              <EventCover seed={event.title} muted={isPast(event)} />
+              <div>
+                <h3><Link to={`/events/${event._id}`}>{event.title}</Link></h3>
+                <p>{formatLongDate(event.date)}</p>
+                <p>{event.location}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
 
 export default function Profile() {
   const [data, setData] = useState(null)
@@ -39,41 +66,28 @@ export default function Profile() {
   }
 
   if (loading) {
-    return <div className="center-page"><div className="skeleton skeleton-card" /></div>
+    return <div className="page"><div className="skeleton skeleton--block" /></div>
   }
 
   if (isLoggedOut) {
     return (
-      <div className="center-page auth-page">
-        <div className="auth-card">
-          <p className="eyebrow">Profil</p>
-          <h2>Logg inn for å se profilen din</h2>
-          <p className="auth-subtitle">
-            Her finner du dine arrangementer og påmeldinger.
-          </p>
-          <Link to="/login" className="button-primary auth-button">
-            Gå til innlogging
-          </Link>
-        </div>
-      </div>
+      <MessagePage
+        title="Logg inn for å se profilen din"
+        text="Her finner du dine arrangementer og påmeldinger."
+      >
+        <Link to="/login" className="button-primary">Gå til innlogging</Link>
+      </MessagePage>
     )
   }
 
   if (error) {
     return (
-      <div className="center-page auth-page">
-        <div className="auth-card">
-          <p className="eyebrow">Profil</p>
-          <h2>En feil oppstod</h2>
-          <p className="auth-subtitle">{error}</p>
-          <button onClick={() => load()} className="button-primary auth-button">
-            Prøv igjen
-          </button>
-          <Link to="/events" className="button-secondary">
-            Tilbake til arrangementer
-          </Link>
-        </div>
-      </div>
+      <MessagePage title="En feil oppstod" text={error}>
+        <button type="button" onClick={() => load()} className="button-primary">
+          Prøv igjen
+        </button>
+        <Link to="/events" className="button-secondary">Tilbake til arrangementer</Link>
+      </MessagePage>
     )
   }
 
@@ -140,11 +154,10 @@ export default function Profile() {
   }
 
   return (
-    <div className="center-page">
-      <div className="profile-shell">
-        <div className="profile-header">
-          <div className="profile-avatar-wrap">
-            <div className="profile-avatar">
+    <div className="page">
+      <div className="profile-header">
+        <div className="profile-avatar-wrap">
+          <div className="profile-avatar">
             {user.picture && !pictureError ? (
               <img
                 src={user.picture}
@@ -154,91 +167,59 @@ export default function Profile() {
             ) : (
               user.name?.charAt(0)?.toUpperCase() || "U"
             )}
-            </div>
-            {user.picture && (
-              <button
-                type="button"
-                className="profile-picture-remove"
-                onClick={handlePictureRemove}
-                disabled={pictureLoading}
-                aria-label="Fjern profilbilde"
-                title="Fjern profilbilde"
-              >
-                <XMarkIcon aria-hidden="true" />
-              </button>
-            )}
           </div>
-          <div>
-            <p className="eyebrow">Profil</p>
-            <h1>{user.name}</h1>
-            <label className="profile-upload button-secondary">
-              {pictureLoading ? "Laster opp..." : "Bytt profilbilde"}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handlePictureUpload}
-                disabled={pictureLoading}
-              />
-            </label>
-            {pictureMessage && (
-              <p
-                className={`profile-picture-message profile-picture-message--${pictureMessage.type}`}
-                role={pictureMessage.type === "error" ? "alert" : "status"}
-              >
-                {pictureMessage.text}
-              </p>
-            )}
-          </div>
+          {user.picture && (
+            <button
+              type="button"
+              className="profile-picture-remove"
+              onClick={handlePictureRemove}
+              disabled={pictureLoading}
+              aria-label="Fjern profilbilde"
+              title="Fjern profilbilde"
+            >
+              <XMarkIcon aria-hidden="true" />
+            </button>
+          )}
         </div>
-
-        <div className="summary-grid profile-summary">
-          <div className="summary-card">
-            <span className="summary-label">Opprettet</span>
-            <strong>{createdEvents.length}</strong>
-            <span>arrangementer</span>
-          </div>
-          <div className="summary-card">
-            <span className="summary-label">Påmeldt</span>
-            <strong>{registeredEvents.length}</strong>
-            <span>arrangementer</span>
-          </div>
-          <div className="summary-card">
-            <span className="summary-label">Rolle</span>
-            <strong className="summary-role">{user.role}</strong>
-            <span>på Møteplass</span>
-          </div>
+        <div>
+          <h1>{user.name}</h1>
+          <p className="lead">
+            {roleLabel(user.role)}
+            {user.email && <>, {user.email}</>}
+          </p>
+          <label className="profile-upload button-secondary">
+            {pictureLoading ? "Laster opp..." : "Bytt profilbilde"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handlePictureUpload}
+              disabled={pictureLoading}
+            />
+          </label>
+          {pictureMessage && (
+            <p
+              className={`profile-picture-message profile-picture-message--${pictureMessage.type}`}
+              role={pictureMessage.type === "error" ? "alert" : "status"}
+            >
+              {pictureMessage.text}
+            </p>
+          )}
         </div>
+      </div>
 
-        <div className="profile-grid">
-          <div className="profile-card">
-            <h3>Brukerinfo</h3>
-            <div className="profile-info-list">
-              <div><span>Navn</span><strong>{user.name}</strong></div>
-              <div><span>Email</span><strong>{user.email}</strong></div>
-              <div><span>Rolle</span><strong>{user.role}</strong></div>
-            </div>
-          </div>
-
-          <div className="profile-card">
-            <h3>Arrangementer jeg har laget</h3>
-            {createdEvents.length === 0 && <p className="empty-state">Ingen</p>}
-            {createdEvents.map((ev) => (
-              <div key={ev._id} className="mini-card">
-                <Link to={`/events/${ev._id}`}>{ev.title}</Link>
-              </div>
-            ))}
-          </div>
-
-          <div className="profile-card full-width">
-            <h3>Arrangementer jeg er registrert på</h3>
-            {registeredEvents.length === 0 && <p className="empty-state">Ingen</p>}
-            {registeredEvents.map((ev) => (
-              <div key={ev._id} className="mini-card">
-                <Link to={`/events/${ev._id}`}>{ev.title}</Link>
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="profile-grid">
+        <ProfileEvents
+          title="Påmeldt"
+          events={registeredEvents}
+          empty="Du er ikke påmeldt noe ennå."
+          action={<Link to="/events">Finn et arrangement</Link>}
+        />
+        <ProfileEvents
+          title="Laget av meg"
+          events={createdEvents}
+          empty="Du har ikke laget noe ennå."
+          action={<Link to="/create">Opprett arrangement</Link>}
+        />
       </div>
     </div>
   )

@@ -69,6 +69,19 @@ describe("EventList", () => {
     expect(await screen.findAllByRole("button", { name: "Meld deg på" })).toHaveLength(2)
   })
 
+  it("leaves creating events to the menu when nothing is coming up", async () => {
+    fetchEvents.mockResolvedValueOnce([])
+
+    render(
+      <MemoryRouter>
+        <EventList />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText("Ingen kommende arrangementer")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+  })
+
   it("can show only the next seven days", async () => {
     const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString()
     const base = { description: "Hei", location: "Oslo", attendees: [] }

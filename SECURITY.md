@@ -48,7 +48,7 @@ Ta med hva som kan skje, hvordan det gjenskapes og eventuelt forslag til løsnin
 |---|---|---|
 | Google | Innlogging og profilbilder | At brukeren logger inn |
 | Kartverket | Kart, adresser og stedsnavn | IP-adresse og stedet det søkes etter |
-| OpenStreetMap | Reserve for stedsoppslag | IP-adresse og stedet det søkes etter |
+| OpenStreetMap | Verdenskart og reserve for stedsoppslag | IP-adresse og stedet det søkes etter |
 | Render og MongoDB | Drift og database | Appens data |
 
 ## Før produksjon

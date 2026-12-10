@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import { Link } from "react-router-dom"
+import EventCover from "./EventCover"
 import MapFrame from "./MapFrame"
 import useCoordinates from "../hooks/useCoordinates"
 import { formatLongDate } from "../utils/events"
@@ -33,11 +34,14 @@ export default function EventsMap({ events, selectedId, onSelect, focusRequest }
     >
       {(group?.events || [selected]).map((event) => (
         <div key={event._id} className="map__event">
-          <p className="map__title"><Link to={`/events/${event._id}`}>{event.title}</Link></p>
-          <p>{formatLongDate(event.date)}</p>
+          <EventCover event={event} />
+          <div>
+            <p className="map__title"><Link to={`/events/${event._id}`}>{event.title}</Link></p>
+            <p>{formatLongDate(event.date)}</p>
+          </div>
         </div>
       ))}
-      <p>{location}</p>
+      <p className="map__place">{location}</p>
       {results[location] && !group && <p className="map__missing">Stedet ble ikke funnet på kartet.</p>}
     </MapFrame>
   )

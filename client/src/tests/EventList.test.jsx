@@ -144,9 +144,9 @@ describe("EventList", () => {
     )
 
     expect(await screen.findByRole("heading", { name: "Møte i Bergen" })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Større kart" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Åpne i Norgeskart" })).toHaveAttribute(
       "href",
-      expect.stringContaining("openstreetmap.org")
+      expect.stringContaining("norgeskart.no")
     )
     expect(screen.getByRole("link", { name: "Veibeskrivelse" })).toHaveAttribute(
       "href",

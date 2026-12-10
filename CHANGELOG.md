@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-10
+
+### Added
+- Knapper for å bla mellom stedene på kartet
+- Lenke til Kartverkets Norgeskart
+
+### Changed
+- Kartet åpner i nærområdet, der Kartverket viser gater, terreng og stedsnavn
+
+### Fixed
+- Teksten på «Opprett» er alltid lesbar når man blar
+
 ## [3.1.0] - 2026-12-10
 
 ### Added

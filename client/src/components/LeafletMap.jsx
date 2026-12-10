@@ -5,13 +5,13 @@ import L from "leaflet"
 // og er gjennomsiktig utenfor Norge.
 const WORLD_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 const NORWAY_URL =
-  "https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{zoom2}/{y}/{x}.png"
+  "https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/default/webmercator/{zoom2}/{y}/{x}.png"
 
 const NORWAY_BOUNDS = [[57, 2], [72, 32]]
 // Lenger ut har norgeskartet harde farger og få detaljer.
 const NORWAY_MIN_ZOOM = 9
 
-// Her viser Kartverket gatenavn, terreng og bygninger uten at fargene blir for harde.
+// Kartverkets gråtonekart gir et roligere bakteppe, så arrangementsmarkørene synes bedre.
 const PLACE_ZOOM = 15
 
 // Lenger ut enn dette mister kartet detaljene. Steder langt unna vises derfor ikke samtidig.

@@ -63,7 +63,7 @@ flowchart LR
 
 Express serverer både API-et (`/api/*`) og den bygde React-appen (`client/dist`) fra samme tjeneste. Alle andre stier returnerer `index.html`, slik at React Router tar over.
 
-Klienten henter adresseforslag fra Kartverket. Kartene viser Kartverkets norgeskart i farger, med OpenStreetMap for resten av verden, og finner koordinater i Kartverkets adresse- og stedsnavnregistre. OpenStreetMap/Nominatim finner steder i utlandet og andre steder Kartverket ikke har treff på. Disse forespørslene gjøres fra nettleseren, separat fra appens API.
+Klienten henter adresseforslag fra Kartverket. Kartet bruker Kartverkets topografiske gråtonekart i Norge og OpenStreetMap som bakgrunn for resten av verden. Arrangementssteder vises med blå markører med dato eller antall arrangementer, og infokortet viser arrangementene på valgt sted. OpenStreetMap/Nominatim finner steder i utlandet og steder Kartverket ikke har treff på. Disse forespørslene gjøres fra nettleseren, separat fra appens API.
 
 ## 4. Komponenter og lag
 
@@ -321,9 +321,9 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 - *Hvorfor:* Listen forblir liten, og nettleseren kan mellomlagre bildene. Det krever ingen ny tjeneste.
 
 **ADR-7: Kart fra Kartverket**
-- *Valg:* Kartfliser, adresser og stedsnavn hentes fra Kartverket. OpenStreetMap dekker resten av verden.
-- *Alternativ:* OpenStreetMap til alt, eller en betalt karttjeneste.
-- *Hvorfor:* Gratis, uten API-nøkkel og godt på norske adresser. OpenStreetMap er reserve når Kartverket ikke har treff.
+- *Valg:* Kartverkets gråtonekart vises i Norge, med OpenStreetMap som kartbakgrunn for resten av verden. Adresser og stedsnavn hentes fra Kartverket; OpenStreetMap/Nominatim brukes som reserve.
+- *Alternativ:* Kartverkets fargekart, OpenStreetMap til alt eller en betalt karttjeneste.
+- *Hvorfor:* Gråtonene lar de blå arrangementsmarkørene synes tydeligere, samtidig som Kartverkets detaljerte norske kart og OpenStreetMaps globale dekning beholdes. Tjenestene krever ingen API-nøkkel.
 
 **ADR-8: Stemningsbilder i appen**
 - *Valg:* Et utvalg CC0-bilder følger med appen og velges ut fra tema.

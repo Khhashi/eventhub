@@ -882,14 +882,15 @@ textarea:focus-visible {
   bottom: 24px;
   left: 24px;
   display: grid;
-  gap: 4px;
-  width: 350px;
+  gap: 8px;
+  width: 360px;
   max-height: calc(100% - 48px);
-  padding: 24px;
+  padding: 20px;
   overflow: auto;
-  border-radius: 22px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
   background: var(--white);
-  box-shadow: 0 14px 40px rgb(22 26 66 / 20%);
+  box-shadow: 0 18px 48px rgb(22 26 66 / 18%);
   color: var(--muted);
 }
 
@@ -925,9 +926,9 @@ textarea:focus-visible {
 
 .map__event {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   font-size: 0.95rem;
 }
 
@@ -937,7 +938,7 @@ textarea:focus-visible {
 
 .map__event .cover {
   aspect-ratio: 1;
-  border-radius: 18px;
+  border-radius: 14px;
 }
 
 .map__event .map__title {
@@ -999,7 +1000,7 @@ textarea:focus-visible {
   left: 0;
   display: grid;
   justify-items: center;
-  font: 600 0.9rem/1.2 "Schibsted Grotesk Variable", sans-serif;
+  font: 700 0.82rem/1.2 "Schibsted Grotesk Variable", sans-serif;
   white-space: nowrap;
   translate: -50%;
   transform-origin: 50% calc(100% + 10px);
@@ -1007,22 +1008,23 @@ textarea:focus-visible {
 
 /* Mer presis enn reglene til Leaflet, som ellers bestemmer bredden. */
 .map .map__leaflet .map-pin img {
-  width: 62px;
-  height: 62px;
-  margin-bottom: -14px;
+  width: 54px;
+  height: 54px;
+  margin-bottom: -12px;
   border: 3px solid var(--white);
-  border-radius: 22px;
-  box-shadow: 0 6px 20px rgb(22 26 66 / 34%);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgb(22 26 66 / 24%);
   object-fit: cover;
 }
 
 .map-pin span {
   z-index: 1;
-  padding: 6px 13px;
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 82%);
   border-radius: 999px;
-  background: var(--white);
-  box-shadow: 0 3px 12px rgb(22 26 66 / 26%);
-  color: var(--ink);
+  background: var(--blue);
+  box-shadow: 0 4px 14px rgb(34 56 189 / 32%);
+  color: var(--white);
 }
 
 .map-pin::after {
@@ -1031,20 +1033,20 @@ textarea:focus-visible {
   bottom: -8px;
   left: calc(50% - 7px);
   border: 7px solid transparent;
-  border-top: 9px solid var(--white);
+  border-top: 9px solid var(--blue);
   border-bottom: 0;
   content: "";
 }
 
 .map-pin-anchor:hover .map-pin span,
 .map-pin-anchor--selected .map-pin span {
-  background: var(--blue);
+  background: var(--blue-deep);
   color: var(--white);
 }
 
 .map-pin-anchor:hover .map-pin::after,
 .map-pin-anchor--selected .map-pin::after {
-  border-top-color: var(--blue);
+  border-top-color: var(--blue-deep);
 }
 
 .map-pin-anchor--selected .map-pin {
@@ -1099,7 +1101,7 @@ textarea:focus-visible {
 
 /* Litt roligere enn originalen, så markørene er det man ser først. */
 .map .leaflet-tile-pane {
-  filter: saturate(0.7) brightness(1.05);
+  filter: saturate(0.35) brightness(1.06) contrast(0.98);
 }
 
 .map .leaflet-control-scale {

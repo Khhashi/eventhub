@@ -1,6 +1,6 @@
 import React from "react"
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import EventList from "../pages/EventList.jsx"
 
@@ -59,7 +59,7 @@ describe("EventList", () => {
       </MemoryRouter>
     )
 
-    expect(await screen.findByRole("link", { name: /neste arrangement/i })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Se arrangementet" })).toHaveAttribute(
       "href",
       "/events/next"
     )
@@ -67,6 +67,28 @@ describe("EventList", () => {
       screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)
     ).toEqual(["Snart", "Senere", "Over"])
     expect(await screen.findAllByRole("button", { name: "Meld deg på" })).toHaveLength(2)
+  })
+
+  it("filters by category", async () => {
+    const base = { description: "Hei", location: "Oslo", attendees: [], date: "2026-02-14" }
+    fetchEvents.mockResolvedValueOnce([
+      { ...base, _id: "1", title: "Cupdag", category: "Sports" },
+      { ...base, _id: "2", title: "Visekveld", category: "Music" },
+    ])
+
+    render(
+      <MemoryRouter>
+        <EventList />
+      </MemoryRouter>
+    )
+
+    const button = await screen.findByRole("button", { name: "Musikk" })
+    fireEvent.click(button)
+
+    expect(button).toHaveAttribute("aria-pressed", "true")
+    expect(
+      screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)
+    ).toEqual(["Visekveld"])
   })
 
   it("renders a location map preview for the event", async () => {

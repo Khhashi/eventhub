@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Eget bilde på arrangementer
 - Stemningsbilder som velges ut fra tittel og kategori
 - Ett kart i full bredde med alle arrangementene i listen
+- Forsidebilde i full bredde, bildekort og kategoriknapper
+- Bildet glir over til detaljsiden når et arrangement åpnes
 
 ### Changed
 - Kart, adresser og stedsnavn hentes fra Kartverket
@@ -21,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Nye sider åpnes øverst
+- Tilbakeknappen går tilbake til samme sted i oversikten
 - Ugyldige ID-er gir 404 i stedet for serverfeil
 
 ### Security

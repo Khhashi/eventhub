@@ -51,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Grenser for mislykkede innlogginger og endringer
 - Strengere validering av felter og bilder
 - Pakker med kjente sårbarheter er oppdatert
+- Funnene fra den første CodeQL-analysen er rettet
 - Docker-imaget kjører uten administratorrettigheter og uten lokale `.env`-filer
 
 ### Infrastructure

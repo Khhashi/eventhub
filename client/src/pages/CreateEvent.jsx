@@ -17,6 +17,8 @@ export default function CreateEvent() {
     customCategory: "",
   })
 
+  // Bildet holdes utenfor tekstfeltene, så skrevet tekst aldri kan bli brukt som bildeadresse.
+  const [image, setImage] = useState(null)
   const [success, setSuccess] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -36,7 +38,7 @@ export default function CreateEvent() {
     try {
       const { customCategory, ...eventData } = form
       eventData.category = form.category === "Annet" ? customCategory : form.category
-      await createEvent(eventData)
+      await createEvent(image ? { ...eventData, image } : eventData)
 
       setSuccess("Arrangementet er opprettet.")
 
@@ -48,6 +50,7 @@ export default function CreateEvent() {
         category: "",
         customCategory: "",
       })
+      setImage(null)
 
       setTimeout(() => {
         navigate("/events")
@@ -104,10 +107,7 @@ export default function CreateEvent() {
             required
           />
 
-          <ImagePicker
-            image={form.image}
-            onChange={(image) => setForm((current) => ({ ...current, image }))}
-          />
+          <ImagePicker image={image} onChange={setImage} />
 
           <label htmlFor="date">Dato</label>
           <input
@@ -174,7 +174,7 @@ export default function CreateEvent() {
       <aside className="form-page__preview">
         <EventPreview
           title={form.title}
-          image={form.image}
+          image={image}
           date={form.date}
           location={form.location}
           category={form.category === "Annet" ? form.customCategory : form.category}

@@ -53,7 +53,12 @@ router.post("/register", registerUser)
 router.post("/login", createLoginLimiter(), loginUser)
 
 router.post("/logout", (req, res) => {
-  res.clearCookie("eventflow_token", { httpOnly: true, sameSite: "lax" })
+  res.clearCookie("eventflow_token", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+  })
   res.status(204).end()
 })
 
@@ -93,7 +98,7 @@ router.put("/profile/picture", protect, async (req, res) => {
 
   const user = await User.findByIdAndUpdate(
     req.user._id,
-    { picture },
+    { $set: { picture: String(picture) } },
     { new: true, lean: true }
   )
 

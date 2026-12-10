@@ -115,6 +115,11 @@ describe("Input validation", () => {
     expect(validateEvent({ ...valid, title: " " })).toMatch(/Tittelen/)
     expect(validateEvent({ ...valid, title: "x".repeat(121) })).toMatch(/120/)
     expect(validateEvent({ ...valid, date: "i morgen" })).toMatch(/Datoen/)
+    expect(validateEvent({ ...valid, capacity: 10 })).toBeNull()
+    expect(validateEvent({ ...valid, capacity: null })).toBeNull()
+    for (const capacity of [0, -1, 1.5, 10001, "10", { $gt: 0 }]) {
+      expect(validateEvent({ ...valid, capacity })).toMatch(/plasser/)
+    }
     expect(validateEvent({ ...valid, time: "18:30" })).toBeNull()
     expect(validateEvent({ ...valid, time: "" })).toBeNull()
     for (const time of ["24:00", "9:00", "18:60", null, { $ne: "" }]) {

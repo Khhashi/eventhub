@@ -52,7 +52,9 @@ Skjermbildene viser eksempeldata.
 - Opprette, redigere og slette arrangementer
 - Legge ved eget bilde. Uten bilde vises et stemningsbilde som passer temaet
 - Profil med egne arrangementer og påmeldinger
+- Klokkeslett på arrangementer
 - Sanntidsoppdateringer når noen melder seg på
+- Antall plasser, med venteliste når det er fullt
 
 ## Teknologi
 

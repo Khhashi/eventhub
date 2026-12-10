@@ -33,9 +33,12 @@ export default function MapFrame({ points, status, location, coordinates, childr
     <div className="map">
       <div className="map__canvas">
         {points.length > 0 ? (
-          <Suspense fallback={placeholder("Laster kart...")}>
-            <LeafletMap points={points} {...mapProps} />
-          </Suspense>
+          <>
+            <Suspense fallback={placeholder("Laster kart...")}>
+              <LeafletMap points={points} {...mapProps} />
+            </Suspense>
+            <p className="map__hint">Flytt kartet med to fingre</p>
+          </>
         ) : (
           placeholder(status)
         )}

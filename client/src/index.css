@@ -18,7 +18,8 @@
   --green: #0c6b41;
   --page: 1320px;
   --hero: min(88svh, 900px);
-  --gutter: clamp(16px, 4vw, 48px);
+  --gutter: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --top: env(safe-area-inset-top, 0px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   color: var(--ink);
@@ -26,6 +27,8 @@
   font-family: "Schibsted Grotesk Variable", "Segoe UI", sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 *,
@@ -83,6 +86,15 @@ textarea {
 
 button {
   cursor: pointer;
+}
+
+/* Uten forsinkelse og uten at dobbelttrykk zoomer siden. */
+a,
+button,
+label,
+input,
+select {
+  touch-action: manipulation;
 }
 
 button:disabled {
@@ -181,6 +193,10 @@ button:disabled {
 }
 
 /* Toppmeny */
+
+.navbar {
+  padding-top: var(--top);
+}
 
 .navbar__inner {
   display: flex;
@@ -661,8 +677,11 @@ textarea:focus-visible {
   content: "";
 }
 
-.event-tile__media:hover .cover img {
-  transform: scale(1.05);
+/* På mobil blir hover hengende etter et trykk, så den gjelder bare mus. */
+@media (hover: hover) {
+  .event-tile__media:hover .cover img {
+    transform: scale(1.05);
+  }
 }
 
 .event-tile .category-tag {
@@ -811,6 +830,44 @@ textarea:focus-visible {
   height: 100%;
   color: var(--muted);
   font-weight: 500;
+}
+
+.map__hint {
+  position: absolute;
+  z-index: 1000;
+  top: 14px;
+  left: 14px;
+  display: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  font-size: 0.85rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .map__hint {
+    display: block;
+  }
+
+  /* På brede skjermer ligger kortet til venstre i kartet. */
+  @media (min-width: 761px) {
+    .map__hint {
+      right: 76px;
+      left: auto;
+    }
+  }
+
+  /* Større trykkflater for fingre. */
+  .text-button,
+  .back-link {
+    min-height: 44px;
+  }
+
+  .segmented button {
+    min-height: 44px;
+  }
 }
 
 .map__card {
@@ -978,8 +1035,8 @@ textarea:focus-visible {
 /* Detaljside. Et lyst blått felt øverst går helt opp bak menyen. */
 
 .event-theme {
-  margin-top: -84px;
-  padding-top: 84px;
+  margin-top: calc(-84px - var(--top));
+  padding-top: calc(84px + var(--top));
   background: linear-gradient(to bottom, var(--soft), var(--paper) 560px);
 }
 
@@ -1539,8 +1596,8 @@ textarea:focus-visible {
 
 @media (max-width: 760px) {
   .event-theme {
-    margin-top: -68px;
-    padding-top: 68px;
+    margin-top: calc(-68px - var(--top));
+    padding-top: calc(68px + var(--top));
   }
 
   .navbar {
@@ -1708,6 +1765,22 @@ textarea:focus-visible {
     height: 280px;
     min-height: 0;
     border-radius: 28px;
+  }
+}
+
+/* Telefon på tvers: lav skjerm, så toppbildet må få plass uten å skjule teksten. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .next-event__text {
+    padding-top: 96px;
+  }
+
+  .map__canvas {
+    height: 300px;
+  }
+
+  .map__card {
+    max-height: calc(100% - 24px);
+    padding: 16px;
   }
 }
 

@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import { Link } from "react-router-dom"
+import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
 import EventCover from "./EventCover"
 import MapFrame from "./MapFrame"
 import useCoordinates from "../hooks/useCoordinates"
@@ -7,7 +8,7 @@ import { formatLongDate } from "../utils/events"
 import { groupByPlace, lookupStatus, toPoint } from "../utils/map"
 
 // Ett kart med alle arrangementene i listen.
-export default function EventsMap({ events, selectedId, onSelect, focusRequest }) {
+export default function EventsMap({ events, selectedId, onSelect, onShow, focusRequest }) {
   const results = useCoordinates(events.map((event) => event.location?.trim()))
   const groups = groupByPlace(events, results)
   const selected = events.find((event) => event._id === selectedId) || events[0]
@@ -19,6 +20,8 @@ export default function EventsMap({ events, selectedId, onSelect, focusRequest }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [focusRequest]
   )
+  const position = groups.indexOf(group)
+  const step = (change) => onShow(groups[(position + change + groups.length) % groups.length].id)
   const location = selected.location?.trim()
 
   return (
@@ -32,6 +35,17 @@ export default function EventsMap({ events, selectedId, onSelect, focusRequest }
       location={location}
       coordinates={group?.coordinates}
     >
+      {group && groups.length > 1 && (
+        <div className="map__pager">
+          <button type="button" onClick={() => step(-1)} aria-label="Forrige sted">
+            <ChevronLeftIcon aria-hidden="true" />
+          </button>
+          <p aria-live="polite">Sted {position + 1} av {groups.length}</p>
+          <button type="button" onClick={() => step(1)} aria-label="Neste sted">
+            <ChevronRightIcon aria-hidden="true" />
+          </button>
+        </div>
+      )}
       {(group?.events || [selected]).map((event) => (
         <div key={event._id} className="map__event">
           <EventCover event={event} />

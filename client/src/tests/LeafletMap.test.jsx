@@ -46,6 +46,13 @@ describe("LeafletMap", () => {
     vi.unstubAllGlobals()
   })
 
+  it("opens close to the selected place instead of showing the whole country", () => {
+    const fitBounds = vi.spyOn(L.Map.prototype, "fitBounds")
+    render(<LeafletMap points={points} selectedId="b" label="Kart" />)
+
+    expect(fitBounds.mock.calls[0][0]).toEqual([L.latLng(60.391, 5.322)])
+  })
+
   it("shows one pin per place and reports which one is clicked", () => {
     const onSelect = vi.fn()
     render(<LeafletMap points={points} selectedId="a" onSelect={onSelect} label="Kart" />)

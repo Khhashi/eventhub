@@ -7,13 +7,13 @@ export default function EventPreview({ title, image, date, location, category })
     <div className="event-tile" aria-hidden="true">
       <div className="event-tile__media">
         <EventCover event={{ title, category }} image={image} priority />
+        {category && <span className="category-tag">{categoryLabel(category)}</span>}
         <div className="event-tile__text">
           <p>{date ? formatLongDate(date) : "Velg en dato"}</p>
           <p className="event-tile__title">{title || "Navnet på arrangementet"}</p>
           <p>{location || "Velg et sted"}</p>
         </div>
       </div>
-      {category && <p className="event-tile__facts">{categoryLabel(category)}</p>}
     </div>
   )
 }

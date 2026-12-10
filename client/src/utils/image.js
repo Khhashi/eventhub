@@ -1,10 +1,8 @@
-const MAX_SIDE = 1600
-
 // Krymper bildet i nettleseren før opplasting. Det gjør store mobilbilder små nok,
 // og fjerner samtidig skjulte data som GPS-posisjon.
-export async function prepareImage(file) {
+export async function prepareImage(file, maxSide = 1600) {
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement("canvas")
   canvas.width = Math.max(1, Math.round(bitmap.width * scale))
   canvas.height = Math.max(1, Math.round(bitmap.height * scale))

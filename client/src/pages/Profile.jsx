@@ -3,11 +3,14 @@ import { request } from "../api/http"
 import { Link } from "react-router-dom"
 import { XMarkIcon } from "@heroicons/react/24/outline"
 import EventCover from "../components/EventCover"
+import { prepareImage } from "../utils/image"
 import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
 import { formatLongDate, roleLabel, sortEvents } from "../utils/events"
 
 const supportedPictureTypes = ["image/jpeg", "image/png", "image/webp"]
+// Profilbilder vises i alle lister, så de må være små.
+const PICTURE_SIZE = 400
 
 function ProfileEvents({ title, events, empty, action }) {
   return (
@@ -95,7 +98,7 @@ export default function Profile() {
 
   const { user, createdEvents, registeredEvents } = data
 
-  const handlePictureUpload = (event) => {
+  const handlePictureUpload = async (event) => {
     const input = event.currentTarget
     const file = input.files?.[0]
     input.value = ""
@@ -109,38 +112,39 @@ export default function Profile() {
       return
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setPictureMessage({ type: "error", text: "Velg et bilde på maks 2 MB." })
+    setPictureLoading(true)
+    setPictureMessage(null)
+    setPictureError(false)
+
+    let picture
+    try {
+      picture = await prepareImage(file, PICTURE_SIZE)
+    } catch {
+      setPictureMessage({ type: "error", text: "Bildet kunne ikke leses. Prøv et annet bilde." })
+      setPictureLoading(false)
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = async () => {
-      setPictureLoading(true)
-      setPictureMessage("")
-      setPictureError(false)
-      try {
-        const result = await request("/auth/profile/picture", {
-          method: "PUT",
-          body: JSON.stringify({ picture: reader.result }),
-        })
-        setData((current) => ({
-          ...current,
-          user: { ...current.user, picture: result.picture },
-        }))
-        setPictureMessage({ type: "success", text: "Profilbildet er oppdatert." })
-      } catch {
-        setPictureMessage({ type: "error", text: "Kunne ikke laste opp profilbildet." })
-      } finally {
-        setPictureLoading(false)
-      }
+    try {
+      const result = await request("/auth/profile/picture", {
+        method: "PUT",
+        body: JSON.stringify({ picture }),
+      })
+      setData((current) => ({
+        ...current,
+        user: { ...current.user, picture: result.picture },
+      }))
+      setPictureMessage({ type: "success", text: "Profilbildet er oppdatert." })
+    } catch {
+      setPictureMessage({ type: "error", text: "Kunne ikke laste opp profilbildet." })
+    } finally {
+      setPictureLoading(false)
     }
-    reader.readAsDataURL(file)
   }
 
   const handlePictureRemove = async () => {
     setPictureLoading(true)
-    setPictureMessage("")
+    setPictureMessage(null)
     try {
       await request("/auth/profile/picture", { method: "DELETE" })
       setData((current) => ({

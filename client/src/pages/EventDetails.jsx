@@ -106,6 +106,7 @@ export default function EventDetails() {
         setMessage({
           type: "success",
           text: "Du er påmeldt.",
+          celebrate: true,
         })
       }
 
@@ -172,92 +173,96 @@ export default function EventDetails() {
   }
 
   return (
-    <div className="page">
-      <Link to="/events" className="back-link">
-        <ArrowLeftIcon aria-hidden="true" />
-        Alle arrangementer
-      </Link>
+    <div className="event-theme">
+      <div className="page">
+        <Link to="/events" className="back-link">
+          <ArrowLeftIcon aria-hidden="true" />
+          Alle arrangementer
+        </Link>
 
-      <div className="detail-grid">
-        <div className="detail-cover" data-event-cover={event._id}>
-          <EventCover event={event} priority />
-          {!event.imageUpdatedAt && <p className="detail-cover__note">Illustrasjonsbilde</p>}
-        </div>
-
-        <div>
-          <h1>{event.title}</h1>
-          <div className="detail-facts">
-            <p>{formatLongDate(event.date)}</p>
-            <p>{event.location}</p>
-            <p>{categoryLabel(event.category)}</p>
+        <div className="detail-grid">
+          <div className="detail-cover" data-event-cover={event._id}>
+            <EventCover event={event} priority />
+            {!event.imageUpdatedAt && <p className="detail-cover__note">Illustrasjonsbilde</p>}
           </div>
 
-          <div className="button-row detail-actions">
-            {isPast(event) ? (
-              <p className="detail-over">Arrangementet er over.</p>
-            ) : user ? (
-              <button
-                type="button"
-                className={`detail-cta ${isRegistered ? "button-secondary" : "button-primary"}`}
-                onClick={handleRegister}
-                disabled={isRegisterLoading}
-              >
-                {isRegisterLoading
-                  ? "Lagrer..."
-                  : isRegistered
-                    ? "Meld deg av"
-                    : "Meld deg på"}
-              </button>
-            ) : (
-              <Link to="/login" state={{ from: location }} className="detail-cta button-primary">
-                Logg inn for å delta
-              </Link>
-            )}
-            <button type="button" className="button-secondary" onClick={handleCalendar}>
-              <CalendarDaysIcon className="button-icon" aria-hidden="true" />
-              Legg i kalender
-            </button>
-            <button type="button" className="button-secondary" onClick={handleShare}>
-              <ShareIcon className="button-icon" aria-hidden="true" />
-              Del arrangement
-            </button>
-          </div>
+          <div>
+            <span className="category-tag">
+              {categoryLabel(event.category)}
+            </span>
+            <h1>{event.title}</h1>
+            <div className="detail-facts">
+              <p>{formatLongDate(event.date)}</p>
+              <p>{event.location}</p>
+            </div>
 
-          <section className="detail-section">
-            <h2>Om arrangementet</h2>
-            <p className="detail-description">{event.description}</p>
-          </section>
-
-          {event.createdBy?.name && (
-            <section className="detail-section">
-              <h2>Arrangør</h2>
-              <Person person={event.createdBy} />
-            </section>
-          )}
-
-          {event.attendees && (
-            <section className="detail-section">
-              <h2>{attendees.length > 0 ? attendeeLabel(event) : "Påmeldte"}</h2>
-              {attendees.length === 0 ? (
-                <p>Ingen har meldt seg på ennå.</p>
+            <div className="button-row detail-actions">
+              {isPast(event) ? (
+                <p className="detail-over">Arrangementet er over.</p>
+              ) : user ? (
+                <button
+                  type="button"
+                  className={`detail-cta ${isRegistered ? "button-secondary" : "button-primary"}`}
+                  onClick={handleRegister}
+                  disabled={isRegisterLoading}
+                >
+                  {isRegisterLoading
+                    ? "Lagrer..."
+                    : isRegistered
+                      ? "Meld deg av"
+                      : "Meld deg på"}
+                </button>
               ) : (
-                <ul className="people">
-                  {attendees.map((attendee) => (
-                    <li key={attendee._id}><Person person={attendee} /></li>
-                  ))}
-                </ul>
+                <Link to="/login" state={{ from: location }} className="detail-cta button-primary">
+                  Logg inn for å delta
+                </Link>
               )}
+              <button type="button" className="button-secondary" onClick={handleCalendar}>
+                <CalendarDaysIcon className="button-icon" aria-hidden="true" />
+                Legg i kalender
+              </button>
+              <button type="button" className="button-secondary" onClick={handleShare}>
+                <ShareIcon className="button-icon" aria-hidden="true" />
+                Del arrangement
+              </button>
+            </div>
+
+            <section className="detail-section">
+              <h2>Om arrangementet</h2>
+              <p className="detail-description">{event.description}</p>
             </section>
-          )}
+
+            {event.createdBy?.name && (
+              <section className="detail-section">
+                <h2>Arrangør</h2>
+                <Person person={event.createdBy} />
+              </section>
+            )}
+
+            {event.attendees && (
+              <section className="detail-section">
+                <h2>{attendees.length > 0 ? attendeeLabel(event) : "Påmeldte"}</h2>
+                {attendees.length === 0 ? (
+                  <p>Ingen har meldt seg på ennå.</p>
+                ) : (
+                  <ul className="people">
+                    {attendees.map((attendee) => (
+                      <li key={attendee._id}><Person person={attendee} /></li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+          </div>
         </div>
+
+        <section className="map-section">
+          <h2>Finn frem</h2>
+          <MapPreview location={event.location} label={formatShortDate(event.date)} />
+        </section>
+
+        <Toast message={message} onClose={closeMessage} />
       </div>
-
-      <section className="map-section">
-        <h2>Finn frem</h2>
-        <MapPreview location={event.location} label={formatShortDate(event.date)} />
-      </section>
-
-      <Toast message={message} onClose={closeMessage} />
     </div>
   )
 }

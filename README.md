@@ -44,7 +44,7 @@ Skjermbildene viser eksempeldata.
 **For alle**
 - Se, søke i og filtrere arrangementer
 - Se neste arrangement øverst, med nedtelling
-- Se alle arrangementene samlet på kart fra Kartverket
+- Se alle arrangementene med bilde på et detaljert kart fra Kartverket
 - Få veibeskrivelse, legge i kalender og dele
 
 **Med innlogging**

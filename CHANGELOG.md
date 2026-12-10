@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Docker-imaget bruker Node.js 22 igjen, siden Node.js 25 ikke får oppdateringer
+
 ## [3.2.3] - 2026-12-10
 
 ### Changed

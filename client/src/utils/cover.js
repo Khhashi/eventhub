@@ -9,6 +9,7 @@ import idrettshall from "../assets/covers/idrettshall.webp"
 import kafe from "../assets/covers/kafe.webp"
 import klaer from "../assets/covers/klaer.webp"
 import konsert from "../assets/covers/konsert.webp"
+import kyst from "../assets/covers/kyst.webp"
 import marked from "../assets/covers/marked.webp"
 import sommer from "../assets/covers/sommer.webp"
 import spill from "../assets/covers/spill.webp"
@@ -24,6 +25,9 @@ export const PAGE_PHOTOS = {
   error: [vinter],
 }
 
+// Vises på forsiden når ingen arrangementer er på vei. Vinter fra november til mars, ellers kyst.
+export const homePhoto = (date = new Date()) => ([10, 11, 0, 1, 2].includes(date.getMonth()) ? vinter : kyst)
+
 // Hvor langt fra venstre motivet ligger. Da viser smale skjermer det samme som brede.
 const FOCUS = new Map([
   [arbeidsfellesskap, "66%"],
@@ -34,12 +38,13 @@ const FOCUS = new Map([
   [idrettshall, "90%"],
   [klaer, "32%"],
   [konsert, "42%"],
+  [kyst, "88%"],
   [marked, "88%"],
   [sommer, "100%"],
   [spill, "40%"],
   [trening, "18%"],
   [tur, "48%"],
-  [vinter, "62%"],
+  [vinter, "84%"],
   [workshop, "45%"],
 ])
 

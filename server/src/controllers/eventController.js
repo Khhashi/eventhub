@@ -82,7 +82,7 @@ export const createEvent = async (req, res) => {
       return res.status(400).json({ message: error })
     }
 
-    const existing = await Event.findOne({ title })
+    const existing = await Event.findOne({ title: { $eq: title } })
     if (existing) {
       return res.status(400).json({
         message: "Det finnes allerede et arrangement med denne tittelen.",

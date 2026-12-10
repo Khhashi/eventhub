@@ -8,12 +8,25 @@ import {
 } from "../api/events"
 import { getMe } from "../api/auth"
 import MapPreview from "../components/MapPreview.jsx"
+import EventCover from "../components/EventCover"
+import NextEvent from "../components/NextEvent"
+import useMediaQuery from "../hooks/useMediaQuery"
 import {
-  ArrowPathIcon,
-  PlusIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline"
+  attendeeLabel,
+  categoryLabel,
+  formatLongDate,
+  formatShortDate,
+  isAttending,
+  isPast,
+  sortEvents,
+} from "../utils/events"
 import { createSocket } from "../api/socket"
+
+const DATE_FILTERS = [
+  { value: "all", label: "Alle" },
+  { value: "upcoming", label: "Kommende" },
+  { value: "past", label: "Tidligere" },
+]
 
 export default function EventList() {
   const [events, setEvents] = useState([])
@@ -26,7 +39,9 @@ export default function EventList() {
   const [dateFilter, setDateFilter] = useState("all")
   const [page, setPage] = useState(1)
   const [pendingActions, setPendingActions] = useState(new Set())
-  const pageSize = 5
+  const [mapEventId, setMapEventId] = useState(null)
+  const showMap = useMediaQuery("(min-width: 1080px)")
+  const pageSize = 8
 
   const loadEvents = useCallback(async (isInitialLoad = true) => {
     if (isInitialLoad) {
@@ -86,16 +101,12 @@ export default function EventList() {
     setPendingActions((prev) => new Set([...prev, ev._id]))
 
     try {
-      const isRegistered = ev.attendees?.some(
-        (a) => a._id === user?._id || a === user?._id
-      )
-
-      if (isRegistered) {
+      if (isAttending(ev, user)) {
         await unregisterFromEvent(ev._id)
-        setMessage({ type: "success", text: "Avregistrert" })
+        setMessage({ type: "success", text: `Du er meldt av ${ev.title}.` })
       } else {
         await registerForEvent(ev._id)
-        setMessage({ type: "success", text: "Registrert" })
+        setMessage({ type: "success", text: `Du er påmeldt ${ev.title}.` })
       }
 
       await loadEvents(false)
@@ -139,21 +150,19 @@ export default function EventList() {
   }
 
   const categories = [...new Set(events.map((event) => event.category).filter(Boolean))]
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const visibleEvents = events.filter((event) => {
-    const eventDate = new Date(event.date)
+  const sortedEvents = sortEvents(events)
+  const nextEvent = sortedEvents.find((event) => !isPast(event))
+  const visibleEvents = sortedEvents.filter((event) => {
     const matchesSearch = `${event.title} ${event.description} ${event.location}`
       .toLowerCase()
       .includes(search.toLowerCase())
     const matchesCategory = category === "all" || event.category === category
     const matchesDate =
-      dateFilter === "all" ||
-      (dateFilter === "upcoming" && eventDate >= today) ||
-      (dateFilter === "past" && eventDate < today)
+      dateFilter === "all" || (dateFilter === "past") === isPast(event)
 
     return matchesSearch && matchesCategory && matchesDate
   })
+  const hasFilters = search !== "" || category !== "all" || dateFilter !== "all"
 
   const resetFilters = () => {
     setSearch("")
@@ -173,39 +182,110 @@ export default function EventList() {
     setPage(pageCount)
   }
 
+  const mapEvent =
+    paginatedEvents.find((event) => event._id === mapEventId) || paginatedEvents[0]
+  const sections = [
+    { title: "Kommende", events: paginatedEvents.filter((event) => !isPast(event)) },
+    { title: "Tidligere", events: paginatedEvents.filter(isPast) },
+  ].filter((section) => section.events.length > 0)
+
   if (loading) {
     return (
-      <div className="center-page">
-        <div className="loading-header">
-          <div className="skeleton skeleton-title" />
-          <div className="skeleton skeleton-line" />
-        </div>
-        <div className="loading-grid">
-          <div className="skeleton skeleton-card" />
-          <div className="skeleton skeleton-card" />
-        </div>
+      <div className="page" role="status" aria-label="Laster arrangementer">
+        <div className="skeleton skeleton--title" />
+        <div className="skeleton skeleton--block" />
+        <div className="skeleton skeleton--block" />
       </div>
     )
   }
 
+  const renderEvent = (ev) => {
+    const isRegistered = isAttending(ev, user)
+    const ownerId = ev.createdBy?._id || ev.createdBy
+    const canManage = Boolean(user && (user.role === "admin" || ownerId === user._id))
+    const isPending = pendingActions.has(ev._id)
+    const canRegister = Boolean(user) && !isPast(ev)
+    const isOnMap = showMap && mapEvent?._id === ev._id
+
+    return (
+      <li key={ev._id} className="event-tile">
+        <EventCover seed={ev.title} muted={isPast(ev)}>
+          <span className="cover__date" aria-hidden="true">{formatShortDate(ev.date)}</span>
+        </EventCover>
+        <h3 className="event-tile__title"><Link to={`/events/${ev._id}`}>{ev.title}</Link></h3>
+        <p>{formatLongDate(ev.date)}</p>
+        <p>{ev.location}</p>
+        <p className="event-tile__description">{ev.description}</p>
+        <p className="event-tile__facts">
+          <span>{categoryLabel(ev.category)}</span>
+          <span>{attendeeLabel(ev)}</span>
+        </p>
+
+        {(showMap || canRegister || canManage) && (
+          <div className="event-tile__actions">
+            {canRegister && (
+              <button
+                type="button"
+                className={isRegistered ? "button-secondary" : "button-primary"}
+                onClick={() => handleRegisterToggle(ev)}
+                disabled={isPending}
+              >
+                {isPending ? "Lagrer..." : isRegistered ? "Meld deg av" : "Meld deg på"}
+              </button>
+            )}
+            {showMap && (
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setMapEventId(ev._id)}
+                aria-pressed={isOnMap}
+              >
+                {isOnMap ? "Vises på kartet" : "Vis på kartet"}
+              </button>
+            )}
+            {canManage && (
+              <>
+                <Link to={`/events/${ev._id}/edit`} className="text-button">Rediger</Link>
+                <button
+                  type="button"
+                  className="text-button text-button--danger"
+                  onClick={() => handleDelete(ev._id)}
+                  disabled={isPending}
+                >
+                  Slett
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </li>
+    )
+  }
+
   return (
-    <div className="events-page">
-      <div className="center-page events-page__content">
-      <div className="events-hero">
-        <div>
-          <p className="eyebrow">Oversikt</p>
-          <h1>Arrangementer</h1>
-          <p className="hero-description">
-            Her finner du kommende og tidligere arrangementer.
-          </p>
+    <div className="page">
+      {(!loadError || events.length > 0) && <NextEvent event={nextEvent} />}
+
+      <div className="list-heading">
+        <h1>Arrangementer</h1>
+        <div className="segmented" role="group" aria-label="Filtrer på dato">
+          {DATE_FILTERS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={dateFilter === value}
+              onClick={() => {
+                setDateFilter(value)
+                setPage(1)
+              }}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-        <Link to="/create" className="button-primary hero-action">
-          <PlusIcon className="button-icon" aria-hidden="true" />
-          Nytt arrangement
-        </Link>
       </div>
 
-      <div className="filter-bar" aria-label="Filtrer arrangementer">
+      <div className="filters" role="search" aria-label="Filtrer arrangementer">
         <input
           type="search"
           value={search}
@@ -213,7 +293,7 @@ export default function EventList() {
             setSearch(event.target.value)
             setPage(1)
           }}
-          placeholder="Søk etter arrangement..."
+          placeholder="Søk på navn eller sted"
           aria-label="Søk etter arrangement"
         />
         <select
@@ -227,196 +307,85 @@ export default function EventList() {
           <option value="all">Alle kategorier</option>
           {categories.map((eventCategory) => (
             <option key={eventCategory} value={eventCategory}>
-              {eventCategory}
+              {categoryLabel(eventCategory)}
             </option>
           ))}
         </select>
-        <select
-          value={dateFilter}
-          onChange={(event) => {
-            setDateFilter(event.target.value)
-            setPage(1)
-          }}
-          aria-label="Filtrer på dato"
-        >
-          <option value="all">Alle datoer</option>
-          <option value="upcoming">Kommende</option>
-          <option value="past">Tidligere</option>
-        </select>
-        <button
-          type="button"
-          className="button-secondary filter-action"
-          onClick={resetFilters}
-        >
-          <XMarkIcon className="button-icon" aria-hidden="true" />
-          Nullstill
-        </button>
-        <button
-          type="button"
-          className="button-secondary filter-action"
-          onClick={loadEvents}
-        >
-          <ArrowPathIcon className="button-icon" aria-hidden="true" />
+      </div>
+
+      <div className="results-bar">
+        <p aria-live="polite">
+          Viser {visibleEvents.length} av {events.length} arrangementer
+        </p>
+        {hasFilters && (
+          <button type="button" className="text-button" onClick={resetFilters}>
+            Nullstill
+          </button>
+        )}
+        <button type="button" className="text-button" onClick={() => loadEvents(false)}>
           Oppdater
         </button>
       </div>
 
-      <p className="results-summary" aria-live="polite">
-        Viser {visibleEvents.length} av {events.length} arrangementer
-      </p>
-
       {message && (
-        <div
-          className={
-            message.type === "success"
-              ? "message-success"
-              : "message-error"
-          }
-          role="status"
-          aria-live="polite"
-        >
+        <div className={`message message--${message.type}`} role="status" aria-live="polite">
           {message.text}
         </div>
       )}
 
       {loadError && (
-        <div className="message-error" role="status" aria-live="polite">
+        <div className="message message--error" role="status" aria-live="polite">
           {loadError}
         </div>
       )}
 
-      {!loadError && events.length === 0 && (
-        <div className="empty-panel">
-          <h2>Ingen arrangementer ennå</h2>
-          <p>Kom tilbake snart, eller opprett det første arrangementet.</p>
-        </div>
-      )}
-
       {!loadError && events.length > 0 && visibleEvents.length === 0 && (
-        <div className="empty-panel">
+        <div className="empty">
           <h2>Ingen treff</h2>
-          <p>Prøv et annet søk eller endre filtrene.</p>
+          <p>Prøv et annet søk, eller nullstill filtrene.</p>
         </div>
       )}
 
-      {paginatedEvents.map((ev) => {
-        const isRegistered = ev.attendees?.some(
-          (a) => a._id === user?._id || a === user?._id
-        )
-        const ownerId = ev.createdBy?._id || ev.createdBy
-        const canManage = Boolean(
-          user && (user.role === "admin" || ownerId === user._id)
-        )
+      {paginatedEvents.length > 0 && (
+        <div className="events-layout">
+          <div>
+            {sections.map((section) => (
+              <section key={section.title} className="event-section">
+                <h2>{section.title}</h2>
+                <ul className="event-grid">{section.events.map(renderEvent)}</ul>
+              </section>
+            ))}
 
-        return (
-          <div key={ev._id} className="event-card">
-            <div className="event-card__content">
-              <div>
-                <div className="event-meta-row">
-                  <span className="event-category">
-                    {ev.category || "Generelt"}
-                  </span>
-                  <span className="badge">
-                    {ev.attendees?.length || 0} påmeldte
-                  </span>
-                </div>
-
-                <h3>{ev.title}</h3>
-                <p className="event-description">{ev.description}</p>
-                <div className="event-details-grid">
-                  <div className="event-info-item">
-                    <span className="event-info-label">Adresse</span>
-                    <strong>{ev.location}</strong>
-                  </div>
-                  <div className="event-info-item">
-                    <span className="event-info-label">Dato</span>
-                    <strong>
-                      {new Date(ev.date).toLocaleDateString("no-NO", {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="event-card__map">
-                <p className="map-preview__heading">Finn frem</p>
-                <MapPreview location={ev.location} />
-              </div>
-            </div>
-
-            <div className="event-actions">
-              <Link
-                to={`/events/${ev._id}`}
-                className="button-secondary"
-              >
-                Se detaljer
-              </Link>
-
-              {canManage && (
-                <Link
-                  to={`/events/${ev._id}/edit`}
+            {pageCount > 1 && (
+              <nav className="pagination" aria-label="Sideinndeling for arrangementer">
+                <button
+                  type="button"
                   className="button-secondary"
+                  disabled={page === 1}
+                  onClick={() => setPage((current) => current - 1)}
                 >
-                  Rediger
-                </Link>
-              )}
-
-              {user && (
-                <button
-                  className="button-primary"
-                  onClick={() => handleRegisterToggle(ev)}
-                  disabled={pendingActions.has(ev._id)}
-                >
-                  {pendingActions.has(ev._id)
-                    ? isRegistered
-                      ? "Avregistrerer..."
-                      : "Registrerer..."
-                    : isRegistered
-                      ? "Avregistrer"
-                      : "Registrer"}
+                  Forrige
                 </button>
-              )}
-
-              {canManage && (
+                <span>Side {page} av {pageCount}</span>
                 <button
-                  className="button-danger"
-                  onClick={() => handleDelete(ev._id)}
-                  disabled={pendingActions.has(ev._id)}
+                  type="button"
+                  className="button-secondary"
+                  disabled={page === pageCount}
+                  onClick={() => setPage((current) => current + 1)}
                 >
-                  {pendingActions.has(ev._id) ? "Sletter..." : "Slett"}
+                  Neste
                 </button>
-              )}
-            </div>
+              </nav>
+            )}
           </div>
-        )
-      })}
 
-      {pageCount > 1 && (
-        <nav className="pagination" aria-label="Sideinndeling for arrangementer">
-          <button
-            className="button-secondary"
-            disabled={page === 1}
-            onClick={() => setPage((current) => current - 1)}
-            aria-label={`Gå til forrige side (side ${page - 1} av ${pageCount})`}
-          >
-            Forrige
-          </button>
-          <span aria-current="page">Side {page} av {pageCount}</span>
-          <button
-            className="button-secondary"
-            disabled={page === pageCount}
-            onClick={() => setPage((current) => current + 1)}
-            aria-label={`Gå til neste side (side ${page + 1} av ${pageCount})`}
-          >
-            Neste
-          </button>
-        </nav>
+          {showMap && (
+            <aside className="events-map" aria-label={`Kart for ${mapEvent.title}`}>
+              <MapPreview location={mapEvent.location} />
+            </aside>
+          )}
+        </div>
       )}
-      </div>
     </div>
   )
 }

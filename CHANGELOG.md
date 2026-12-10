@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-10
+
+### Added
+- Klokkeslett på arrangementer, også i kalenderfilen
+
 ### Security
 - Docker-imaget bruker Node.js 22 igjen, siden Node.js 25 ikke får oppdateringer
 

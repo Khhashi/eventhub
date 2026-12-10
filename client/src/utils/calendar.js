@@ -5,10 +5,17 @@ const toIcsDate = (date) =>
 
 const escapeText = (text) => String(text).replace(/[,;\\]/g, "\\$&").replace(/\r?\n/g, "\\n")
 
-// Arrangementer har bare dato, så de legges inn som heldagshendelser.
-export function createCalendarFile(event, now = new Date()) {
-  const start = new Date(event.date)
+// Med klokkeslett settes bare starten, siden sluttiden ikke er kjent.
+// Uten klokkeslett blir det en heldagshendelse.
+const calendarTimes = ({ date, time }) => {
+  const start = new Date(date)
+  if (time) return [`DTSTART:${toIcsDate(start)}T${time.replace(":", "")}00`]
 
+  const nextDay = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1)
+  return [`DTSTART;VALUE=DATE:${toIcsDate(start)}`, `DTEND;VALUE=DATE:${toIcsDate(nextDay)}`]
+}
+
+export function createCalendarFile(event, now = new Date()) {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -16,8 +23,7 @@ export function createCalendarFile(event, now = new Date()) {
     "BEGIN:VEVENT",
     `UID:${event._id}@moteplass`,
     `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, "")}`,
-    `DTSTART;VALUE=DATE:${toIcsDate(start)}`,
-    `DTEND;VALUE=DATE:${toIcsDate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1))}`,
+    ...calendarTimes(event),
     `SUMMARY:${escapeText(event.title)}`,
     `DESCRIPTION:${escapeText(event.description)}`,
     `LOCATION:${escapeText(event.location)}`,

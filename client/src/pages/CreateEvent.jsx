@@ -12,6 +12,7 @@ export default function CreateEvent() {
     title: "",
     description: "",
     date: "",
+    time: "",
     location: "",
     category: "",
     customCategory: "",
@@ -46,6 +47,7 @@ export default function CreateEvent() {
         title: "",
         description: "",
         date: "",
+    time: "",
         location: "",
         category: "",
         customCategory: "",
@@ -109,16 +111,30 @@ export default function CreateEvent() {
 
           <ImagePicker image={image} onChange={setImage} />
 
-          <label htmlFor="date">Dato</label>
-          <input
-            id="date"
-            type="date"
-            name="date"
-            value={form.date}
-            onChange={handleChange}
-            aria-label="Dato"
-            required
-          />
+          <div className="field-pair">
+            <div>
+              <label htmlFor="date">Dato</label>
+              <input
+                id="date"
+                type="date"
+                name="date"
+                value={form.date}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="time">Klokkeslett</label>
+              <input
+                id="time"
+                type="time"
+                name="time"
+                value={form.time}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
 
           <label htmlFor="location">Sted</label>
           <AddressAutocomplete
@@ -177,6 +193,7 @@ export default function CreateEvent() {
           title={form.title}
           image={image}
           date={form.date}
+          time={form.time}
           location={form.location}
           category={form.category === "Annet" ? form.customCategory : form.category}
         />

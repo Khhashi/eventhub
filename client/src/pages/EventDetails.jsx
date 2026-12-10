@@ -16,7 +16,7 @@ import MessagePage from "../components/MessagePage"
 import {
   attendeeLabel,
   categoryLabel,
-  formatLongDate,
+  formatWhen,
   formatShortDate,
   isAttending,
   isPast,
@@ -181,7 +181,7 @@ export default function EventDetails() {
             <h1>{event.title}</h1>
             <div className="detail-facts">
               <CalendarDaysIcon aria-hidden="true" />
-              <p>{formatLongDate(event.date)}</p>
+              <p>{formatWhen(event)}</p>
               <MapPinIcon aria-hidden="true" />
               <p>{event.location}</p>
             </div>

@@ -42,6 +42,7 @@ export default function EditEvent() {
           ? event.category
           : "",
         date: event.date?.split("T")[0] || "",
+        time: event.time || "",
       })
       setSavedImage(eventImageUrl(event))
       setNewImage(undefined)
@@ -163,16 +164,29 @@ export default function EditEvent() {
             onChange={setNewImage}
           />
 
-          <label htmlFor="edit-date">Dato</label>
-          <input
-            id="edit-date"
-            type="date"
-            name="date"
-            value={form.date}
-            onChange={handleChange}
-            aria-label="Dato"
-            required
-          />
+          <div className="field-pair">
+            <div>
+              <label htmlFor="edit-date">Dato</label>
+              <input
+                id="edit-date"
+                type="date"
+                name="date"
+                value={form.date}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="edit-time">Klokkeslett</label>
+              <input
+                id="edit-time"
+                type="time"
+                name="time"
+                value={form.time}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
 
           <label htmlFor="edit-location">Sted</label>
           <AddressAutocomplete
@@ -229,6 +243,7 @@ export default function EditEvent() {
           title={form.title}
           image={currentImage}
           date={form.date}
+          time={form.time}
           location={form.location}
           category={form.category === "Annet" ? form.customCategory : form.category}
         />

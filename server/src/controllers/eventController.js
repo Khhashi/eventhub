@@ -5,7 +5,7 @@ import validateEvent from "../utils/validateEvent.js"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-// Arrangementer har bare dato, så de varer hele dagen.
+// Sluttiden er ikke kjent, så påmeldingen er åpen hele dagen.
 const hasEnded = (event) => Date.now() > event.date.getTime() + DAY_MS
 
 export const getEvents = async (req, res) => {
@@ -67,7 +67,7 @@ export const getEventImage = async (req, res) => {
 
 export const createEvent = async (req, res) => {
   try {
-    const { title, description, date, location, category, image } = req.body ?? {}
+    const { title, description, date, time, location, category, image } = req.body ?? {}
 
     if (!title || !description || !date || !location || !category) {
       return res.status(400).json({
@@ -76,7 +76,7 @@ export const createEvent = async (req, res) => {
     }
 
     const error =
-      validateEvent({ title, description, date, location, category }) ||
+      validateEvent({ title, description, date, time, location, category }) ||
       (image ? validateImage(image) : null)
     if (error) {
       return res.status(400).json({ message: error })
@@ -93,6 +93,7 @@ export const createEvent = async (req, res) => {
       title,
       description,
       date,
+      time,
       location,
       category,
       ...(image && { image, imageUpdatedAt: new Date() }),
@@ -144,6 +145,7 @@ export const updateEvent = async (req, res) => {
       "title",
       "description",
       "date",
+      "time",
       "location",
       "category",
     ]

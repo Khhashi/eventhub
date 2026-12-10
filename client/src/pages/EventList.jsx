@@ -22,6 +22,9 @@ import {
   formatWhen,
   isAttending,
   isPast,
+  isWaiting,
+  registerLabel,
+  splitAttendees,
   sortEvents,
 } from "../utils/events"
 import { createSocket } from "../api/socket"
@@ -114,8 +117,12 @@ export default function EventList({ initialEvents = null, onLoad }) {
         await unregisterFromEvent(ev._id)
         setMessage({ type: "success", text: `Du er meldt av ${ev.title}.` })
       } else {
-        await registerForEvent(ev._id)
-        setMessage({ type: "success", text: `Du er påmeldt ${ev.title}.`, celebrate: true })
+        const updated = await registerForEvent(ev._id)
+        setMessage(
+          updated && isWaiting(updated, user)
+            ? { type: "success", text: `Du står på venteliste til ${ev.title}.` }
+            : { type: "success", text: `Du er påmeldt ${ev.title}.`, celebrate: true }
+        )
       }
 
       await loadEvents(false)
@@ -244,7 +251,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
           </div>
         </div>
         <p className="event-tile__facts">
-          <Avatars people={ev.attendees} />
+          <Avatars people={splitAttendees(ev).going} />
           <span>{attendeeLabel(ev)}</span>
         </p>
 
@@ -256,7 +263,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
               onClick={() => handleRegisterToggle(ev)}
               disabled={isPending}
             >
-              {isPending ? "Lagrer..." : isRegistered ? "Meld deg av" : "Meld deg på"}
+              {isPending ? "Lagrer..." : registerLabel(ev, user)}
             </button>
           )}
           <button type="button" className="text-button" onClick={() => showOnMap(ev)}>

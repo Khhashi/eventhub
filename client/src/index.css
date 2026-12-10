@@ -10,6 +10,7 @@
   --red: #c02a2a;
   --green: #0c6b41;
   --page: 1320px;
+  --hero: min(88svh, 900px);
   --gutter: clamp(16px, 4vw, 48px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -184,13 +185,33 @@ button:disabled {
   padding: 0 var(--gutter);
 }
 
+.logo {
+  flex: none;
+  overflow: visible;
+}
+
+.logo path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 8.8;
+  stroke-linecap: round;
+}
+
+.logo circle {
+  fill: currentColor;
+}
+
+.logo__right {
+  color: #ff7a4d;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   font-size: 1.3rem;
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
   text-decoration: none;
 }
 
@@ -203,7 +224,7 @@ button:disabled {
 
 .navbar__links a {
   padding: 8px 0;
-  color: var(--muted);
+  color: var(--nav-muted);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -211,7 +232,7 @@ button:disabled {
 
 .navbar__links a:hover,
 .navbar__links a[aria-current] {
-  color: var(--ink);
+  color: var(--nav-ink);
 }
 
 .navbar__links a[aria-current] {
@@ -223,13 +244,13 @@ button:disabled {
   margin-left: auto;
   padding: 11px 20px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--white);
+  background: var(--nav-ink);
+  color: var(--nav-on-ink);
   font-weight: 600;
 }
 
 .navbar__links a.navbar__create:hover {
-  background: #3a3a48;
+  opacity: 0.85;
 }
 
 .navbar__icon,
@@ -258,7 +279,7 @@ button:disabled {
 }
 
 .navbar__identity span {
-  color: var(--muted);
+  color: var(--nav-muted);
 }
 
 .navbar__user button {
@@ -297,10 +318,16 @@ button:disabled {
 
 /* Neste arrangement */
 
+.next-event a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
 .next-event {
   position: relative;
   display: flex;
-  min-height: min(88svh, 900px);
+  min-height: var(--hero);
   overflow: hidden;
   background: var(--ink);
   color: var(--white);
@@ -369,36 +396,61 @@ button:disabled {
   text-transform: uppercase;
 }
 
-/* Menyen ligger oppå bildet på forsiden. */
+/* På forsiden ligger menyen oppå bildet. */
+
+.navbar {
+  --nav-ink: var(--ink);
+  --nav-muted: var(--muted);
+  --nav-on-ink: var(--white);
+
+  color: var(--nav-ink);
+}
+
 .app-layout:has(.next-event, .skeleton--hero) .navbar {
   position: absolute;
-  z-index: 10;
+  z-index: 15;
   top: 0;
   right: 0;
   left: 0;
 }
 
 .app-layout:has(.next-event) .navbar {
-  color: var(--white);
+  --nav-ink: var(--white);
+  --nav-muted: var(--white);
+  --nav-on-ink: var(--ink);
 }
 
-.app-layout:has(.next-event) .navbar :focus-visible {
-  outline-color: var(--white);
-}
-
+/* På større skjermer følger menyen med nedover, og blir hvit når bildet er passert.
+   Mobil har faste faner nederst. De ligger inni menyen, så den kan ikke ha backdrop-filter der:
+   da ville fanene festet seg til menyen i stedet for skjermen. */
 @media (min-width: 761px) {
-  .app-layout:has(.next-event) .navbar__links a:not(.navbar__create) {
-    color: var(--white);
+  .app-layout:not(:has(.next-event, .skeleton--hero)) .navbar {
+    position: sticky;
+    z-index: 15;
+    top: 0;
+    background: rgb(255 255 255 / 92%);
+    backdrop-filter: blur(16px);
   }
 
-  .app-layout:has(.next-event) .navbar__links a.navbar__create {
-    background: var(--white);
-    color: var(--ink);
+  @supports (animation-timeline: scroll()) {
+    .app-layout:has(.next-event) .navbar {
+      position: fixed;
+      animation: navbar-solid linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--hero) - 110px) calc(var(--hero) - 70px);
+    }
   }
 }
 
-.app-layout:has(.next-event) .navbar__identity span {
-  color: inherit;
+@keyframes navbar-solid {
+  to {
+    --nav-ink: var(--ink);
+    --nav-muted: var(--muted);
+    --nav-on-ink: var(--white);
+
+    background: rgb(255 255 255 / 92%);
+    backdrop-filter: blur(16px);
+  }
 }
 
 /* Overskrift og filtre */
@@ -559,10 +611,6 @@ textarea:focus-visible {
   inset: 0;
   background: linear-gradient(to top, rgb(12 12 18 / 88%), rgb(12 12 18 / 60%) 32%, transparent 68%);
   content: "";
-}
-
-.event-tile .cover img {
-  transition: transform 700ms var(--ease);
 }
 
 .event-tile__media:hover .cover img {
@@ -868,7 +916,7 @@ textarea:focus-visible {
 
 .detail-cover {
   position: sticky;
-  top: 24px;
+  top: 100px;
 }
 
 .detail-cover .cover {
@@ -879,7 +927,7 @@ textarea:focus-visible {
 
 .detail-cover img {
   height: auto;
-  max-height: calc(100vh - 80px);
+  max-height: calc(100vh - 150px);
 }
 
 .detail-cover__note {
@@ -1077,6 +1125,75 @@ textarea:focus-visible {
   color: #8c1a1a;
 }
 
+.toast-area {
+  position: fixed;
+  z-index: 30;
+  right: 16px;
+  bottom: 28px;
+  left: 16px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+  padding: 8px 8px 8px 20px;
+  border-radius: 28px;
+  background: var(--ink);
+  box-shadow: 0 12px 40px rgb(22 22 60 / 30%);
+  color: var(--white);
+  font-weight: 500;
+  pointer-events: auto;
+}
+
+.toast svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.toast--success > svg {
+  color: #5fe0a0;
+}
+
+.toast--error > svg {
+  color: #ff9b8f;
+}
+
+.toast p {
+  overflow-wrap: anywhere;
+}
+
+.toast button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+.toast button:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.toast button:focus-visible {
+  outline-color: var(--white);
+  outline-offset: -3px;
+}
+
+.toast button svg {
+  width: 20px;
+  height: 20px;
+}
+
 .empty {
   padding: 56px 0;
 }
@@ -1104,7 +1221,7 @@ textarea:focus-visible {
 }
 
 .skeleton--hero {
-  height: min(88svh, 900px);
+  height: var(--hero);
   border-radius: 0;
 }
 
@@ -1279,6 +1396,10 @@ textarea:focus-visible {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --hero: calc(100svh - 68px - env(safe-area-inset-bottom));
+  }
+
   .map-section {
     margin-top: 60px;
   }
@@ -1323,6 +1444,13 @@ textarea:focus-visible {
     padding-bottom: env(safe-area-inset-bottom);
     border-top: 1px solid var(--line);
     background: var(--white);
+  }
+
+  /* Fanene nederst er alltid hvite, også på forsiden. */
+  .navbar .navbar__links {
+    --nav-ink: var(--ink);
+    --nav-muted: var(--muted);
+    --nav-on-ink: var(--white);
   }
 
   .navbar__links a,
@@ -1374,13 +1502,31 @@ textarea:focus-visible {
     display: block;
   }
 
-  .next-event,
-  .skeleton--hero {
-    min-height: calc(100svh - 68px - env(safe-area-inset-bottom));
-  }
-
   .next-event .button-secondary {
     width: 100%;
+  }
+
+  .toast-area {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  /* Påmeldingen er alltid synlig, rett over fanene. */
+  .detail-cta {
+    position: fixed;
+    z-index: 12;
+    right: var(--gutter);
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    left: var(--gutter);
+    min-height: 56px;
+    box-shadow: 0 0 0 8px rgb(255 255 255 / 85%);
+  }
+
+  .page:has(.detail-cta) {
+    padding-bottom: 120px;
+  }
+
+  .page:has(.detail-cta) .toast-area {
+    bottom: calc(152px + env(safe-area-inset-bottom));
   }
 
   /* Kategoriene kan dras sidelengs, helt ut til skjermkanten. */
@@ -1451,8 +1597,156 @@ textarea:focus-visible {
   overflow: clip;
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* Animasjon. Alt ligger her, og bare for dem som ikke har bedt om mindre bevegelse. */
+
+@media (prefers-reduced-motion: no-preference) {
   .event-tile .cover img {
-    transition: none;
+    transition: transform 700ms var(--ease);
+  }
+
+  .button-primary,
+  .button-secondary,
+  .chips button,
+  .segmented button,
+  .navbar__create {
+    transition: transform 180ms var(--ease), background-color 180ms, color 180ms;
+  }
+
+  .button-primary:active:not(:disabled),
+  .button-secondary:active:not(:disabled),
+  .chips button:active,
+  .segmented button:active,
+  .navbar__create:active {
+    transform: scale(0.95);
+  }
+
+  /* De to går mot hverandre når siden åpnes, og nikker når man peker på logoen. */
+  .logo__left {
+    animation: meet-left 900ms var(--ease) backwards;
+  }
+
+  .logo__right {
+    animation: meet-right 900ms var(--ease) backwards;
+  }
+
+  .brand:hover .logo circle {
+    animation: logo-nod 480ms var(--ease);
+  }
+
+  .brand:hover .logo__right circle {
+    animation-delay: 110ms;
+  }
+
+  .next-event .cover img {
+    animation: hero-settle 1800ms var(--ease) backwards;
+  }
+
+  .next-event__when,
+  .next-event__footer {
+    animation: rise 900ms 250ms var(--ease) backwards;
+  }
+
+  .next-event__footer {
+    animation-delay: 370ms;
+  }
+
+  .toast {
+    animation: rise 420ms var(--ease) backwards;
+  }
+
+  .toast > svg {
+    animation: pop 500ms 160ms var(--ease) backwards;
+  }
+
+  .map-pin-anchor--selected .map-pin {
+    animation: pin-hop 420ms var(--ease);
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Bildet øverst blir hengende litt igjen når man blar. */
+    .next-event .cover {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--hero);
+    }
+
+    /* Teksten toner ut før den når menyen. */
+    .next-event__text {
+      animation: fade-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--hero) * 0.45) calc(var(--hero) - 220px);
+    }
+
+    /* Kortene reiser seg på plass etter hvert som de kommer til syne. */
+    .event-tile__media,
+    .map {
+      animation: card-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes meet-left {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes meet-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes logo-nod {
+  45% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes hero-drift {
+  to {
+    transform: translateY(16%);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes pin-hop {
+  40% {
+    transform: translate(-50%, -10px);
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0.2;
+    transform: translateY(70px) scale(0.93);
   }
 }

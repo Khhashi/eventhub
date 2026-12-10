@@ -6,6 +6,7 @@ import {
   UserCircleIcon,
   ArrowLeftOnRectangleIcon,
 } from "@heroicons/react/24/outline"
+import Logo from "./Logo"
 import { roleLabel } from "../utils/events"
 
 export default function Navbar({ user, onLogout }) {
@@ -22,8 +23,8 @@ export default function Navbar({ user, onLogout }) {
     <header className="navbar">
       <div className="navbar__inner">
         <Link to="/events" className="brand" aria-label="Møteplass">
-          <img src="/favicon.svg" alt="" width="36" height="36" />
-          <span>Møteplass</span>
+          <Logo />
+          <span>møteplass</span>
         </Link>
 
         <nav className="navbar__links" aria-label="Hovedmeny">

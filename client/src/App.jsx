@@ -1,9 +1,9 @@
 import {
   Routes,
   Route,
-  Link,
   useNavigate,
   useLocation,
+  useNavigationType,
   Navigate,
 } from "react-router-dom"
 import { useCallback, useEffect, useState } from "react"
@@ -15,14 +15,13 @@ import Login from "./pages/Login"
 import Profile from "./pages/Profile"
 import NotFound from "./pages/NotFound"
 import { getMe } from "./api/auth"
-import Sidebar from "./components/Sidebar"
-import { ArrowLeftIcon } from "@heroicons/react/24/outline"
+import Navbar from "./components/Navbar"
 
 function ProtectedRoute({ user, authLoading, children }) {
   const location = useLocation()
 
   if (authLoading) {
-    return <div className="center-page" role="status">Kontrollerer innlogging...</div>
+    return <div className="page" role="status">Kontrollerer innlogging...</div>
   }
 
   return user ? (
@@ -34,9 +33,15 @@ function ProtectedRoute({ user, authLoading, children }) {
 
 export default function App() {
   const navigate = useNavigate()
-  const location = useLocation()
+  const { pathname } = useLocation()
+  const navigationType = useNavigationType()
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
+
+  // Nye sider starter øverst. Tilbakeknappen beholder plasseringen.
+  useEffect(() => {
+    if (navigationType !== "POP") document.documentElement.scrollTop = 0
+  }, [navigationType, pathname])
 
   const checkAuth = useCallback(async () => {
     try {
@@ -71,22 +76,11 @@ export default function App() {
     navigate("/events")
   }
 
-  const isEventDetailsPage = /^\/events\/[^/]+$/.test(location.pathname)
-
   return (
     <div className="app-layout">
-      <Sidebar user={user} onLogout={handleLogout} />
+      <Navbar user={user} onLogout={handleLogout} />
 
       <main className="app-main">
-        {isEventDetailsPage && (
-          <div className="page-toolbar">
-            <Link to="/events" className="button-secondary">
-              <ArrowLeftIcon className="button-icon" aria-hidden="true" />
-              Til arrangementer
-            </Link>
-          </div>
-        )}
-
         <Routes>
           <Route path="/" element={<Navigate to="/events" replace />} />
           <Route path="/events" element={<EventList />} />

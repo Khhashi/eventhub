@@ -17,6 +17,8 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 ## Setup Development Environment
 
+Requires Node.js 22.
+
 ```bash
 npm install
 npm install --prefix server
@@ -44,6 +46,7 @@ npm run dev
 3. **Test locally**
    ```bash
    npm test
+   npm run lint --prefix client
    npm run format
    ```
 
@@ -93,7 +96,7 @@ Ensure all tests pass before submitting a PR.
 
 1. Update README.md if needed
 2. Add tests for new features
-3. Ensure tests pass locally
+3. Ensure all GitHub Actions checks pass
 4. Request review from maintainers
 5. Respond to feedback promptly
 

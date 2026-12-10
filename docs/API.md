@@ -4,6 +4,10 @@ Base-URL: `https://eventmeeting-f3eu.onrender.com/api` (produksjon) eller `http:
 
 Forespørsler og svar er JSON. Datoer er i ISO 8601-format (UTC).
 
+## Status
+
+`GET /health` svarer `{ "status": "ok" }` når appen kjører.
+
 ## Innlogging
 
 Innlogging gir et JWT som varer i 7 dager. Nettleseren får det i en `httpOnly`-cookie etter Google-innlogging. API-et godtar også `Authorization: Bearer <token>`.
@@ -32,7 +36,7 @@ Innlogging gir et JWT som varer i 7 dager. Nettleseren får det i en `httpOnly`-
 | POST | `/events` | `organizer` eller `admin` | Oppretter. Svarer `201` |
 | PUT | `/events/:id` | Arrangøren eller `admin` | Endrer feltene som sendes inn |
 | DELETE | `/events/:id` | Arrangøren eller `admin` | Sletter |
-| POST | `/events/:id/register` | Innlogging | Melder på |
+| POST | `/events/:id/register` | Innlogging | Melder på. Svarer `400` hvis brukeren allerede er påmeldt eller arrangementet er over |
 | POST | `/events/:id/unregister` | Innlogging | Melder av |
 
 ### Eksempel på et arrangement

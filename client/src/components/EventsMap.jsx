@@ -9,7 +9,7 @@ import { groupByPlace, lookupStatus, toPoint } from "../utils/map"
 
 // Ett kart med alle arrangementene i listen.
 export default function EventsMap({ events, selectedId, onSelect, onShow, focusRequest }) {
-  const results = useCoordinates(events.map((event) => event.location?.trim()))
+  const results = useCoordinates([selected?.location?.trim(), ...events.map((event) => event.location?.trim())])
   const groups = groupByPlace(events, results)
   const selected = events.find((event) => event._id === selectedId) || events[0]
   const group = groups.find(({ events: groupEvents }) => groupEvents.includes(selected))

@@ -1,5 +1,6 @@
 import React, { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import {
   fetchEvents,
   registerForEvent,
@@ -9,12 +10,12 @@ import {
 import { getMe } from "../api/auth"
 import EventsMap from "../components/EventsMap"
 import EventCover from "../components/EventCover"
+import EventLink from "../components/EventLink"
 import NextEvent from "../components/NextEvent"
 import {
   attendeeLabel,
   categoryLabel,
   formatLongDate,
-  formatShortDate,
   isAttending,
   isPast,
   sortEvents,
@@ -27,10 +28,10 @@ const DATE_FILTERS = [
   { value: "past", label: "Tidligere" },
 ]
 
-export default function EventList() {
-  const [events, setEvents] = useState([])
+export default function EventList({ initialEvents = null, onLoad }) {
+  const [events, setEvents] = useState(initialEvents || [])
   const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialEvents)
   const [loadError, setLoadError] = useState("")
   const [message, setMessage] = useState(null)
   const [search, setSearch] = useState("")
@@ -51,6 +52,7 @@ export default function EventList() {
     try {
       const data = await fetchEvents()
       setEvents(data || [])
+      onLoad?.(data || [])
       setLoadError("")
     } catch (err) {
       console.error("Kunne ikke hente arrangementer", err)
@@ -60,7 +62,7 @@ export default function EventList() {
     if (isInitialLoad) {
       setLoading(false)
     }
-  }, [])
+  }, [onLoad])
 
   const loadUser = useCallback(async () => {
     try {
@@ -71,9 +73,10 @@ export default function EventList() {
     }
   }, [])
 
+  const [hadEvents] = useState(Boolean(initialEvents))
   useEffect(() => {
-    void Promise.resolve().then(() => Promise.all([loadEvents(), loadUser()]))
-  }, [loadEvents, loadUser])
+    void Promise.resolve().then(() => Promise.all([loadEvents(!hadEvents), loadUser()]))
+  }, [hadEvents, loadEvents, loadUser])
 
   useEffect(() => {
     if (!user) return undefined
@@ -189,10 +192,11 @@ export default function EventList() {
 
   if (loading) {
     return (
-      <div className="page" role="status" aria-label="Laster arrangementer">
-        <div className="skeleton skeleton--title" />
-        <div className="skeleton skeleton--block" />
-        <div className="skeleton skeleton--block" />
+      <div role="status" aria-label="Laster arrangementer">
+        <div className="skeleton skeleton--hero" />
+        <div className="page">
+          <div className="skeleton skeleton--title" />
+        </div>
       </div>
     )
   }
@@ -212,14 +216,15 @@ export default function EventList() {
     const canRegister = Boolean(user) && !isPast(ev)
 
     return (
-      <li key={ev._id} className="event-tile">
-        <EventCover event={ev}>
-          <span className="cover__date" aria-hidden="true">{formatShortDate(ev.date)}</span>
-        </EventCover>
-        <h3 className="event-tile__title"><Link to={`/events/${ev._id}`}>{ev.title}</Link></h3>
-        <p>{formatLongDate(ev.date)}</p>
-        <p>{ev.location}</p>
-        <p className="event-tile__description">{ev.description}</p>
+      <li key={ev._id} className="event-tile" data-event-card>
+        <div className="event-tile__media">
+          <EventCover event={ev} />
+          <div className="event-tile__text">
+            <p>{formatLongDate(ev.date)}</p>
+            <h3 className="event-tile__title"><EventLink event={ev}>{ev.title}</EventLink></h3>
+            <p>{ev.location}</p>
+          </div>
+        </div>
         <p className="event-tile__facts">
           <span>{categoryLabel(ev.category)}</span>
           <span>{attendeeLabel(ev)}</span>
@@ -258,131 +263,136 @@ export default function EventList() {
   }
 
   return (
-    <div className="page">
+    <>
       {(!loadError || events.length > 0) && <NextEvent event={nextEvent} />}
 
-      <div className="list-heading">
-        <h1>Arrangementer</h1>
-        <div className="segmented" role="group" aria-label="Filtrer på dato">
-          {DATE_FILTERS.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={dateFilter === value}
-              onClick={() => {
-                setDateFilter(value)
+      <div className="page">
+        <div className="list-heading">
+          <h1>Arrangementer</h1>
+          <div className="segmented" role="group" aria-label="Filtrer på dato">
+            {DATE_FILTERS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={dateFilter === value}
+                onClick={() => {
+                  setDateFilter(value)
+                  setPage(1)
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="filters" role="search" aria-label="Filtrer arrangementer">
+          <div className="search-field">
+            <MagnifyingGlassIcon aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value)
                 setPage(1)
               }}
-            >
-              {label}
+              placeholder="Søk på navn eller sted"
+              aria-label="Søk etter arrangement"
+            />
+          </div>
+          <div className="chips" role="group" aria-label="Filtrer på kategori">
+            {["all", ...categories].map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={category === value}
+                onClick={() => {
+                  setCategory(value)
+                  setPage(1)
+                }}
+              >
+                {value === "all" ? "Alle kategorier" : categoryLabel(value)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="results-bar">
+          <p aria-live="polite">
+            Viser {visibleEvents.length} av {events.length} arrangementer
+          </p>
+          {hasFilters && (
+            <button type="button" className="text-button" onClick={resetFilters}>
+              Nullstill
             </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="filters" role="search" aria-label="Filtrer arrangementer">
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value)
-            setPage(1)
-          }}
-          placeholder="Søk på navn eller sted"
-          aria-label="Søk etter arrangement"
-        />
-        <select
-          value={category}
-          onChange={(event) => {
-            setCategory(event.target.value)
-            setPage(1)
-          }}
-          aria-label="Filtrer på kategori"
-        >
-          <option value="all">Alle kategorier</option>
-          {categories.map((eventCategory) => (
-            <option key={eventCategory} value={eventCategory}>
-              {categoryLabel(eventCategory)}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="results-bar">
-        <p aria-live="polite">
-          Viser {visibleEvents.length} av {events.length} arrangementer
-        </p>
-        {hasFilters && (
-          <button type="button" className="text-button" onClick={resetFilters}>
-            Nullstill
-          </button>
-        )}
-        <button type="button" className="text-button" onClick={() => loadEvents(false)}>
-          Oppdater
-        </button>
-      </div>
-
-      {message && (
-        <div className={`message message--${message.type}`} role="status" aria-live="polite">
-          {message.text}
-        </div>
-      )}
-
-      {loadError && (
-        <div className="message message--error" role="status" aria-live="polite">
-          {loadError}
-        </div>
-      )}
-
-      {!loadError && events.length > 0 && visibleEvents.length === 0 && (
-        <div className="empty">
-          <h2>Ingen treff</h2>
-          <p>Prøv et annet søk, eller nullstill filtrene.</p>
-        </div>
-      )}
-
-      {sections.map((section, index) => (
-        <Fragment key={section.title}>
-          <section className="event-section">
-            <h2>{section.title}</h2>
-            <ul className="event-grid">{section.events.map(renderEvent)}</ul>
-          </section>
-
-          {index === 0 && (
-            <section ref={mapRef} className="map-section" aria-labelledby="map-heading">
-              <h2 id="map-heading">På kartet</h2>
-              <EventsMap
-                events={paginatedEvents}
-                selectedId={mapEventId}
-                onSelect={setMapEventId}
-                focusRequest={focusRequest}
-              />
-            </section>
           )}
-        </Fragment>
-      ))}
+          <button type="button" className="text-button" onClick={() => loadEvents(false)}>
+            Oppdater
+          </button>
+        </div>
 
-      {pageCount > 1 && (
-        <nav className="pagination" aria-label="Sideinndeling for arrangementer">
-          <button
-            type="button"
-            className="button-secondary"
-            disabled={page === 1}
-            onClick={() => setPage((current) => current - 1)}
-          >
-            Forrige
-          </button>
-          <span>Side {page} av {pageCount}</span>
-          <button
-            type="button"
-            className="button-secondary"
-            disabled={page === pageCount}
-            onClick={() => setPage((current) => current + 1)}
-          >
-            Neste
-          </button>
-        </nav>
-      )}
-    </div>
+        {message && (
+          <div className={`message message--${message.type}`} role="status" aria-live="polite">
+            {message.text}
+          </div>
+        )}
+
+        {loadError && (
+          <div className="message message--error" role="status" aria-live="polite">
+            {loadError}
+          </div>
+        )}
+
+        {!loadError && events.length > 0 && visibleEvents.length === 0 && (
+          <div className="empty">
+            <h2>Ingen treff</h2>
+            <p>Prøv et annet søk, eller nullstill filtrene.</p>
+          </div>
+        )}
+
+        {sections.map((section, index) => (
+          <Fragment key={section.title}>
+            <section className="event-section">
+              <h2>{section.title}</h2>
+              <ul className="event-grid">{section.events.map(renderEvent)}</ul>
+            </section>
+
+            {index === 0 && (
+              <section ref={mapRef} className="map-section" aria-labelledby="map-heading">
+                <h2 id="map-heading">På kartet</h2>
+                <EventsMap
+                  events={paginatedEvents}
+                  selectedId={mapEventId}
+                  onSelect={setMapEventId}
+                  focusRequest={focusRequest}
+                />
+              </section>
+            )}
+          </Fragment>
+        ))}
+
+        {pageCount > 1 && (
+          <nav className="pagination" aria-label="Sideinndeling for arrangementer">
+            <button
+              type="button"
+              className="button-secondary"
+              disabled={page === 1}
+              onClick={() => setPage((current) => current - 1)}
+            >
+              Forrige
+            </button>
+            <span>Side {page} av {pageCount}</span>
+            <button
+              type="button"
+              className="button-secondary"
+              disabled={page === pageCount}
+              onClick={() => setPage((current) => current + 1)}
+            >
+              Neste
+            </button>
+          </nav>
+        )}
+      </div>
+    </>
   )
 }

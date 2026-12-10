@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-10
+
 ### Added
 - Nytt design på alle sidene, med toppmeny og neste arrangement øverst
 - Eget bilde på arrangementer
@@ -21,17 +23,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Animasjoner som respekterer innstillingen for mindre bevegelse
 - Beskjeder som er synlige uansett hvor på siden man er
 - Menyen følger med på PC, og påmeldingen er alltid synlig på mobil
+- Kan legges på hjemskjermen på mobil og åpnes som en app
+- På mobil blar én finger på siden, og to fingre flytter kartet
+- `/api/health` for å sjekke at appen svarer
 
 ### Changed
 - Kart, adresser og stedsnavn hentes fra Kartverket
 - Påmeldingsknappen vises ikke for arrangementer som er over
 - Nye passord må ha minst 8 tegn
+- Krever Node.js 22
+- Kalenderfilen legger inn arrangementet som heldagshendelse
+- Profilbilder krympes før opplasting, så grensen på 2 MB for filen er borte
 - API-dokumentasjonen beskriver nå de faktiske endepunktene
 
 ### Fixed
 - Nye sider åpnes øverst
 - Tilbakeknappen går tilbake til samme sted i oversikten
 - Ugyldige ID-er gir 404 i stedet for serverfeil
+- Påmeldinger går ikke tapt når flere melder seg på samtidig
+- Serveren avviser påmelding til arrangementer som er over
+- Åpne faner henter ny versjon når appen er oppdatert
+- Docker-imaget viser nettsiden og svarer på helsesjekk
 
 ### Security
 - Content-Security-Policy er slått på
@@ -39,6 +51,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Grenser for mislykkede innlogginger og endringer
 - Strengere validering av felter og bilder
 - Pakker med kjente sårbarheter er oppdatert
+- Docker-imaget kjører uten administratorrettigheter og uten lokale `.env`-filer
+
+### Infrastructure
+- GitHub Actions tester server, klient og Docker-image
+- CodeQL, `npm audit` og Dependabot
 
 ## [2.0.0] - 2026-11-17
 

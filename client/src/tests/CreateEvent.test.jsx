@@ -9,6 +9,10 @@ vi.mock("../api/events", () => ({
   createEvent: vi.fn(),
 }))
 
+vi.mock("../utils/image", () => ({
+  prepareImage: vi.fn(async () => "data:image/jpeg;base64,bilde"),
+}))
+
 import { createEvent } from "../api/events"
 
 describe("CreateEvent", () => {
@@ -29,6 +33,10 @@ describe("CreateEvent", () => {
 
     await user.type(screen.getByPlaceholderText(/tittel/i), "Test event")
     await user.type(screen.getByPlaceholderText(/bør deltakerne/i), "Hei")
+    await user.upload(
+      screen.getByLabelText("Velg bilde"),
+      new File(["x"], "x.jpg", { type: "image/jpeg" })
+    )
     await user.type(screen.getByLabelText(/dato/i), "2026-02-14")
     await user.type(screen.getByPlaceholderText(/gate eller sted/i), "Oslo")
 
@@ -46,6 +54,7 @@ describe("CreateEvent", () => {
       date: "2026-02-14",
       location: "Oslo",
       category: "Music",
+      image: "data:image/jpeg;base64,bilde",
     })
 
     expect(

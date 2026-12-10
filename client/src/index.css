@@ -466,7 +466,7 @@ button:disabled {
   left: 0;
 }
 
-.app-layout:has(.next-event, .message-page) .navbar {
+.app-layout:has(.next-event, .message-page) .navbar:not(.navbar--solid) {
   --nav-ink: var(--white);
   --nav-muted: var(--white);
   --nav-button: var(--white);
@@ -490,24 +490,11 @@ button:disabled {
     background: rgb(250 251 254 / 72%);
   }
 
-  @supports (animation-timeline: scroll()) {
-    .app-layout:has(.next-event) .navbar {
-      position: fixed;
-      animation: navbar-solid linear both;
-      animation-timeline: scroll(root);
-      animation-range: calc(var(--hero) - 110px) calc(var(--hero) - 70px);
-    }
+  .app-layout:has(.next-event) .navbar {
+    position: fixed;
   }
-}
 
-@keyframes navbar-solid {
-  to {
-    --nav-ink: var(--ink);
-    --nav-muted: var(--muted);
-    --nav-button: var(--blue);
-    --nav-logo: var(--blue);
-    --nav-button-text: var(--white);
-
+  .navbar--solid {
     background: rgb(250 251 254 / 94%);
     backdrop-filter: blur(16px);
   }

@@ -1,21 +1,41 @@
 import { useEffect, useRef } from "react"
 import L from "leaflet"
 
+// Kartverkets offisielle norgeskart i originale farger, med veier, stedsnavn, bygninger og høydekurver.
 const TILE_URL =
-  "https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/default/webmercator/{zoom2}/{y}/{x}.png"
+  "https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{zoom2}/{y}/{x}.png"
 
-const createPin = (label) => {
+// Nær nok til at gatenavn og bygninger vises.
+const PLACE_ZOOM = 16
+
+const createPin = ({ label, images = [] }, index) => {
   const pin = document.createElement("span")
   pin.className = "map-pin"
-  pin.textContent = label
+  pin.style.setProperty("--i", index)
+
+  if (images.length > 0) {
+    const [image, fallback] = images
+    const photo = document.createElement("img")
+    photo.src = image
+    photo.alt = ""
+    photo.onerror = () => {
+      photo.onerror = null
+      if (fallback) photo.src = fallback
+    }
+    pin.append(photo)
+  }
+
+  const text = document.createElement("span")
+  text.textContent = label
+  pin.append(text)
   // Ikonet har ingen størrelse, så spissen på pinnen treffer alltid nøyaktig på punktet.
   return L.divIcon({ className: "map-pin-anchor", html: pin, iconSize: [0, 0] })
 }
 
 // På brede kart dekker infokortet venstre side, så punktene sentreres i resten.
 const viewOptions = (map, maxZoom) => ({
-  paddingTopLeft: [map.getSize().x >= 700 ? 400 : 50, 80],
-  paddingBottomRight: [96, 50],
+  paddingTopLeft: [map.getSize().x >= 700 ? 420 : 60, 130],
+  paddingBottomRight: [96, map.getSize().x >= 700 ? 50 : 70],
   maxZoom,
 })
 
@@ -36,6 +56,7 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
     mapRef.current = map
 
     L.control.zoom({ position: "topright", zoomInTitle: "Zoom inn", zoomOutTitle: "Zoom ut" }).addTo(map)
+    L.control.scale({ position: "bottomright", imperial: false }).addTo(map)
     L.tileLayer(TILE_URL, {
       attribution: '&copy; <a href="https://www.kartverket.no/">Kartverket</a>',
       minZoom: 4,
@@ -44,7 +65,23 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
       zoom2: ({ z }) => String(z).padStart(2, "0"),
     }).addTo(map)
 
+    // Markørene faller på plass når kartet kommer til syne, ikke mens det er utenfor skjermen.
+    const container = containerRef.current
+    const observer =
+      window.IntersectionObserver &&
+      new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return
+          container.classList.add("map__leaflet--seen")
+          observer.disconnect()
+        },
+        { threshold: 0.35 }
+      )
+    if (observer) observer.observe(container)
+    else container.classList.add("map__leaflet--seen")
+
     return () => {
+      observer?.disconnect()
       map.remove()
       mapRef.current = null
     }
@@ -55,9 +92,9 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
     const markers = markersRef.current
     const currentPoints = JSON.parse(pointsKey)
 
-    for (const point of currentPoints) {
+    for (const [index, point] of currentPoints.entries()) {
       const marker = L.marker([point.latitude, point.longitude], {
-        icon: createPin(point.label),
+        icon: createPin(point, index),
         title: point.title,
         riseOnHover: true,
       }).addTo(map)
@@ -67,7 +104,7 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
 
     if (currentPoints.length > 0) {
       const bounds = currentPoints.map((point) => [point.latitude, point.longitude])
-      map.fitBounds(bounds, { ...viewOptions(map, 15), animate: false })
+      map.fitBounds(bounds, { ...viewOptions(map, PLACE_ZOOM), animate: false })
     }
 
     return () => {
@@ -91,7 +128,7 @@ export default function LeafletMap({ points, selectedId, onSelect, focus, label 
 
     const map = mapRef.current
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    map.fitBounds([marker.getLatLng()], { ...viewOptions(map, 15), animate: !reduceMotion })
+    map.fitBounds([marker.getLatLng()], { ...viewOptions(map, PLACE_ZOOM), animate: !reduceMotion })
   }, [focus])
 
   return <div ref={containerRef} className="map__leaflet" role="region" aria-label={label} />

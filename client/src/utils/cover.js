@@ -9,8 +9,9 @@ import idrettshall from "../assets/covers/idrettshall.webp"
 import kafe from "../assets/covers/kafe.webp"
 import klaer from "../assets/covers/klaer.webp"
 import konsert from "../assets/covers/konsert.webp"
-import kyst from "../assets/covers/kyst.webp"
+import kurs from "../assets/covers/kurs.webp"
 import marked from "../assets/covers/marked.webp"
+import publikum from "../assets/covers/publikum.webp"
 import sommer from "../assets/covers/sommer.webp"
 import spill from "../assets/covers/spill.webp"
 import trening from "../assets/covers/trening.webp"
@@ -19,14 +20,13 @@ import vinter from "../assets/covers/vinter.webp"
 import workshop from "../assets/covers/workshop.webp"
 
 export const PAGE_PHOTOS = {
-  login: [hagefest, trening, marked, idrettshall],
+  // Vises når ingen arrangementer er på vei. Alle viser folk som møtes.
+  home: [publikum, trening, kurs],
+  login: [hagefest, trening, kurs, publikum],
   notFound: [fjell],
   profile: [sommer],
   error: [vinter],
 }
-
-// Vises på forsiden når ingen arrangementer er på vei. Vinter fra november til mars, ellers kyst.
-export const homePhoto = (date = new Date()) => ([10, 11, 0, 1, 2].includes(date.getMonth()) ? vinter : kyst)
 
 // Hvor langt fra venstre motivet ligger. Da viser smale skjermer det samme som brede.
 const FOCUS = new Map([
@@ -38,7 +38,7 @@ const FOCUS = new Map([
   [idrettshall, "90%"],
   [klaer, "32%"],
   [konsert, "42%"],
-  [kyst, "88%"],
+  [kurs, "38%"],
   [marked, "88%"],
   [sommer, "100%"],
   [spill, "40%"],
@@ -54,7 +54,7 @@ export const photoPosition = (photo) => `${FOCUS.get(photo) || "50%"} center`
 const THEMES = [
   [/fotball|football|cup/, [fotball]],
   [/yoga|trening|pilates|styrke/, [trening]],
-  [/konsert|band|festival|\bkor\b|jam/, [konsert]],
+  [/konsert|band|festival|\bkor\b|jam/, [publikum, konsert]],
   [/gitar|musikk|\bsang/, [gitar]],
   [/klær|klesbytte|\bklede/, [klaer]],
   [/marked|loppis|\bbasar/, [marked]],
@@ -63,19 +63,19 @@ const THEMES = [
   [/\bjul|vinter|nyttår|\bski\b|skitur/, [vinter]],
   [/fjell|\btopptur/, [fjell, tur]],
   [/\btur\b|\w*tur i |vandring|\bgåtur|fottur|friluft|\bmarka\b/, [tur]],
-  [/kafe|kafé|kaffe|språk/, [kafe]],
+  [/kafe|kafé|kaffe|språk|frokost/, [kafe]],
   [/fest|middag|\bgrill|bursdag|bryllup/, [hagefest]],
   [/\bkode|hackathon|programmering|teknologi/, [arbeidsfellesskap, workshop]],
-  [/kurs|workshop|foredrag|seminar|\bmøte\b/, [workshop]],
+  [/kurs|workshop|foredrag|seminar|\bmøte\b/, [kurs, workshop]],
 ]
 
 const CATEGORIES = {
-  Music: [konsert, gitar],
+  Music: [publikum, konsert, gitar],
   Sports: [idrettshall, fotball, trening],
   Tech: [arbeidsfellesskap, workshop],
 }
 
-const GENERAL = [hagefest, kafe, sommer, marked]
+const GENERAL = [hagefest, kafe, marked]
 
 const hash = (text) => {
   let value = 0

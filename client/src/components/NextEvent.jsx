@@ -1,6 +1,7 @@
 import EventCover from "./EventCover"
 import EventLink from "./EventLink"
-import { homePhoto } from "../utils/cover"
+import PhotoSlides from "./PhotoSlides"
+import { PAGE_PHOTOS } from "../utils/cover"
 import { daysUntil, formatLongDate } from "../utils/events"
 
 const countdown = (date) => {
@@ -18,7 +19,11 @@ export default function NextEvent({ event }) {
       data-event-card
       aria-label={event ? `Neste arrangement: ${event.title}` : "Neste arrangement"}
     >
-      {event ? <EventCover event={event} priority /> : <EventCover event={{}} photo={homePhoto()} priority />}
+      {event ? (
+        <EventCover event={event} priority />
+      ) : (
+        <div className="cover"><PhotoSlides photos={PAGE_PHOTOS.home} /></div>
+      )}
       <div className="next-event__text">
         <p className="next-event__when">
           {event ? `Neste arrangement er ${countdown(event.date)}` : "Ingen kommende arrangementer"}

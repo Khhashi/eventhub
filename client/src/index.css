@@ -820,14 +820,29 @@ textarea:focus-visible {
 .map__canvas {
   position: relative;
   z-index: 0;
-  height: 540px;
+  height: 480px;
 }
 
 .map__leaflet {
   width: 100%;
   height: 100%;
-  background: var(--soft);
+  background: #edf2f7;
   font-family: inherit;
+}
+
+.map__loading {
+  position: absolute;
+  z-index: 1000;
+  top: 18px;
+  left: 18px;
+  padding: 10px 14px;
+  border: 1px solid rgb(22 26 66 / 8%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 5px 18px rgb(22 26 66 / 12%);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .map__placeholder {
@@ -857,6 +872,10 @@ textarea:focus-visible {
     display: block;
   }
 
+  .map__loading {
+    top: 58px;
+  }
+
   /* På brede skjermer ligger kortet til venstre i kartet. */
   @media (min-width: 761px) {
     .map__hint {
@@ -883,9 +902,9 @@ textarea:focus-visible {
   left: 24px;
   display: grid;
   gap: 8px;
-  width: 360px;
-  max-height: calc(100% - 48px);
-  padding: 20px;
+  width: min(340px, calc(100% - 48px));
+  max-height: calc(100% - 40px);
+  padding: 18px;
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 24px;
@@ -1097,11 +1116,6 @@ textarea:focus-visible {
 .map .leaflet-control-attribution {
   padding: 3px 12px;
   border-radius: 10px 0 0;
-}
-
-/* Litt roligere enn originalen, så markørene er det man ser først. */
-.map .leaflet-tile-pane {
-  filter: saturate(0.35) brightness(1.06) contrast(0.98);
 }
 
 .map .leaflet-control-scale {
@@ -1908,7 +1922,7 @@ textarea:focus-visible {
   }
 
   .map__canvas {
-    height: 420px;
+    height: 380px;
     overflow: hidden;
     border-radius: 28px;
   }

@@ -1,16 +1,22 @@
-# React + Vite
+# Møteplass – klient
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React-appen til Møteplass, bygget med Vite. Se [README i rotmappen](../README.md) for oppsett.
 
-Currently, two official plugins are available:
+| Kommando | Gjør |
+|---|---|
+| `npm run dev` | Starter utviklingsserveren på `http://localhost:5173` |
+| `npm run build` | Bygger til `dist` |
+| `npm test` | Kjører testene |
+| `npm run lint` | Sjekker koden |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Mapper
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Mappe | Innhold |
+|---|---|
+| `src/pages` | Én fil per side |
+| `src/components` | Gjenbrukbare deler, som kart, bilder og meny |
+| `src/api` | Kall til serveren og Kartverket |
+| `src/hooks` | Delt tilstand og oppslag |
+| `src/utils` | Datoer, kategorier, bildevalg og kartpunkter |
+| `src/assets/covers` | Stemningsbilder |
+| `src/index.css` | All stil. Farger og mål ligger øverst |

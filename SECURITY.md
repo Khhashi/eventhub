@@ -22,7 +22,7 @@ Ta med hva som kan skje, hvordan det gjenskapes og eventuelt forslag til løsnin
 ### Data
 - Type, lengde og dato sjekkes på serveren, og databasespørringer kan ikke sendes inn i innloggingen
 - Opplastede bilder må være JPEG, PNG eller WebP, og innholdet kontrolleres
-- Arrangementsbilder tegnes på nytt i nettleseren, så GPS-posisjon og andre skjulte data ikke følger med
+- Arrangementsbilder og profilbilder tegnes på nytt i nettleseren, så GPS-posisjon og andre skjulte data ikke følger med
 - E-postadresser vises ikke i offentlige svar og skrives ikke til loggen
 - Uventede feil gir en generell melding. Detaljene blir i serverloggen
 
@@ -33,7 +33,14 @@ Ta med hva som kan skje, hvordan det gjenskapes og eventuelt forslag til løsnin
 - Høyst 300 endringer per IP-adresse på 15 minutter
 
 ### Avhengigheter
-Kjør `npm audit` i rotmappen, `server` og `client` før en ny versjon.
+- `npm audit` kjøres på hver pull request og stopper ved alvorlige funn
+- CodeQL leter etter sårbarheter i koden på hver pull request og hver uke
+- Dependabot foreslår oppdateringer hver uke
+- Actions er låst til en bestemt commit og har bare lesetilgang, bortsett fra CodeQL som kan levere funn
+
+### Docker
+- Appen kjører som en vanlig bruker, ikke administrator
+- `.env`-filer er utelatt fra imaget
 
 ## Eksterne tjenester
 
@@ -54,5 +61,6 @@ Kjør `npm audit` i rotmappen, `server` og `client` før en ny versjon.
 
 | Versjon | Status |
 |---|---|
-| 2.x | Får sikkerhetsoppdateringer |
+| 3.x | Får sikkerhetsoppdateringer |
+| 2.x | Får ikke oppdateringer |
 | 1.x | Får ikke oppdateringer |

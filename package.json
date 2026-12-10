@@ -1,6 +1,6 @@
 {
   "name": "pg6301-2026-resit-khalidkhalif",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "build": "npm install --prefix client && npm run build --prefix client && npm install --prefix server",

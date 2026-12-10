@@ -45,7 +45,7 @@ describe("CreateEvent", () => {
     await user.type(screen.getByLabelText(/antall plasser/i), "12")
 
     await user.selectOptions(
-      screen.getByRole("combobox"),
+      screen.getByRole("combobox", { name: "Kategori" }),
       "Music"
     )
 

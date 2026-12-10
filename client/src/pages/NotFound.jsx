@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom"
+import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
 
 export default function NotFound() {
   return (
     <MessagePage
+      photo={PAGE_PHOTOS.notFound}
       title="Siden finnes ikke"
       text="Denne adressen peker ikke til en side i Møteplass."
     >

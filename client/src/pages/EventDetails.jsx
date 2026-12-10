@@ -38,7 +38,9 @@ function Person({ person }) {
 export default function EventDetails() {
   const { id } = useParams()
   const location = useLocation()
-  const [event, setEvent] = useState(null)
+  // Oversikten sender med det den vet, så siden vises uten å vente på serveren.
+  const preview = location.state?.event
+  const [event, setEvent] = useState(preview?._id === id ? preview : null)
   const [user, setUser] = useState(null)
   const [message, setMessage] = useState(null)
   const [error, setError] = useState("")
@@ -175,7 +177,7 @@ export default function EventDetails() {
       </Link>
 
       <div className="detail-grid">
-        <div className="detail-cover">
+        <div className="detail-cover" data-event-cover={event._id}>
           <EventCover event={event} priority />
           {!event.imageUpdatedAt && <p className="detail-cover__note">Illustrasjonsbilde</p>}
         </div>
@@ -237,18 +239,20 @@ export default function EventDetails() {
             </section>
           )}
 
-          <section className="detail-section">
-            <h2>{attendees.length > 0 ? attendeeLabel(event) : "Påmeldte"}</h2>
-            {attendees.length === 0 ? (
-              <p>Ingen har meldt seg på ennå.</p>
-            ) : (
-              <ul className="people">
-                {attendees.map((attendee) => (
-                  <li key={attendee._id}><Person person={attendee} /></li>
-                ))}
-              </ul>
-            )}
-          </section>
+          {event.attendees && (
+            <section className="detail-section">
+              <h2>{attendees.length > 0 ? attendeeLabel(event) : "Påmeldte"}</h2>
+              {attendees.length === 0 ? (
+                <p>Ingen har meldt seg på ennå.</p>
+              ) : (
+                <ul className="people">
+                  {attendees.map((attendee) => (
+                    <li key={attendee._id}><Person person={attendee} /></li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
         </div>
       </div>
 

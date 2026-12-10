@@ -48,6 +48,20 @@ describe("App", () => {
     expect(res.body.message).toBe("Fant ikke ressursen.")
   })
 
+  it("answers health checks", async () => {
+    const res = await request(app).get("/api/health")
+
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ status: "ok" })
+  })
+
+  it("does not answer missing files with HTML", async () => {
+    const res = await request(app).get("/assets/gammel-versjon.js")
+
+    expect(res.status).toBe(404)
+    expect(res.text).toBe("")
+  })
+
   it("uses errorHandler for invalid JSON bodies", async () => {
     const res = await request(app)
       .post("/api/auth/login")

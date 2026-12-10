@@ -42,6 +42,10 @@ app.use(
   })
 )
 
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" })
+})
+
 app.use("/api/auth", authRoutes)
 app.use("/api/events", eventRoutes)
 
@@ -55,14 +59,20 @@ const __dirname = path.dirname(__filename)
 app.use(
   express.static(path.join(__dirname, "../../client/dist"), {
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith("index.html")) {
-        res.setHeader("Cache-Control", "no-store")
-      } else {
-        res.setHeader("Cache-Control", "public, max-age=31536000, immutable")
-      }
+      // Filene i assets får nytt navn når de endres. Alt annet, som ikoner, må sjekkes på nytt.
+      const isVersioned = path.basename(path.dirname(filePath)) === "assets"
+      res.setHeader(
+        "Cache-Control",
+        isVersioned ? "public, max-age=31536000, immutable" : "no-cache"
+      )
     },
   })
 )
+
+// En gammel fane kan be om filer fra forrige versjon. De skal gi 404, ikke HTML.
+app.use("/assets", (req, res) => {
+  res.status(404).end()
+})
 
 app.get(/.*/, (req, res) => {
   res.setHeader("Cache-Control", "no-store")

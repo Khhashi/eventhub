@@ -39,7 +39,7 @@ describe("EventList", () => {
       </MemoryRouter>
     )
 
-    expect(await screen.findByText("Test event")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Test event" })).toBeInTheDocument()
     expect(screen.getAllByText(/Oslo/i).length).toBeGreaterThan(0)
     expect(screen.getByRole("link", { name: /rediger/i })).toBeInTheDocument()
   })
@@ -87,7 +87,7 @@ describe("EventList", () => {
       </MemoryRouter>
     )
 
-    expect(await screen.findByText("Møte i Bergen")).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: "Møte i Bergen" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Større kart" })).toHaveAttribute(
       "href",
       expect.stringContaining("openstreetmap.org")

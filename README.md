@@ -45,6 +45,8 @@ Skjermbildene viser eksempeldata.
 - Se, søke i og filtrere arrangementer
 - Se neste arrangement øverst, med nedtelling
 - Se arrangementene på et lettlest OpenStreetMap-kart med tydelige markører
+- Velg en kategori fra de samme kategoriene som brukes i oversikten
+- Få adresseforslag som kan velges med tastatur
 - Få veibeskrivelse, legge i kalender og dele
 
 **Med innlogging**

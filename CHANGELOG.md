@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-10
+
+### Changed
+- Forsiden og innloggingen viser folk som møtes
+- Konserter, kurs og frokostmøter får bilder med flere folk
+
 ## [3.2.1] - 2026-12-10
 
 ### Changed

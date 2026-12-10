@@ -90,8 +90,10 @@ const readStoredCoordinates = (key) => {
 
   try {
     const cached = JSON.parse(window.localStorage.getItem(`${STORAGE_PREFIX}${encodeURIComponent(key)}`))
-    if (!cached || Date.now() - cached.savedAt > CACHE_TTL) return null
-    return toCoordinates(cached.latitude, cached.longitude)
+    const savedAt = Number(cached?.savedAt)
+    if (!cached || !Number.isFinite(savedAt) || Date.now() - savedAt > CACHE_TTL) return null
+    const coordinates = toCoordinates(cached.latitude, cached.longitude)
+    return coordinates && cached.abroad ? { ...coordinates, abroad: true } : coordinates
   } catch {
     return null
   }

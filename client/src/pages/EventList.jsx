@@ -39,6 +39,7 @@ const DATE_FILTERS = [
 export default function EventList({ initialEvents = null, onLoad }) {
   const [events, setEvents] = useState(initialEvents || [])
   const [user, setUser] = useState(null)
+  const [userLoaded, setUserLoaded] = useState(false)
   const [loading, setLoading] = useState(!initialEvents)
   const [loadError, setLoadError] = useState("")
   const [message, setMessage] = useState(null)
@@ -79,6 +80,8 @@ export default function EventList({ initialEvents = null, onLoad }) {
       setUser(me)
     } catch {
       setUser(null)
+    } finally {
+      setUserLoaded(true)
     }
   }, [])
 
@@ -289,7 +292,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
 
   return (
     <>
-      {(!loadError || events.length > 0) && <NextEvent event={nextEvent} user={user} />}
+      {(!loadError || events.length > 0) && <NextEvent event={nextEvent} user={user} userLoaded={userLoaded} />}
 
       <section className="list-band" aria-label="Søk og filtrer">
         <div className="list-heading">

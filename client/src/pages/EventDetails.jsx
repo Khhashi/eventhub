@@ -7,6 +7,7 @@ import {
 } from "../api/events"
 import { getMe } from "../api/auth"
 import MapPreview from "../components/MapPreview.jsx"
+import Toast from "../components/Toast"
 import EventCover from "../components/EventCover"
 import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
@@ -44,6 +45,7 @@ export default function EventDetails() {
   const [user, setUser] = useState(null)
   const [message, setMessage] = useState(null)
   const [error, setError] = useState("")
+  const closeMessage = useCallback(() => setMessage(null), [])
   const [isRegisterLoading, setIsRegisterLoading] = useState(false)
 
   const load = useCallback(async () => {
@@ -190,19 +192,13 @@ export default function EventDetails() {
             <p>{categoryLabel(event.category)}</p>
           </div>
 
-          {message && (
-            <div className={`message message--${message.type}`} role="status" aria-live="polite">
-              {message.text}
-            </div>
-          )}
-
           <div className="button-row detail-actions">
             {isPast(event) ? (
               <p className="detail-over">Arrangementet er over.</p>
             ) : user ? (
               <button
                 type="button"
-                className={isRegistered ? "button-secondary" : "button-primary"}
+                className={`detail-cta ${isRegistered ? "button-secondary" : "button-primary"}`}
                 onClick={handleRegister}
                 disabled={isRegisterLoading}
               >
@@ -213,7 +209,7 @@ export default function EventDetails() {
                     : "Meld deg på"}
               </button>
             ) : (
-              <Link to="/login" state={{ from: location }} className="button-primary">
+              <Link to="/login" state={{ from: location }} className="detail-cta button-primary">
                 Logg inn for å delta
               </Link>
             )}
@@ -260,6 +256,8 @@ export default function EventDetails() {
         <h2>Finn frem</h2>
         <MapPreview location={event.location} label={formatShortDate(event.date)} />
       </section>
+
+      <Toast message={message} onClose={closeMessage} />
     </div>
   )
 }

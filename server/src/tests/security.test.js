@@ -36,7 +36,7 @@ describe("Security headers", () => {
     expect(policy).toContain("script-src 'self';")
     expect(policy).toContain("frame-ancestors 'none'")
     expect(policy).toContain("object-src 'none'")
-    expect(policy).toMatch(/img-src [^;]*https:\/\/cache\.kartverket\.no/)
+    expect(policy).not.toMatch(/img-src [^;]*https:\/\/cache\.kartverket\.no/)
     expect(policy).toMatch(/img-src [^;]*https:\/\/tile\.openstreetmap\.org/)
     expect(policy).toMatch(/connect-src [^;]*https:\/\/ws\.geonorge\.no/)
     expect(res.headers["x-content-type-options"]).toBe("nosniff")

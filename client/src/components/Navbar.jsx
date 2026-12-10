@@ -1,4 +1,4 @@
-import { createElement } from "react"
+import { createElement, useEffect, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
   CalendarDaysIcon,
@@ -9,8 +9,32 @@ import {
 import Logo from "./Logo"
 import { roleLabel } from "../utils/events"
 
+const MENU_HEIGHT = 84
+
+// Menyen er gjennomsiktig oppå forsidebildet, og får bakgrunn når bildet er passert.
+function usePastHero() {
+  const [isPast, setIsPast] = useState(false)
+
+  useEffect(() => {
+    const update = () => {
+      const hero = document.querySelector(".next-event")
+      setIsPast(Boolean(hero) && hero.getBoundingClientRect().bottom < MENU_HEIGHT)
+    }
+
+    window.addEventListener("scroll", update, { passive: true })
+    window.addEventListener("resize", update)
+    return () => {
+      window.removeEventListener("scroll", update)
+      window.removeEventListener("resize", update)
+    }
+  }, [])
+
+  return isPast
+}
+
 export default function Navbar({ user, onLogout }) {
   const { pathname } = useLocation()
+  const isPastHero = usePastHero()
 
   // Samme navn på alle skjermer. Bare plasseringen er forskjellig.
   const links = [
@@ -21,7 +45,7 @@ export default function Navbar({ user, onLogout }) {
   ].filter(Boolean)
 
   return (
-    <header className="navbar">
+    <header className={`navbar${isPastHero ? " navbar--solid" : ""}`}>
       <div className="navbar__inner">
         <Link to="/events" className="brand" aria-label="Møteplass">
           <Logo />

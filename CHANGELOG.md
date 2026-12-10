@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Forsidebilde i full bredde, bildekort og kategoriknapper
 - Bildet glir over til detaljsiden når et arrangement åpnes
 - Ny logo og nytt faneikon
+- Rolige, lyse flater med blått på det som kan trykkes på, og korall på den viktigste knappen
+- Kortene viser hvem som kommer, og påmelding feires med konfetti
+- Filter for de neste 7 dagene
 - Animasjoner som respekterer innstillingen for mindre bevegelse
 - Beskjeder som er synlige uansett hvor på siden man er
 - Menyen følger med på PC, og påmeldingen er alltid synlig på mobil

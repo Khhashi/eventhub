@@ -21,20 +21,20 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 ### Nett
 
 <p align="center">
-  <a href="docs/media/eventhub-nettside.mp4">
-    <img src="docs/media/eventhub-nettside-preview.gif" width="100%" alt="Klikk for å spille hele videoen av nettsiden" />
-  </a>
+  <video src="https://raw.githubusercontent.com/Khhashi/eventhub/main/docs/media/eventhub-nettside.mp4" width="88%" autoplay loop muted playsinline controls>
+    <a href="docs/media/eventhub-nettside.mp4">Spill av videoen av nettsiden</a>
+  </video>
 </p>
 
 ### Mobil
 
 <p align="center">
-  <a href="docs/media/mobil-omvisning.mp4">
-    <img src="docs/media/mobil-omvisning-preview.gif" width="55%" alt="Klikk for å spille hele videoen av mobilvisningen" />
-  </a>
+  <video src="https://raw.githubusercontent.com/Khhashi/eventhub/main/docs/media/mobil-omvisning.mp4" width="43%" autoplay loop muted playsinline controls>
+    <a href="docs/media/mobil-omvisning.mp4">Spill av videoen av mobilvisningen</a>
+  </video>
 </p>
 
-Klikk på en forhåndsvisning for å åpne videoen i full kvalitet. Videoene viser eksempeldata.
+Videoene viser eksempeldata.
 ## Funksjoner
 
 **For alle**

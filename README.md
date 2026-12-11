@@ -22,7 +22,7 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 
 <p align="center">
   <a href="docs/media/eventhub-nettside.mp4">
-    <img src="docs/media/eventhub-nettside-preview.gif" width="100%" alt="Klikk for å spille hele videoen av nettsiden" />
+    <img src="docs/media/eventhub-nettside-preview.gif" width="86%" alt="Animert omvisning av nettsiden" />
   </a>
 </p>
 
@@ -30,11 +30,11 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 
 <p align="center">
   <a href="docs/media/mobil-omvisning.mp4">
-    <img src="docs/media/mobil-omvisning-preview.gif" width="55%" alt="Klikk for å spille hele videoen av mobilvisningen" />
+    <img src="docs/media/mobil-omvisning-preview.gif" width="42%" alt="Animert omvisning av mobilvisningen" />
   </a>
 </p>
 
-Klikk på en forhåndsvisning for å åpne videoen i full kvalitet. Videoene viser eksempeldata.
+Videoene viser eksempeldata.
 ## Funksjoner
 
 **For alle**

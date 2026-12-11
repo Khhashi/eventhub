@@ -18,27 +18,19 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 
 ## Se nettsiden
 
-<table>
-  <tr>
-    <td width="68%" align="center">
-      <a href="docs/media/eventhub-nettside.mp4">
-        <img src="docs/media/eventhub-nettside-preview.gif" width="100%" alt="Klikk for å spille av videoen av nettsiden" />
-      </a>
-      <br />Nettside
-    </td>
-    <td width="32%" align="center">
-      <a href="docs/media/mobil-omvisning.mp4">
-        <img src="docs/media/mobil-omvisning-preview.gif" width="150" alt="Klikk for å spille av videoen av mobilvisningen" />
-      </a>
-      <br />Mobil
-    </td>
-  </tr>
-</table>
+### Nett
 
-Videoene viser eksempeldata.
+<p align="center">
+  <img src="docs/media/eventhub-nettside-preview.gif" width="100%" alt="Animert forhåndsvisning av nettsiden med musepeker som klikker" />
+</p>
 
-Møteplass kan legges på hjemskjermen og åpnes som en app: velg **Legg til på Hjem-skjerm** i delemenyen i Safari, eller **Legg til på startsiden** i menyen i Chrome.
+### Mobil
 
+<p align="center">
+  <img src="docs/media/mobil-omvisning-preview.gif" width="52%" alt="Animert forhåndsvisning av mobilvisningen med musepeker som klikker" />
+</p>
+
+Forhåndsvisningene viser eksempeldata.
 ## Funksjoner
 
 **For alle**

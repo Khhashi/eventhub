@@ -16,25 +16,27 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 
 **[Prøv demoen ↗](https://eventmeeting-f3eu.onrender.com/events)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[API-docs](docs/API.md)** | **[Bidrag](CONTRIBUTING.md)**
 
-## Se nettsiden
+## Grensesnitt
 
-### Nett
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/forside.png" alt="Forsiden med neste arrangement i stort bilde" width="100%" /><br />Forside</td>
+    <td width="50%"><img src="docs/media/arrangementsoversikt-oppdatert.jpg" alt="Arrangementsoversikt med søk, filtre og arrangementskort" width="100%" /><br />Arrangementsoversikt</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/arrangementsdetaljer-kart-oppdatert.jpg" alt="Arrangementsdetalj med OpenStreetMap-kart og veibeskrivelse" width="100%" /><br />Detaljer med kart</td>
+    <td width="50%"><img src="docs/media/opprett.png" alt="Skjema for å opprette et arrangement med forhåndsvisning" width="100%" /><br />Nytt arrangement</td>
+  </tr>
+</table>
+
+### På mobil
 
 <p align="center">
-  <a href="https://eventmeeting-f3eu.onrender.com/events">
-    <img src="docs/media/eventhub-nettside-preview.gif" width="76%" alt="Animert omvisning av nettsiden" />
-  </a>
+  <img src="docs/media/mobil-omvisning-preview.gif" width="280" alt="Møteplass på mobil: blar i arrangementer, åpner et arrangement og går til innlogging" />
 </p>
 
-### Mobil
+Forhåndsvisningene viser eksempeldata.
 
-<p align="center">
-  <a href="docs/media/mobil-omvisning.mp4">
-    <img src="docs/media/mobil-omvisning-preview.gif" width="36%" alt="Animert omvisning av mobilvisningen" />
-  </a>
-</p>
-
-Videoene viser eksempeldata.
 ## Funksjoner
 
 **For alle**

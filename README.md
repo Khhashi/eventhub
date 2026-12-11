@@ -21,7 +21,7 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 ### Nett
 
 <p align="center">
-  <a href="docs/media/eventhub-nettside.mp4">
+  <a href="https://eventmeeting-f3eu.onrender.com/events">
     <img src="docs/media/eventhub-nettside-preview.gif" width="76%" alt="Animert omvisning av nettsiden" />
   </a>
 </p>

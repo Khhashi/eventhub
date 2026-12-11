@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="315" viewBox="0 0 560 315">
-  <image href="https://raw.githubusercontent.com/Khhashi/eventhub/main/docs/media/eventhub-nettside-preview.gif" width="560" height="315" preserveAspectRatio="xMidYMid slice"/>
+  <image href="eventhub-nettside-preview.gif" width="560" height="315" preserveAspectRatio="xMidYMid slice"/>
   <g fill="none" stroke="#3150ed" stroke-width="3">
     <circle cx="140" cy="24" r="8"><animate attributeName="r" values="8;30;8" keyTimes="0;0.45;1" dur="12s" begin="1.8s" repeatCount="indefinite"/></circle>
     <circle cx="390" cy="165" r="8"><animate attributeName="r" values="8;30;8" keyTimes="0;0.45;1" dur="12s" begin="4.4s" repeatCount="indefinite"/></circle>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="585" viewBox="0 0 300 585">
+  <image href="https://raw.githubusercontent.com/Khhashi/eventhub/main/docs/media/mobil-omvisning-preview.gif" width="300" height="585" preserveAspectRatio="xMidYMid slice"/>
+  <g fill="none" stroke="#3150ed" stroke-width="3">
+    <circle cx="108" cy="250" r="7"><animate attributeName="r" values="7;24;7" keyTimes="0;0.45;1" dur="10s" begin="2s" repeatCount="indefinite"/></circle>
+    <circle cx="225" cy="245" r="7"><animate attributeName="r" values="7;24;7" keyTimes="0;0.45;1" dur="10s" begin="4.2s" repeatCount="indefinite"/></circle>
+    <circle cx="110" cy="432" r="7"><animate attributeName="r" values="7;24;7" keyTimes="0;0.45;1" dur="10s" begin="6.4s" repeatCount="indefinite"/></circle>
+    <circle cx="165" cy="496" r="7"><animate attributeName="r" values="7;24;7" keyTimes="0;0.45;1" dur="10s" begin="8.4s" repeatCount="indefinite"/></circle>
+  </g>
+  <g>
+    <path d="M0 0 0 25 8 18 13 29 18 27 13 16 23 15Z" fill="#111936" transform="translate(2 2)"/>
+    <path d="M0 0 0 25 8 18 13 29 18 27 13 16 23 15Z" fill="#fff" stroke="#111936" stroke-width="1.6"/>
+    <animateMotion dur="10s" repeatCount="indefinite" path="M245 350 C205 330 130 275 108 250 C140 245 195 245 225 245 C200 300 145 375 110 432 C120 455 150 480 165 496"/>
+  </g>
+</svg>

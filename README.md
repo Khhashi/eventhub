@@ -18,9 +18,22 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 
 ## Se nettsiden
 
-| Nettside | Mobil |
-| --- | --- |
-| [▶ Se videoen av nettsiden](docs/media/eventhub-nettside.mp4) | [▶ Se videoen av mobilvisningen](docs/media/mobil-omvisning.mp4) |
+<table>
+  <tr>
+    <td width="68%" align="center">
+      <a href="docs/media/eventhub-nettside.mp4">
+        <img src="docs/media/eventhub-nettside-preview.gif" width="100%" alt="Klikk for å spille av videoen av nettsiden" />
+      </a>
+      <br />Nettside
+    </td>
+    <td width="32%" align="center">
+      <a href="docs/media/mobil-omvisning.mp4">
+        <img src="docs/media/mobil-omvisning-preview.gif" width="150" alt="Klikk for å spille av videoen av mobilvisningen" />
+      </a>
+      <br />Mobil
+    </td>
+  </tr>
+</table>
 
 Videoene viser eksempeldata.
 

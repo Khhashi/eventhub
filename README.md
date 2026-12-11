@@ -16,32 +16,15 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 
 **[Prøv demoen ↗](https://eventmeeting-f3eu.onrender.com/events)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[API-docs](docs/API.md)** | **[Bidrag](CONTRIBUTING.md)**
 
-## Grensesnitt
+## Se nettsiden
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/media/forside.png" width="100%" alt="Forsiden med neste arrangement i stort bilde" /><br />Forside</td>
-    <td width="50%"><img src="docs/media/arrangementsoversikt-oppdatert.jpg" width="100%" alt="Oppdatert arrangementsoversikt med kompakt søk, filtre og arrangementskort" /><br />Arrangementsoversikt</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/media/arrangementsdetaljer-kart-oppdatert.jpg" width="100%" alt="Arrangementsdetalj med OpenStreetMap-kart, kartmarkør og veibeskrivelse" /><br />Detaljer med kart</td>
-    <td width="50%"><img src="docs/media/opprett.png" width="100%" alt="Skjema for nytt arrangement med forhåndsvisning" /><br />Nytt arrangement</td>
-  </tr>
-</table>
+| Nettside | Mobil |
+| --- | --- |
+| [▶ Se videoen av nettsiden](docs/media/eventhub-nettside.mp4) | [▶ Se videoen av mobilvisningen](docs/media/mobil-omvisning.mp4) |
 
-### Se appen i bruk
-
-Klikk på videoen for å åpne omvisningen.
-
-<p align="center">
-  <a href="docs/media/mobil-omvisning.mp4">
-    <img src="docs/media/mobil-omvisning.gif" width="280" alt="Klikk for å se videoen av Møteplass på mobil" />
-  </a>
-</p>
+Videoene viser eksempeldata.
 
 Møteplass kan legges på hjemskjermen og åpnes som en app: velg **Legg til på Hjem-skjerm** i delemenyen i Safari, eller **Legg til på startsiden** i menyen i Chrome.
-
-Skjermbildene viser eksempeldata.
 
 ## Funksjoner
 

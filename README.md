@@ -27,7 +27,7 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 ### Mobil
 
 <p align="center">
-  <img src="docs/media/mobil-omvisning.gif" width="52%" alt="Animert forhåndsvisning av mobilvisningen" />
+  <img src="docs/media/mobil-omvisning.gif" width="42%" alt="Animert forhåndsvisning av mobilvisningen" />
 </p>
 
 Forhåndsvisningene viser eksempeldata.

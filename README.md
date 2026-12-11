@@ -14,7 +14,7 @@
 
 Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget med React og Vite i frontend, Express og MongoDB i backend, innlogging med Google OAuth og sanntidsoppdateringer med Socket.IO.
 
-**[Live demo ↗](https://eventmeeting-f3eu.onrender.com/events)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[API-docs](docs/API.md)** | **[Bidrag](CONTRIBUTING.md)**
+**[Prøv demoen ↗](https://eventmeeting-f3eu.onrender.com/events)** | **[Arkitektur](docs/ARCHITECTURE.md)** | **[API-docs](docs/API.md)** | **[Bidrag](CONTRIBUTING.md)**
 
 ## Grensesnitt
 
@@ -29,10 +29,14 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
   </tr>
 </table>
 
-### På mobil
+### Se appen i bruk
+
+Klikk på videoen for å åpne omvisningen.
 
 <p align="center">
-  <img src="docs/media/mobil-omvisning.gif" width="280" alt="Møteplass på mobil: blar i arrangementer, søker, åpner et arrangement og går til innlogging" />
+  <a href="docs/media/mobil-omvisning.mp4">
+    <img src="docs/media/mobil-omvisning.gif" width="280" alt="Klikk for å se videoen av Møteplass på mobil" />
+  </a>
 </p>
 
 Møteplass kan legges på hjemskjermen og åpnes som en app: velg **Legg til på Hjem-skjerm** i delemenyen i Safari, eller **Legg til på startsiden** i menyen i Chrome.

@@ -20,12 +20,12 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/forside.png" alt="Forsiden med neste arrangement i stort bilde" /><br />Forside</td>
-    <td width="50%"><img src="docs/media/arrangementsoversikt-oppdatert.jpg" alt="Oppdatert arrangementsoversikt med kompakt søk, filtre og arrangementskort" /><br />Arrangementsoversikt</td>
+    <td width="50%"><img src="docs/media/forside.png" width="100%" alt="Forsiden med neste arrangement i stort bilde" /><br />Forside</td>
+    <td width="50%"><img src="docs/media/arrangementsoversikt-oppdatert.jpg" width="100%" alt="Oppdatert arrangementsoversikt med kompakt søk, filtre og arrangementskort" /><br />Arrangementsoversikt</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/media/arrangementsdetaljer-kart-oppdatert.jpg" alt="Arrangementsdetalj med OpenStreetMap-kart, kartmarkør og veibeskrivelse" /><br />Detaljer med kart</td>
-    <td width="50%"><img src="docs/media/opprett.png" alt="Skjema for nytt arrangement med forhåndsvisning" /><br />Nytt arrangement</td>
+    <td width="50%"><img src="docs/media/arrangementsdetaljer-kart-oppdatert.jpg" width="100%" alt="Arrangementsdetalj med OpenStreetMap-kart, kartmarkør og veibeskrivelse" /><br />Detaljer med kart</td>
+    <td width="50%"><img src="docs/media/opprett.png" width="100%" alt="Skjema for nytt arrangement med forhåndsvisning" /><br />Nytt arrangement</td>
   </tr>
 </table>
 

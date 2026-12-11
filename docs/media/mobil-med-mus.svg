@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="585" viewBox="0 0 300 585">
-  <image href="https://raw.githubusercontent.com/Khhashi/eventhub/main/docs/media/mobil-omvisning-preview.gif" width="300" height="585" preserveAspectRatio="xMidYMid slice"/>
+  <image href="mobil-omvisning-preview.gif" width="300" height="585" preserveAspectRatio="xMidYMid slice"/>
   <g fill="none" stroke="#3150ed" stroke-width="3">
     <circle cx="108" cy="250" r="7"><animate attributeName="r" values="7;24;7" keyTimes="0;0.45;1" dur="10s" begin="2s" repeatCount="indefinite"/></circle>
     <circle cx="225" cy="245" r="7"><animate attributeName="r" values="7;24;7" keyTimes="0;0.45;1" dur="10s" begin="4.2s" repeatCount="indefinite"/></circle>

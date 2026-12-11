@@ -21,13 +21,13 @@ Fullstack-applikasjon for å opprette, finne og delta på arrangementer. Bygget 
 ### Nett
 
 <p align="center">
-  <img src="docs/media/eventhub-nettside-preview.gif" width="100%" alt="Animert forhåndsvisning av nettsiden med musepeker som klikker" />
+  <img src="docs/media/eventhub-nettside-preview.gif" width="100%" alt="Animert forhåndsvisning av nettsiden" />
 </p>
 
 ### Mobil
 
 <p align="center">
-  <img src="docs/media/mobil-omvisning-preview.gif" width="52%" alt="Animert forhåndsvisning av mobilvisningen med musepeker som klikker" />
+  <img src="docs/media/mobil-omvisning.gif" width="42%" alt="Animert forhåndsvisning av mobilvisningen" />
 </p>
 
 Forhåndsvisningene viser eksempeldata.

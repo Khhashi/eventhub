@@ -2223,7 +2223,7 @@ textarea:focus-visible {
   .form-page form > *,
   .profile-header > *,
   .event-row {
-    animation: rise-soft 620ms calc(var(--step, 0) * 55ms) var(--ease) backwards;
+    animation: rise-soft 420ms calc(var(--step, 0) * 40ms) var(--ease) backwards;
   }
 
   :is(.detail-card, .detail-about, .form-page form, .profile-header, .event-rows) > :nth-child(2) {
@@ -2236,11 +2236,6 @@ textarea:focus-visible {
 
   :is(.detail-card, .detail-about, .form-page form, .profile-header, .event-rows) > :nth-child(n + 4) {
     --step: 3;
-  }
-
-  .profile-header {
-    background-size: 160% 160%, 160% 160%, auto;
-    animation: profile-glow 14s ease-in-out infinite alternate;
   }
 
   /* Et lysglimt viser at siden laster. */
@@ -2381,17 +2376,7 @@ textarea:focus-visible {
 @keyframes rise-soft {
   from {
     opacity: 0;
-    transform: translateY(18px);
-  }
-}
-
-@keyframes profile-glow {
-  from {
-    background-position: 100% 0%, 0% 100%, 0 0;
-  }
-
-  to {
-    background-position: 40% 60%, 60% 30%, 0 0;
+    transform: translateY(12px);
   }
 }
 

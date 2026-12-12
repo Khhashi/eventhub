@@ -26,6 +26,7 @@ export default function Login() {
 
   return (
     <MessagePage
+      calm
       photos={PAGE_PHOTOS.login}
       title="Logg inn og bli med"
       text="Bruk Google-kontoen din. Første gang lager vi en profil til deg."

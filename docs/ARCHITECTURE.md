@@ -1,6 +1,6 @@
-# Møteplass – Arkitektur
+# Hvordan Møteplass er bygget
 
-Dette dokumentet beskriver hvordan Møteplass er bygget, og hvorfor. Det er ment for utviklere som vil forstå systemet før de leser koden.
+Dette dokumentet viser appens deler og hvordan de jobber sammen. Her finner du også innlogging, tilgang, sanntidsoppdateringer, tester og begrensninger.
 
 ## Grensesnitt
 
@@ -17,7 +17,7 @@ Skjermbildene viser eksempeldata.
   </tr>
 </table>
 
-## 1. Kontekst og mål
+## 1. Hva appen skal løse
 
 Møteplass er et sted der folk kan finne arrangementer og samles. Arrangører lager arrangementer, og andre kan melde seg på. Endringer vises med en gang hos alle som har siden åpen.
 
@@ -31,7 +31,7 @@ Møteplass er et sted der folk kan finne arrangementer og samles. Arrangører la
 - Betaling for billetter.
 - Chat mellom deltakere.
 
-## 2. Krav
+## 2. Dette skal appen kunne gjøre
 
 | Type | Krav |
 |---|---|
@@ -41,14 +41,14 @@ Møteplass er et sted der folk kan finne arrangementer og samles. Arrangører la
 | Funksjonelt | Innloggede brukere kan melde seg på og av |
 | Funksjonelt | Arrangører kan legge ved ett bilde per arrangement |
 | Funksjonelt | Profilside med egne og påmeldte arrangementer, og profilbilde |
-| Ikke-funksjonelt | Sanntidsoppdatering via WebSocket (Socket.IO) |
-| Ikke-funksjonelt | Passord hashes med bcrypt, token lagres i httpOnly-cookie |
-| Ikke-funksjonelt | Content-Security-Policy, andre sikkerhetsheadere og CORS med liste over tillatte domener |
-| Ikke-funksjonelt | Alle funksjoner virker på mobil, med berøring og på skjermer ned til 320 piksler |
-| Ikke-funksjonelt | Grenser for innloggingsforsøk og endringer |
-| Ikke-funksjonelt | Ingen hemmeligheter i koden, kun miljøvariabler |
+| Teknisk krav | Sanntidsoppdatering via WebSocket (Socket.IO) |
+| Teknisk krav | Passord hashes med bcrypt, token lagres i httpOnly-cookie |
+| Teknisk krav | Content-Security-Policy, andre sikkerhetsheadere og CORS med liste over tillatte domener |
+| Teknisk krav | Alle funksjoner virker på mobil, med berøring og på skjermer ned til 320 piksler |
+| Teknisk krav | Grenser for innloggingsforsøk og endringer |
+| Teknisk krav | Ingen hemmeligheter i koden, kun miljøvariabler |
 
-## 3. Systemkontekst
+## 3. Appen og tjenestene rundt den
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,7 @@ Express serverer både API-et (`/api/*`) og den bygde React-appen (`client/dist`
 
 Klienten henter adresseforslag og norske stedsnavn fra Kartverket/Geonorge. OpenStreetMap leverer kartfliser over hele verden og brukes av Nominatim som reserve for stedsoppslag. Arrangementssteder vises med blå markører med dato eller antall arrangementer, og infokortet viser arrangementene på valgt sted. Kartflisene lastes bare for området brukeren ser. Kartet krever ingen API-nøkkel.
 
-## 4. Komponenter og lag
+## 4. Delene i appen
 
 ```mermaid
 flowchart TB
@@ -103,7 +103,7 @@ flowchart TB
 | **client/components** | Gjenbrukbare grensesnittdeler, blant annet toppmeny, kart, bilder og adresseforslag |
 | **client/utils/cover.js** | Velger stemningsbilde ut fra tittel og kategori |
 
-## UML-diagrammer
+## Diagrammer
 
 Diagrammene er laget i Mermaid slik at de kan vises direkte på GitHub. De beskriver datamodellen og påmeldingsflyten, ikke alle komponentene. Bruk forstørrelsesknappen ved et diagram for å zoome inn.
 
@@ -196,7 +196,7 @@ sequenceDiagram
     API-->>Klient: Oppdatert liste
 ```
 
-## 5. Tilgangsstyring
+## 5. Hvem som får gjøre hva
 
 | Handling | Krever |
 |---|---|
@@ -209,7 +209,7 @@ Roller: `user`, `organizer` og `admin`. Nye brukere via Google får rollen `orga
 
 Rollesjekken skjer i middleware (`authorize`). Eiersjekken skjer i controlleren, fordi den krever at arrangementet er hentet fra databasen først.
 
-## 6. Innlogging og sanntidsflyt
+## 6. Innlogging og oppdateringer med en gang
 
 **Innlogging med Google**
 
@@ -253,7 +253,7 @@ sequenceDiagram
 
 Serveren sender `eventCreated`, `eventUpdated`, `eventDeleted` og `eventRegistrationUpdated`.
 
-## 7. Datamodell
+## 7. Data som lagres
 
 ```mermaid
 erDiagram
@@ -288,7 +288,7 @@ erDiagram
 
 Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjør det raskt å vise antall og deltakere, siden alt hentes i ett oppslag.
 
-## 8. Designbeslutninger
+## 8. Hvorfor appen er bygget slik
 
 **ADR-1: Én tjeneste for API og frontend**
 - *Valg:* Express serverer den bygde React-appen.
@@ -340,13 +340,13 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 - *Alternativ:* Egen liste for dem som venter.
 - *Hvorfor:* Den neste rykker opp av seg selv når noen melder seg av, og to som melder seg på samtidig kan ikke få samme plass.
 
-## 9. Testing
+## 9. Slik testes appen
 
 - **Server:** Vitest og Supertest mot en MongoDB i minnet (`mongodb-memory-server`). Testene dekker innlogging, arrangementer, bilder, profil, tilgang og sikkerhetsreglene. Google etterlignes i testene.
 - **Klient:** Vitest og Testing Library. Testene dekker sider, skjemaer, kart, stedsoppslag, bildevalg, kalenderfil og `useAuth`.
 - **GitHub Actions:** [`ci.yml`](../.github/workflows/ci.yml) kjører testene, lint, bygg og `npm audit`, og starter Docker-imaget mot MongoDB. [`codeql.yml`](../.github/workflows/codeql.yml) leter etter sårbarheter.
 
-## 10. Begrensninger og videre arbeid
+## 10. Dette mangler eller kan bli bedre
 
 - **Sanntid til alle:** Hendelser sendes til alle tilkoblede. Rommene `event:<id>` opprettes, men brukes ikke ennå. Neste steg er å sende bare til dem som ser på arrangementet.
 - **Bilder i databasen:** Bildene lagres som base64 i MongoDB (maks 2 MB). En fillagringstjeneste ville vært bedre ved flere brukere.

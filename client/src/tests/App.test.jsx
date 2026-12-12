@@ -89,14 +89,18 @@ describe("App", () => {
     expect(sessionStorage.getItem("eventhub:returnTo")).toBeNull()
   })
 
-  it("starter nye sider øverst", async () => {
+  it("ruller rolig til toppen på nye sider", async () => {
     const user = userEvent.setup()
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(({ top }) => {
+      document.documentElement.scrollTop = top
+    })
     renderAt("/events")
     await screen.findByRole("heading", { level: 1, name: "Arrangementer" })
 
     document.documentElement.scrollTop = 500
     await user.click(screen.getByRole("link", { name: "Logg inn" }))
 
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" })
     expect(document.documentElement.scrollTop).toBe(0)
   })
 

@@ -1,22 +1,24 @@
-# Møteplass – klient
+# Møteplass-appen i nettleseren
 
-React-appen til Møteplass, bygget med Vite. Se [README i rotmappen](../README.md) for oppsett.
+Dette er React-appen. Den bruker Vite. Se [README i hovedmappen](../README.md) for å installere og starte hele appen.
 
-| Kommando | Gjør |
+## Kommandoer
+
+| Kommando | Hva den gjør |
 |---|---|
-| `npm run dev` | Starter utviklingsserveren på `http://localhost:5173` |
-| `npm run build` | Bygger til `dist` |
+| `npm run dev` | Starter appen lokalt på `http://localhost:5173` |
+| `npm run build` | Bygger appen til `dist` |
 | `npm test` | Kjører testene |
 | `npm run lint` | Sjekker koden |
 
-## Mapper
+## Mapper og filer
 
-| Mappe | Innhold |
+| Mappe eller fil | Hva den inneholder |
 |---|---|
-| `src/pages` | Én fil per side |
-| `src/components` | Gjenbrukbare deler, som kart, bilder og meny |
+| `src/pages` | Én fil for hver side |
+| `src/components` | Deler som brukes flere steder, for eksempel kart, bilder og meny |
 | `src/api` | Kall til serveren, Geonorge og OpenStreetMap |
 | `src/hooks` | Delt tilstand og oppslag |
-| `src/utils` | Datoer, kategorier, bildevalg og kartpunkter |
+| `src/utils` | Hjelpekode for datoer, kategorier, bilder og kart |
 | `src/assets/covers` | Stemningsbilder |
-| `src/index.css` | All stil. Farger og mål ligger øverst |
+| `src/index.css` | Utseendet på appen. Farger og størrelser står øverst |

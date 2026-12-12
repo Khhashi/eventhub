@@ -1,84 +1,81 @@
-# Changelog
+# Endringslogg
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Her står viktige endringer i Møteplass. Versjonene følger [semantisk versjonering](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed
+### Endret
 - Bruker OpenStreetMap som ett gratis kartlag for hele verden.
 - Viser kartet mens arrangementsstedene slås opp, og reduserer kartets høyde på desktop og mobil.
 
 ## [3.4.0] - 2026-12-10
 
-### Added
+### Lagt til
 - Antall plasser på arrangementer, med venteliste når det er fullt
 
 ## [3.3.0] - 2026-12-10
 
-### Added
+### Lagt til
 - Klokkeslett på arrangementer, også i kalenderfilen
 
-### Security
+### Sikkerhet
 - Docker-imaget bruker Node.js 22 igjen, siden Node.js 25 ikke får oppdateringer
 
 ## [3.2.3] - 2026-12-10
 
-### Changed
+### Endret
 - Forsiden åpner med et marked i stedet for en konsert
 
 ## [3.2.2] - 2026-12-10
 
-### Changed
+### Endret
 - Forsiden og innloggingen viser folk som møtes
 - Konserter, kurs og frokostmøter får bilder med flere folk
 
 ## [3.2.1] - 2026-12-10
 
-### Changed
+### Endret
 - Nytt bilde på forsiden når ingen arrangementer er på vei. Det følger årstiden
 
 ## [3.2.0] - 2026-12-10
 
-### Added
+### Lagt til
 - Kartet dekker hele verden med OpenStreetMap. Norge vises fortsatt med Kartverkets kart
 - Arrangementer i utlandet vises på kartet
 
 ## [3.1.1] - 2026-12-10
 
-### Added
+### Lagt til
 - Knapper for å bla mellom stedene på kartet
 - Lenke til Kartverkets Norgeskart
 
-### Changed
+### Endret
 - Kartet åpner i nærområdet, der Kartverket viser gater, terreng og stedsnavn
 
-### Fixed
+### Rettet
 - Teksten på «Opprett» er alltid lesbar når man blar
 
 ## [3.1.0] - 2026-12-10
 
-### Added
+### Lagt til
 - Arrangementsbildene vises som markører på kartet, og infokortet viser bilder
 - Målestokk på kartet
 - Forhåndsvisning i skjemaene også på mobil
 - Animasjon når man filtrerer, åpner et arrangement og bytter side
 
-### Changed
+### Endret
 - Kartet er Kartverkets detaljerte norgeskart i farger
 - Forsidebildet viser samme motiv på mobil og PC
 - Menyen har de samme navnene på alle skjermer
 - Ny innloggingsside med store bilder. 404 og utlogget profil har samme oppsett
 - Detaljsiden samler dato, sted og påmelding i ett kort, og henter farge fra bildet
 
-### Removed
+### Fjernet
 - Den ekstra opprett-knappen på forsiden
 
 ## [3.0.0] - 2026-12-10
 
-### Added
+### Lagt til
 - Nytt design på alle sidene, med toppmeny og neste arrangement øverst
 - Eget bilde på arrangementer
 - Stemningsbilder som velges ut fra tittel og kategori
@@ -96,7 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - På mobil blar én finger på siden, og to fingre flytter kartet
 - `/api/health` for å sjekke at appen svarer
 
-### Changed
+### Endret
 - Kart, adresser og stedsnavn hentes fra Kartverket
 - Påmeldingsknappen vises ikke for arrangementer som er over
 - Nye passord må ha minst 8 tegn
@@ -105,7 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Profilbilder krympes før opplasting, så grensen på 2 MB for filen er borte
 - API-dokumentasjonen beskriver nå de faktiske endepunktene
 
-### Fixed
+### Rettet
 - Nye sider åpnes øverst
 - Tilbakeknappen går tilbake til samme sted i oversikten
 - Ugyldige ID-er gir 404 i stedet for serverfeil
@@ -114,7 +111,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Åpne faner henter ny versjon når appen er oppdatert
 - Docker-imaget viser nettsiden og svarer på helsesjekk
 
-### Security
+### Sikkerhet
 - Content-Security-Policy er slått på
 - Google-innlogging er vernet med `state`
 - Grenser for mislykkede innlogginger og endringer
@@ -123,47 +120,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Funnene fra den første CodeQL-analysen er rettet
 - Docker-imaget kjører uten administratorrettigheter og uten lokale `.env`-filer
 
-### Infrastructure
+### Drift
 - GitHub Actions tester server, klient og Docker-image
 - CodeQL, `npm audit` og Dependabot
 
 ## [2.0.0] - 2026-11-17
 
-### Added
-- v2.0.0 release with focus on stability and accessibility
-- 44 automated tests covering backend and frontend
-- Enhanced ARIA labels and keyboard navigation for accessibility
-- Theme customization in user profile
-- Improved error handling with graceful degradation
-- Real-time updates via Socket.IO with authentication
+### Lagt til
+- Ny versjon med fokus på stabilitet og tilgjengelighet
+- 44 automatiske tester for server og klient
+- Bedre tilgjengelighet med ARIA-tekster og tastaturnavigasjon
+- Brukeren kan endre tema på profilsiden
+- Bedre håndtering av feil. Appen viser det den kan selv om en del ikke virker
+- Endringer vises med en gang via Socket.IO. Tilkoblingen krever innlogging
 
-### Fixed
-- 30 issues closed - all reported bugs and improvements implemented
-- Security: JWT tokens now stored in httpOnly cookies
-- Access control: role cannot be overridden by client
-- Server-side validation for all permission checks
-- Robust map display with graceful fallback for unknown addresses
-- XSS protection and input validation
+### Rettet
+- 30 issues lukket. Rapporterte feil og forslag er fulgt opp
+- Sikkerhet: JWT-token lagres nå i en cookie som JavaScript ikke kan lese
+- Tilgang: Brukeren kan ikke endre sin egen rolle
+- Serveren kontrollerer tilgang for alle handlinger
+- Kartet viser en reservevisning når adressen ikke kan finnes
+- Beskyttelse mot XSS og kontroll av data som sendes inn
 
-### Security
-- JWT authentication with httpOnly cookies
-- Server-side authorization checks
-- Role-based access control (organizer, admin)
-- Socket.IO authentication required
-- Secure password handling with bcrypt
+### Sikkerhet
+- JWT-innlogging med cookies som JavaScript ikke kan lese
+- Serveren kontrollerer hvem som har tilgang
+- Tilgang etter rolle: arrangør eller admin
+- Socket.IO krever innlogging
+- Passord sikres med bcrypt
 
-### Infrastructure
-- GitHub Actions CI/CD pipeline
-- Automated test execution on PR and push
-- Deployment to Render
-- Database: MongoDB with Mongoose
+### Drift
+- GitHub Actions tester og bygger appen
+- Testene kjøres automatisk på pull requests og ved push
+- Appen publiseres på Render
+- Database: MongoDB med Mongoose
 
 ## [1.0.0] - 2026-10-01
 
-### Added
-- Initial release
-- Event creation, search, and registration
-- User authentication with Google OAuth
-- Real-time updates with Socket.IO
-- Mobile-responsive design
-- Event details with maps integration
+### Lagt til
+- Første versjon
+- Opprette, søke etter og melde seg på arrangementer
+- Innlogging med Google OAuth
+- Endringer vises med en gang med Socket.IO
+- Appen tilpasser seg mobil
+- Arrangementssider med kart

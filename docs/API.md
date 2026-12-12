@@ -1,43 +1,44 @@
-# API-dokumentasjon
+# Slik bruker du API-et
 
-Base-URL: `https://eventmeeting-f3eu.onrender.com/api` (produksjon) eller `http://localhost:3000/api` (lokalt)
+API-et lar nettsiden hente og endre informasjon i Møteplass.
 
-Forespørsler og svar er JSON. Datoer er i ISO 8601-format (UTC).
+**Adresse:** `https://eventmeeting-f3eu.onrender.com/api` i produksjon eller `http://localhost:3000/api` lokalt.  
+Forespørsler og svar bruker JSON. Datoer følger ISO 8601 i UTC.
 
-## Status
+## Sjekk om appen kjører
 
-`GET /health` svarer `{ "status": "ok" }` når appen kjører.
+`GET /health` svarer med `{ "status": "ok" }` når appen kjører.
 
 ## Innlogging
 
-Innlogging gir et JWT som varer i 7 dager. Nettleseren får det i en `httpOnly`-cookie etter Google-innlogging. API-et godtar også `Authorization: Bearer <token>`.
+Etter innlogging får du et JWT som varer i 7 dager. Etter Google-innlogging lagres det i en `httpOnly`-cookie som JavaScript ikke kan lese. API-et godtar også en token i `Authorization: Bearer <token>`.
 
-| Metode | Sti | Innlogging | Beskrivelse |
+| Metode | Adresse | Krever innlogging | Hva den gjør |
 |---|---|---|---|
-| GET | `/auth/google` | Nei | Sender brukeren til Google |
-| GET | `/auth/google/callback` | Nei | Tar imot svaret fra Google. Krever `state` fra samme nettleser |
-| POST | `/auth/register` | Nei | `{ name, email, password }`. Passordet må ha minst 8 tegn |
-| POST | `/auth/login` | Nei | `{ email, password }` |
-| POST | `/auth/logout` | Nei | Sletter cookien. Svarer `204` |
-| GET | `/auth/me` | Ja | Innlogget bruker: `_id`, `name`, `email`, `role`, `picture` |
-| GET | `/auth/profile` | Ja | `{ user, createdEvents, registeredEvents }` |
-| PUT | `/auth/profile/picture` | Ja | `{ picture }`, se [Bilder](#bilder) |
+| GET | `/auth/google` | Nei | Starter Google-innlogging |
+| GET | `/auth/google/callback` | Nei | Tar imot svaret fra Google. Svaret må komme fra samme nettleser som startet innloggingen |
+| POST | `/auth/register` | Nei | Lager konto med `name`, `email` og `password`. Passordet må ha minst 8 tegn |
+| POST | `/auth/login` | Nei | Logger inn med `email` og `password` |
+| POST | `/auth/logout` | Nei | Sletter innloggings-cookien. Svarer `204` |
+| GET | `/auth/me` | Ja | Viser `_id`, `name`, `email`, `role` og `picture` for den som er logget inn |
+| GET | `/auth/profile` | Ja | Viser brukeren, arrangementer brukeren har laget og arrangementer brukeren er meldt på |
+| PUT | `/auth/profile/picture` | Ja | Legger til eller endrer profilbilde. Se [Bilder](#bilder) |
 | DELETE | `/auth/profile/picture` | Ja | Fjerner profilbildet. Svarer `204` |
 
 `register` og `login` svarer med `_id`, `name`, `email`, `role`, `picture` og `token`.
 
 ## Arrangementer
 
-| Metode | Sti | Krever | Beskrivelse |
+| Metode | Adresse | Hvem kan bruke den | Hva den gjør |
 |---|---|---|---|
-| GET | `/events` | Ingenting | Liste med alle arrangementer, sortert på dato |
-| GET | `/events/:id` | Ingenting | Ett arrangement |
-| GET | `/events/:id/image` | Ingenting | Bildefilen, eller `404` når arrangementet ikke har bilde |
-| POST | `/events` | `organizer` eller `admin` | Oppretter. Svarer `201` |
-| PUT | `/events/:id` | Arrangøren eller `admin` | Endrer feltene som sendes inn |
-| DELETE | `/events/:id` | Arrangøren eller `admin` | Sletter |
-| POST | `/events/:id/register` | Innlogging | Melder på. Svarer `400` hvis brukeren allerede er påmeldt eller arrangementet er over |
-| POST | `/events/:id/unregister` | Innlogging | Melder av |
+| GET | `/events` | Alle | Viser alle arrangementer sortert etter dato |
+| GET | `/events/:id` | Alle | Viser ett arrangement |
+| GET | `/events/:id/image` | Alle | Henter bildet. Svarer `404` hvis arrangementet ikke har bilde |
+| POST | `/events` | Arrangør eller admin | Lager et arrangement. Svarer `201` |
+| PUT | `/events/:id` | Arrangøren eller admin | Endrer feltene du sender inn |
+| DELETE | `/events/:id` | Arrangøren eller admin | Sletter arrangementet |
+| POST | `/events/:id/register` | Innlogget bruker | Melder brukeren på. Svarer `400` hvis brukeren allerede er påmeldt eller arrangementet er over |
+| POST | `/events/:id/unregister` | Innlogget bruker | Melder brukeren av |
 
 ### Eksempel på et arrangement
 
@@ -58,56 +59,56 @@ Innlogging gir et JWT som varer i 7 dager. Nettleseren får det i en `httpOnly`-
 }
 ```
 
-`imageUpdatedAt` finnes bare når arrangementet har bilde. Legg tidspunktet til adressen, for eksempel `/events/:id/image?v=1796856124823`, så hentes et nytt bilde når det er byttet.
+`imageUpdatedAt` finnes bare hvis arrangementet har et bilde. Legg tidspunktet til bildeadressen, for eksempel `/events/:id/image?v=1796856124823`, for å hente et nytt bilde etter at det er byttet.
 
-`attendees` er i påmeldt rekkefølge. Har arrangementet `capacity`, får de første plass, og resten står på venteliste. Når noen melder seg av, rykker den neste opp.
+`attendees` viser påmeldte i riktig rekkefølge. Hvis arrangementet har `capacity`, får de første plass. Resten står på venteliste. Når noen melder seg av, får neste person plass.
 
-### Felter ved opprettelse og endring
+### Felter når du lager eller endrer et arrangement
 
 | Felt | Krav |
 |---|---|
-| `title` | Tekst, maks 120 tegn. Må være unik ved opprettelse |
-| `description` | Tekst, maks 5000 tegn |
-| `date` | Gyldig dato |
-| `time` | Valgfritt. Klokkeslett på stedet, `TT:MM`. Send tom tekst for å fjerne det |
-| `location` | Tekst, maks 200 tegn |
-| `capacity` | Valgfritt. Helt tall fra 1 til 10000. `null` betyr plass til alle |
-| `category` | Tekst, maks 60 tegn. Appen bruker `Music`, `Tech`, `Sports` eller egen tekst |
-| `image` | Valgfritt. Ved endring: utelat feltet for å beholde bildet, send `null` for å fjerne det |
+| `title` | Tekst på maks 120 tegn. Må være unik når arrangementet lages |
+| `description` | Tekst på maks 5000 tegn |
+| `date` | Må være en gyldig dato |
+| `time` | Valgfritt. Lokal tid i formatet `TT:MM`. Send tom tekst for å fjerne den |
+| `location` | Tekst på maks 200 tegn |
+| `capacity` | Valgfritt helt tall fra 1 til 10000. `null` betyr at det ikke er noen grense |
+| `category` | Tekst på maks 60 tegn. Bruk `Music`, `Tech`, `Sports` eller en egen kategori |
+| `image` | Valgfritt. Når du endrer: utelat feltet for å beholde bildet, eller send `null` for å fjerne det |
 
 ### Bilder
 
-Bilder sendes som data-URL: `data:image/jpeg;base64,...`. JPEG, PNG og WebP godtas, opptil 2 MB. Serveren sjekker at innholdet stemmer med filtypen.
+Send bilder som en data-URL, for eksempel `data:image/jpeg;base64,...`. JPEG, PNG og WebP godtas. Maks størrelse er 2 MB. Serveren sjekker at innholdet stemmer med filtypen.
 
-## Feil
+## Feilsvar
 
-Alle feil har formen `{ "message": "..." }`.
+Feilmeldinger har formen `{ "message": "..." }`.
 
 | Status | Betyr |
 |---|---|
-| 400 | Noe i forespørselen er ugyldig |
-| 401 | Ikke innlogget, eller innloggingen er utløpt |
-| 403 | Mangler tilgang, eller forespørselen kommer fra et ukjent nettsted |
-| 404 | Finnes ikke |
-| 429 | For mange forespørsler |
-| 500 | Uventet feil på serveren |
+| 400 | Ugyldige data i forespørselen |
+| 401 | Du er ikke logget inn, eller innloggingen har gått ut |
+| 403 | Du mangler tilgang, eller forespørselen kommer fra et ukjent nettsted |
+| 404 | Innholdet finnes ikke |
+| 429 | Du har sendt for mange forespørsler |
+| 500 | Det skjedde en uventet feil på serveren |
 
-## Grenser
+## Grenser for forespørsler
 
-Grensene gjelder per 15 minutter:
+Grensene gjelder for hver 15-minuttersperiode:
 
-- 10 mislykkede innlogginger per IP-adresse og e-post
-- 300 endringer (`POST`, `PUT`, `DELETE`) per IP-adresse
+- Høyst 10 mislykkede innlogginger per IP-adresse og e-postadresse.
+- Høyst 300 endringer (`POST`, `PUT`, `DELETE`) per IP-adresse.
 
-Lesing er ikke begrenset.
+Forespørsler som bare leser data, har ingen grense.
 
-## Sanntid
+## Oppdateringer med en gang
 
-Socket.IO krever innlogging. Serveren sender disse hendelsene til alle tilkoblede:
+Socket.IO krever innlogging. Serveren sender disse hendelsene til alle som er koblet til:
 
 | Hendelse | Innhold |
 |---|---|
-| `eventCreated` | Arrangementet |
-| `eventUpdated` | Arrangementet |
-| `eventDeleted` | ID-en til arrangementet |
-| `eventRegistrationUpdated` | Arrangementet med påmeldte |
+| `eventCreated` | Det nye arrangementet |
+| `eventUpdated` | Det endrede arrangementet |
+| `eventDeleted` | ID-en til arrangementet som ble slettet |
+| `eventRegistrationUpdated` | Arrangementet med oppdatert liste over påmeldte |

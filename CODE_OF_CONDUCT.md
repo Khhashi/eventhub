@@ -1,38 +1,26 @@
-# Retningslinjer for god oppførsel
+# Regler for oppførsel
 
-## Vårt løfte
+Vi vil at Møteplass skal være et trygt og åpent sted. Alle skal kunne bidra uten trakassering eller diskriminering.
 
-Vi ønsker et åpent og inkluderende fellesskap. Alle som deltar i Møteplass, skal kunne bidra uten å bli utsatt for trakassering.
+## Slik vil vi ha det
 
-## Forventet oppførsel
+- Bruk et vennlig og respektfullt språk.
+- Respekter at folk har ulike meninger og erfaringer.
+- Gi og ta imot tilbakemeldinger på en saklig måte.
+- Tenk på hvordan oppførselen din påvirker andre.
 
-Eksempler på oppførsel som bidrar til et godt fellesskap:
-
-- Bruk et inkluderende og respektfullt språk.
-- Respekter ulike meninger, perspektiver og erfaringer.
-- Ta imot konstruktive tilbakemeldinger på en saklig måte.
-- Tenk på hva som er best for fellesskapet.
-- Vis omtanke for andre som bidrar.
-
-Oppførsel som ikke godtas:
+## Dette godtar vi ikke
 
 - Trakassering, trusler eller diskriminering.
 - Krenkende kommentarer om personlige egenskaper.
-- Trolling, fornærmelser, nedsettende kommentarer eller personangrep.
-- Deling av andres private opplysninger uten samtykke.
-- Annen oppførsel som med rimelighet kan oppfattes som upassende.
+- Trolling, fornærmelser eller personangrep.
+- Å dele andres private opplysninger uten samtykke.
+- Annen oppførsel som gjør fellesskapet utrygt.
 
-## Håndheving
+## Meld fra
 
-Vedlikeholderne har ansvar for å forklare og håndheve disse retningslinjene. Hvis du opplever eller er vitne til uakseptabel oppførsel, ta kontakt med vedlikeholderne.
+Vedlikeholderne følger opp disse reglene. Hvis du opplever eller ser uakseptabel oppførsel, kontakt dem. Ikke del sensitive opplysninger eller detaljer om sikkerhetsfeil i en offentlig issue.
 
-## Konsekvenser
+Brudd kan føre til advarsel eller midlertidig eller permanent utestengelse.
 
-Brudd på retningslinjene kan føre til:
-
-- En advarsel.
-- Midlertidig eller permanent utestengelse fra fellesskapet.
-
-## Grunnlag
-
-Disse retningslinjene bygger på [Contributor Covenant](https://www.contributor-covenant.org), versjon 2.0.
+Reglene bygger på [Contributor Covenant versjon 2.0](https://www.contributor-covenant.org).

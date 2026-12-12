@@ -40,9 +40,16 @@ export default function App() {
   // Huskes her, så oversikten vises med en gang når man går tilbake til den.
   const [events, setEvents] = useState(null)
 
-  // Nye sider starter øverst. Tilbakeknappen beholder plasseringen.
+  // Nye sider ruller rolig til toppen. Tilbakeknappen beholder plasseringen.
   useLayoutEffect(() => {
-    if (navigationType !== "POP") document.documentElement.scrollTop = 0
+    if (navigationType === "POP") return
+
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    if (reduceMotion) {
+      document.documentElement.scrollTop = 0
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" })
+    }
   }, [navigationType, pathname])
 
   const checkAuth = useCallback(async () => {

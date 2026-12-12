@@ -1,61 +1,61 @@
-# Sikkerhetspolicy
+# Sikkerhet
 
-## Melde fra om en sårbarhet
+## Meld fra om en sikkerhetsfeil
 
-Ikke legg detaljer om sårbarheten i en offentlig issue.
+Ikke legg detaljer om feilen i en offentlig issue.
 
-1. Bruk **Report a vulnerability** under [Security](https://github.com/Khhashi/eventhub/security), hvis valget er tilgjengelig.
-2. Ellers kan du åpne en issue der du ber om privat kontakt, uten å beskrive sårbarheten.
+1. Hvis du kan, bruk **Report a vulnerability** under [Security](https://github.com/Khhashi/eventhub/security).
+2. Hvis valget ikke vises, opprett en issue og be om privat kontakt. Ikke beskriv feilen der.
 
-Ta med hva som kan skje, hvordan det gjenskapes og eventuelt forslag til løsning.
+Fortell hva som kan skje, hvordan feilen kan gjenskapes, og gjerne hvordan den kan løses.
 
-## Slik er appen sikret
+## Slik beskytter appen dataene
 
 ### Innlogging og tilgang
-- JWT lagres i en `httpOnly`-cookie med `SameSite=Lax`, og `Secure` i produksjon
-- Bare tokener signert med HS256 godtas
-- Google-innlogging bruker en engangsverdi (`state`), så svaret bare virker i nettleseren som startet innloggingen
-- Roller og eierskap sjekkes på serveren og kan ikke settes av klienten
-- Passord hashes med bcrypt
-- Etter 10 mislykkede forsøk på en konto fra samme IP-adresse stoppes innlogging i opptil 15 minutter
+- Innloggingstokenet ligger i en `httpOnly`-cookie med `SameSite=Lax`. I produksjon er også `Secure` slått på.
+- Bare token signert med HS256 godtas.
+- Google-innlogging bruker en engangsverdi (`state`). Svaret virker bare i nettleseren som startet innloggingen.
+- Serveren sjekker roller og eierskap. Brukeren kan ikke velge sin egen rolle.
+- Passord lagres som bcrypt-hash.
+- Etter 10 mislykkede forsøk fra samme IP-adresse stoppes innloggingen i opptil 15 minutter.
 
-### Data
-- Type, lengde og dato sjekkes på serveren, og databasespørringer kan ikke sendes inn i innloggingen
-- Opplastede bilder må være JPEG, PNG eller WebP, og innholdet kontrolleres
-- Arrangementsbilder og profilbilder tegnes på nytt i nettleseren, så GPS-posisjon og andre skjulte data ikke følger med
-- E-postadresser vises ikke i offentlige svar og skrives ikke til loggen
-- Uventede feil gir en generell melding. Detaljene blir i serverloggen
+### Data og bilder
+- Serveren sjekker type, lengde og dato i alle felt. Innloggingen kan ikke brukes til å sende databasespørringer.
+- Bilder må være JPEG, PNG eller WebP. Appen sjekker at filene faktisk er bilder.
+- Appen lager nye versjoner av arrangements- og profilbilder. Da følger ikke GPS-posisjon eller andre skjulte data med.
+- E-postadresser vises ikke offentlig og skrives ikke i loggen.
+- Uventede feil gir en generell melding. Detaljene blir i serverloggen.
 
 ### Nettleser og nettverk
-- `Content-Security-Policy` tillater bare kildene i [`security.js`](server/src/middleware/security.js)
-- `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` og `Strict-Transport-Security`
-- CORS godtar bare kjente domener
-- Høyst 300 endringer per IP-adresse på 15 minutter
+- `Content-Security-Policy` tillater bare kildene i [security.js](server/src/middleware/security.js).
+- Appen bruker også `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` og `Strict-Transport-Security`.
+- CORS tillater bare kjente domener.
+- Fra én IP-adresse kan det gjøres høyst 300 endringer på 15 minutter.
 
-### Avhengigheter
-- `npm audit` kjøres på hver pull request og stopper ved alvorlige funn
-- CodeQL leter etter sårbarheter i koden på hver pull request og hver uke
-- Dependabot foreslår oppdateringer hver uke
-- Actions er låst til en bestemt commit og har bare lesetilgang, bortsett fra CodeQL som kan levere funn
+### Pakker og bygging
+- `npm audit` kjøres på hver pull request og stopper ved alvorlige funn.
+- CodeQL leter etter sikkerhetsfeil ved hver pull request og hver uke.
+- Dependabot foreslår oppdateringer hver uke.
+- GitHub Actions bruker faste versjoner og har bare lesetilgang, bortsett fra CodeQL som kan sende inn funn.
 
 ### Docker
-- Appen kjører som en vanlig bruker, ikke administrator
-- `.env`-filer er utelatt fra imaget
+- Appen kjører som en vanlig bruker, ikke som administrator.
+- `.env`-filer er ikke med i Docker-imaget.
 
-## Eksterne tjenester
+## Tjenester som brukes
 
-| Tjeneste | Brukes til | Får se |
+| Tjeneste | Bruk | Hvilke data tjenesten får |
 |---|---|---|
-| Google | Innlogging og profilbilder | At brukeren logger inn |
-| Kartverket / Geonorge | Norske adresse- og stedsoppslag | IP-adresse og søket |
-| OpenStreetMap | Kartfliser og reserve for stedsoppslag | IP-adresse og søket |
+| Google | Innlogging og profilbilder | At en bruker logger inn |
+| Kartverket / Geonorge | Norske adresser og steder | IP-adresse og søket |
+| OpenStreetMap | Kart og reserve for stedsoppslag | IP-adresse og søket |
 | Render og MongoDB | Drift og database | Appens data |
 
 ## Før produksjon
 
-- Sett `JWT_SECRET` til en lang, tilfeldig verdi: `openssl rand -hex 32`
-- Sett `NODE_ENV=production`
-- Sett `TRUST_PROXY` til antall proxyer foran appen
+- Lag en lang, tilfeldig `JWT_SECRET` med `openssl rand -hex 32`.
+- Sett `NODE_ENV=production`.
+- Sett `TRUST_PROXY` til antall proxyer foran appen.
 
 ## Versjoner
 

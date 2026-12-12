@@ -119,9 +119,10 @@ Se [arkitekturdokumentet](docs/ARCHITECTURE.md) for UML-diagrammer og designbesl
 
 - **[API-dokumentasjon](docs/API.md)** – Alle endepunkter og eksempler
 - **[Bidragsguide](CONTRIBUTING.md)** – Hvordan bidra til prosjektet
+- **[Retningslinjer for god oppførsel](CODE_OF_CONDUCT.md)** – Regler for fellesskapet
 - **[Sikkerhetspolicy](SECURITY.md)** – Rapporter sårbarheter
 - **[Endringslogg](CHANGELOG.md)** – Versjonhistorikk
-- **[Lisens](LICENSE)** – MIT
+- **[MIT-lisens på norsk](LICENSE)** ([engelsk original](LICENSE.en.md))
 - **[Stemningsbilder](client/src/assets/covers/README.md)** – CC0, laget med en bildemodell
 
 Kartdata: © [OpenStreetMap-bidragsytere](https://www.openstreetmap.org/copyright)

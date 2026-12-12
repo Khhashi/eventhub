@@ -1,23 +1,23 @@
-# Contributing to Møteplass
+# Bidra til Møteplass
 
-Thank you for your interest in contributing! This document provides guidelines for contributing to the project.
+Takk for at du vil bidra! Her finner du veiledning for å komme i gang.
 
-## Getting Started
+## Kom i gang
 
-1. **Fork the repository** on GitHub
-2. **Clone your fork**
+1. Lag en fork av repoet på GitHub.
+2. Klon din egen fork:
    ```bash
-   git clone https://github.com/YOUR-USERNAME/eventhub.git
+   git clone https://github.com/DITT-BRUKERNAVN/eventhub.git
    cd eventhub
    ```
-3. **Add upstream remote**
+3. Legg til prosjektets repo som en upstream-fjernkontroll:
    ```bash
    git remote add upstream https://github.com/Khhashi/eventhub.git
    ```
 
-## Setup Development Environment
+## Sett opp utviklingsmiljøet
 
-Requires Node.js 22.
+Du trenger Node.js 22.
 
 ```bash
 npm install
@@ -25,85 +25,70 @@ npm install --prefix server
 npm install --prefix client
 ```
 
-Create `server/.env` using `server/.env.example` as template.
+Opprett `server/.env` med `server/.env.example` som utgangspunkt, og start appen:
 
 ```bash
 npm run dev
 ```
 
-## Development Workflow
+## Arbeidsflyt
 
-1. **Create a feature branch**
+1. Opprett en feature-gren:
    ```bash
-   git checkout -b feature/your-feature-name
+   git checkout -b feature/kort-beskrivelse
    ```
-
-2. **Make your changes**
-   - Write clear, concise commit messages
-   - Follow the existing code style
-   - Add tests for new functionality
-
-3. **Test locally**
+2. Gjør endringene:
+   - Skriv korte og tydelige commit-meldinger.
+   - Følg kodestilen som allerede brukes.
+   - Legg til tester for ny funksjonalitet.
+3. Kjør testene lokalt:
    ```bash
    npm test
    npm run lint --prefix client
    npm run format
    ```
-
-4. **Push to your fork**
+4. Push grenen til din fork:
    ```bash
-   git push origin feature/your-feature-name
+   git push origin feature/kort-beskrivelse
    ```
+5. Opprett en pull request som viser til relevante issues. Beskriv hva du har endret og hvorfor, og sørg for at testene består.
 
-5. **Create a Pull Request**
-   - Link to related issues
-   - Describe what you changed and why
-   - Ensure tests pass locally (`npm test`)
+## Kodestil
 
-## Code Style
+- Bruk Prettier til formatering: `npm run format`.
+- Følg reglene i ESLint.
+- Bruk beskrivende navn på variabler og funksjoner.
+- Kommenter komplisert logikk, ikke kode som allerede forklarer seg selv.
 
-- Use Prettier for formatting: `npm run format`
-- Follow ESLint rules
-- Write meaningful variable and function names
-- Comment complex logic, not obvious code
+## Commit-meldinger
 
-## Commit Messages
-
-Use clear, descriptive commit messages:
+Skriv korte og beskrivende meldinger på norsk:
 
 ```
-feat: Add event filtering by category
-fix: Resolve map display error on unknown address
-docs: Update setup instructions
-test: Add tests for authentication
+feat: filtrer arrangementer etter kategori
+fix: rett kartvisning ved ukjent adresse
+docs: oppdater oppstartsveiledningen
+test: legg til tester for innlogging
 ```
 
-## Testing
+## Tester
 
-- **Backend tests**: `npm test --prefix server`
-- **Frontend tests**: `npm test --prefix client`
-- **Coverage**: `npm test -- --coverage`
+- **Backend:** `npm test --prefix server`
+- **Frontend:** `npm test --prefix client`
+- **Dekning:** `npm test -- --coverage`
 
-Ensure all tests pass before submitting a PR.
+Sørg for at alle testene består før du sender inn en pull request.
 
-## Issues and Bug Reports
+## Issues og feilrapporter
 
-- Check existing issues before creating new ones
-- Provide clear descriptions and reproduction steps
-- Include environment details (OS, Node version, etc.)
+Sjekk om det allerede finnes en issue. Beskriv tydelig hva som skjedde, hva du forventet, hvordan feilen kan gjenskapes og hvilket miljø du brukte, inkludert operativsystem og Node-versjon.
 
-## Pull Request Process
+## Behandling av pull requests
 
-1. Update README.md if needed
-2. Add tests for new features
-3. Ensure all GitHub Actions checks pass
-4. Request review from maintainers
-5. Respond to feedback promptly
+1. Oppdater README.md når det trengs.
+2. Legg til tester for ny funksjonalitet.
+3. Sørg for at GitHub Actions-kontrollene består.
+4. Be vedlikeholderne om gjennomgang.
+5. Følg opp tilbakemeldinger.
 
-## Questions?
-
-Feel free to ask questions in issues or discussions.
-
----
-
-**Thank you for contributing to Møteplass!** 🎉
+Du kan stille spørsmål i issues eller diskusjoner. Takk for at du bidrar til Møteplass!

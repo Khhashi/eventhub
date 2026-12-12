@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { request } from "../api/http"
 import { Link } from "react-router-dom"
-import { XMarkIcon } from "@heroicons/react/24/outline"
+import { UserCircleIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import EventCover from "../components/EventCover"
 import { prepareImage } from "../utils/image"
 import { PAGE_PHOTOS } from "../utils/cover"
@@ -76,13 +76,24 @@ export default function Profile() {
 
   if (isLoggedOut) {
     return (
-      <MessagePage
-        photos={PAGE_PHOTOS.profile}
-        title="Logg inn for å se profilen din"
-        text="Her finner du dine arrangementer og påmeldinger."
-      >
-        <Link to="/login" className="button-primary">Gå til innlogging</Link>
-      </MessagePage>
+      <div className="page">
+        <section className="profile-gate" aria-labelledby="profile-gate-title">
+          <div className="profile-gate__icon" aria-hidden="true">
+            <UserCircleIcon />
+          </div>
+          <div className="profile-gate__content">
+            <p className="profile-gate__label">Profil</p>
+            <h1 id="profile-gate-title">Logg inn for å se profilen din</h1>
+            <p className="lead">Her finner du dine arrangementer og påmeldinger.</p>
+            <div className="button-row profile-gate__actions">
+              <Link to="/login" state={{ from: { pathname: "/profile" } }} className="button-primary">
+                Gå til innlogging
+              </Link>
+              <Link to="/events" className="button-secondary">Se arrangementer</Link>
+            </div>
+          </div>
+        </section>
+      </div>
     )
   }
 

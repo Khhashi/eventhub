@@ -1683,6 +1683,28 @@ textarea:focus-visible {
   z-index: -1;
 }
 
+/* Innloggingen beholder bildet, men åpnes uten blink eller bevegelse. */
+.message-page--calm .photo-slides img {
+  display: none;
+  animation: none;
+  transform: none;
+}
+
+.message-page--calm .photo-slides img:first-child {
+  display: block;
+  opacity: 1;
+}
+
+.message-page--calm .photo-slides::after {
+  background: linear-gradient(rgb(14 17 54 / 42%), rgb(14 17 54 / 42%));
+}
+
+.message-page--calm .message-page__card,
+.message-page--calm .message-page__card .logo__left,
+.message-page--calm .message-page__card .logo__right {
+  animation: none;
+}
+
 .message-page__card {
   display: grid;
   justify-items: start;
@@ -1745,54 +1767,6 @@ textarea:focus-visible {
 }
 
 /* Profil */
-
-.profile-gate {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(24px, 5vw, 56px);
-  width: min(100%, 900px);
-  margin: clamp(32px, 8vh, 96px) auto;
-  padding: clamp(24px, 5vw, 56px);
-  border: 1px solid var(--line);
-  border-radius: 28px;
-  background: var(--white);
-  box-shadow: 0 18px 50px rgb(22 26 66 / 8%);
-}
-
-.profile-gate__icon {
-  display: grid;
-  place-items: center;
-  width: 88px;
-  height: 88px;
-  border-radius: 24px;
-  background: var(--soft);
-  color: var(--blue);
-}
-
-.profile-gate__icon svg {
-  width: 48px;
-  height: 48px;
-}
-
-.profile-gate__label {
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.profile-gate h1 {
-  max-width: 18ch;
-  font-size: clamp(2rem, 4vw, 3rem);
-}
-
-.profile-gate .lead {
-  margin-top: 12px;
-}
-
-.profile-gate__actions {
-  margin-top: 24px;
-}
 
 .profile-header {
   display: flex;
@@ -2146,30 +2120,6 @@ textarea:focus-visible {
 }
 
 @media (max-width: 600px) {
-  .profile-gate {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: 18px;
-    margin: 16px auto;
-    padding: 24px;
-    border-radius: 24px;
-  }
-
-  .profile-gate__icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 18px;
-  }
-
-  .profile-gate__icon svg {
-    width: 36px;
-    height: 36px;
-  }
-
-  .profile-gate__actions > * {
-    flex: 1 1 180px;
-  }
-
   .segmented button {
     padding: 6px 4px;
     font-size: clamp(0.82rem, 4vw, 0.95rem);
@@ -2295,7 +2245,7 @@ textarea:focus-visible {
   .form-page form > *,
   .profile-header > *,
   .event-row {
-    animation: rise-soft 420ms calc(var(--step, 0) * 40ms) var(--ease) backwards;
+    animation: rise-soft 620ms calc(var(--step, 0) * 55ms) var(--ease) backwards;
   }
 
   :is(.detail-card, .detail-about, .form-page form, .profile-header, .event-rows) > :nth-child(2) {
@@ -2308,6 +2258,11 @@ textarea:focus-visible {
 
   :is(.detail-card, .detail-about, .form-page form, .profile-header, .event-rows) > :nth-child(n + 4) {
     --step: 3;
+  }
+
+  .profile-header {
+    background-size: 160% 160%, 160% 160%, auto;
+    animation: profile-glow 14s ease-in-out infinite alternate;
   }
 
   /* Et lysglimt viser at siden laster. */
@@ -2448,7 +2403,17 @@ textarea:focus-visible {
 @keyframes rise-soft {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(18px);
+  }
+}
+
+@keyframes profile-glow {
+  from {
+    background-position: 100% 0%, 0% 100%, 0 0;
+  }
+
+  to {
+    background-position: 40% 60%, 60% 30%, 0 0;
   }
 }
 

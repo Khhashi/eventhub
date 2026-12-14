@@ -5,6 +5,7 @@ import AddressAutocomplete from "../components/AddressAutocomplete"
 import { CATEGORY_OPTIONS, eventImageUrl } from "../utils/events"
 import ImagePicker from "../components/ImagePicker"
 import EventPreview from "../components/EventPreview"
+import { clearFormDraft, readFormDraft, saveFormDraft } from "../utils/formDraft"
 
 export default function EditEvent() {
   const { id } = useParams()
@@ -19,6 +20,20 @@ export default function EditEvent() {
   const [loadError, setLoadError] = useState("")
   const [loadStatus, setLoadStatus] = useState("loading")
   const [loading, setLoading] = useState(false)
+  const draftKey = `eventhub:edit-draft:${id}`
+
+  useEffect(() => {
+    if (form) saveFormDraft(draftKey, form, [
+      "title",
+      "description",
+      "date",
+      "time",
+      "location",
+      "capacity",
+      "category",
+      "customCategory",
+    ])
+  }, [draftKey, form])
 
   const load = useCallback(async () => {
     setLoadStatus("loading")
@@ -33,7 +48,7 @@ export default function EditEvent() {
 
       const standardCategories = CATEGORY_OPTIONS.map(({ value }) => value)
       const hasCategory = Boolean(event.category)
-      setForm({
+      const initialForm = {
         ...event,
         category: !hasCategory || standardCategories.includes(event.category)
           ? event.category || ""
@@ -44,7 +59,8 @@ export default function EditEvent() {
         date: event.date?.split("T")[0] || "",
         time: event.time || "",
         capacity: event.capacity || "",
-      })
+      }
+      setForm(readFormDraft(draftKey, initialForm))
       setSavedImage(eventImageUrl(event))
       setNewImage(undefined)
       setLoadStatus("ready")
@@ -82,6 +98,7 @@ export default function EditEvent() {
         delete eventData.category
       }
       await updateEvent(id, newImage === undefined ? eventData : { ...eventData, image: newImage })
+      clearFormDraft(draftKey)
 
       navigate("/events")
 

@@ -1,6 +1,6 @@
 import React from "react"
 import { describe, it, expect } from "vitest"
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import Navbar from "../components/Navbar.jsx"
 
@@ -35,6 +35,23 @@ describe("Navbar", () => {
     expect(screen.getByRole("link", { name: "Logg inn" })).toHaveAttribute(
       "href",
       "/login"
+    )
+  })
+
+  it("keeps Opprett visible without opening the menu", () => {
+    renderNavbar(null)
+
+    expect(screen.getByRole("button", { name: "Opprett" })).toBeVisible()
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("keeps Opprett in the sidebar menu as well", () => {
+    renderNavbar(null)
+    fireEvent.click(screen.getByRole("button", { name: "Meny" }))
+
+    expect(within(screen.getByRole("dialog")).getByRole("link", { name: "Opprett" })).toHaveAttribute(
+      "href",
+      "/create"
     )
   })
 

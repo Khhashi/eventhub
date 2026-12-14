@@ -30,6 +30,7 @@ describe("Navbar", () => {
 
   it("shows login in the main navigation when signed out", () => {
     renderNavbar(null)
+    fireEvent.click(screen.getByRole("button", { name: "Meny" }))
 
     expect(screen.getByRole("link", { name: "Logg inn" })).toHaveAttribute(
       "href",
@@ -55,8 +56,9 @@ describe("Navbar", () => {
 
   it("uses one short name for each page", () => {
     renderNavbar(null)
+    fireEvent.click(screen.getByRole("button", { name: "Meny" }))
 
-    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+    expect(screen.getAllByRole("link").map((link) => link.textContent.replace("›", ""))).toEqual([
       "møteplass",
       "Arrangementer",
       "Profil",

@@ -94,11 +94,12 @@ describe("App", () => {
     const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(({ top }) => {
       document.documentElement.scrollTop = top
     })
-    renderAt("/events")
-    await screen.findByRole("heading", { level: 1, name: "Arrangementer" })
+    renderAt("/login")
+    await screen.findByRole("heading", { level: 1, name: /logg inn og bli med/i })
 
     document.documentElement.scrollTop = 500
-    await user.click(screen.getByRole("link", { name: "Logg inn" }))
+    await user.click(screen.getByRole("button", { name: "Meny" }))
+    await user.click(screen.getByRole("link", { name: "Arrangementer" }))
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" })
     expect(document.documentElement.scrollTop).toBe(0)

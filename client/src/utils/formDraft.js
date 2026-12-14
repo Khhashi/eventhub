@@ -13,10 +13,11 @@ export function readFormDraft(key, initial) {
   }
 }
 
-export function saveFormDraft(key, form) {
+export function saveFormDraft(key, form, fields = Object.keys(form)) {
   try {
-    if (Object.values(form).some(value => value !== "" && value != null)) {
-      sessionStorage.setItem(key, JSON.stringify(form))
+    const draft = Object.fromEntries(fields.map(field => [field, form[field]]))
+    if (Object.values(draft).some(value => value !== "" && value != null)) {
+      sessionStorage.setItem(key, JSON.stringify(draft))
     } else {
       sessionStorage.removeItem(key)
     }

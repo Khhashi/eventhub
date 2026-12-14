@@ -52,6 +52,17 @@ describe("Navbar", () => {
     expect(screen.getByRole("heading", { name: "Meny" })).toBeVisible()
   })
 
+  it("returns to the menu when backing out of login opened by Opprett", () => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true })))
+    renderNavbar(null)
+
+    fireEvent.click(screen.getByRole("button", { name: "Opprett" }))
+    expect(screen.getByRole("heading", { name: "Logg inn" })).toBeVisible()
+
+    fireEvent.click(screen.getByRole("button", { name: "Tilbake til meny" }))
+    expect(screen.getByRole("heading", { name: "Meny" })).toBeVisible()
+  })
+
   it("keeps Opprett visible without opening the menu", () => {
     renderNavbar(null)
 

@@ -337,7 +337,7 @@ button:disabled {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: rgb(255 255 255 / 88%);
-  color: var(--nav-ink);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -346,6 +346,15 @@ button:disabled {
   height: 21px;
 }
 
+
+.navbar__menu-trigger:hover {
+  background: var(--white);
+}
+
+.navbar__menu-trigger:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
 .navigation-drawer,
 .login-drawer {
   position: fixed;

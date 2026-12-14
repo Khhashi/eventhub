@@ -328,6 +328,45 @@ button:disabled {
   text-decoration: underline;
 }
 
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.navbar__create-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 17px;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--white);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar__create-trigger:hover {
+  background: color-mix(in srgb, var(--blue) 86%, var(--ink));
+  color: var(--white);
+}
+
+.navbar__create-trigger:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.navbar__create-trigger svg {
+  width: 20px;
+  height: 20px;
+}
+
 .navbar__menu-trigger {
   display: inline-flex;
   align-items: center;
@@ -2257,7 +2296,28 @@ textarea:focus-visible {
 
   .navbar__inner {
     justify-content: space-between;
+    gap: 8px;
     min-height: 68px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .navbar__actions {
+    gap: 7px;
+  }
+
+  .navbar__create-trigger,
+  .navbar__menu-trigger {
+    min-height: 42px;
+    padding: 0 12px;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+
+  .navbar__create-trigger svg,
+  .navbar__menu-trigger svg {
+    width: 18px;
+    height: 18px;
   }
 
   .navbar__links {

@@ -96,16 +96,36 @@ export default function Navbar({ user, onLogout }) {
           <span>møteplass</span>
         </Link>
 
-        <button
-          type="button"
-          className="navbar__menu-trigger"
-          aria-haspopup="dialog"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(true)}
-        >
-          <Bars3Icon aria-hidden="true" />
-          <span>Meny</span>
-        </button>
+        <div className="navbar__actions">
+          {user ? (
+            <Link to="/create" className="navbar__create-trigger">
+              <PlusIcon aria-hidden="true" />
+              <span>Opprett</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="navbar__create-trigger"
+              onClick={() => {
+                setLoginFrom({ pathname: "/create", search: "", hash: "" })
+                setLoginOpen(true)
+              }}
+            >
+              <PlusIcon aria-hidden="true" />
+              <span>Opprett</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="navbar__menu-trigger"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+          >
+            <Bars3Icon aria-hidden="true" />
+            <span>Meny</span>
+          </button>
+        </div>
       </div>
       <dialog
         ref={menuRef}

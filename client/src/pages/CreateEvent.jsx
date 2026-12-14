@@ -1,10 +1,11 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { createEvent } from "../api/events"
 import AddressAutocomplete from "../components/AddressAutocomplete"
 import ImagePicker from "../components/ImagePicker"
 import EventPreview from "../components/EventPreview"
 import { CATEGORY_OPTIONS } from "../utils/events"
+import { clearFormDraft, readFormDraft, saveFormDraft } from "../utils/formDraft"
 
 const EMPTY_FORM = {
   title: "",
@@ -20,7 +21,12 @@ const EMPTY_FORM = {
 export default function CreateEvent() {
   const navigate = useNavigate()
 
-  const [form, setForm] = useState(EMPTY_FORM)
+  const draftKey = "eventhub:create-draft"
+  const [form, setForm] = useState(() => readFormDraft(draftKey, EMPTY_FORM))
+
+  useEffect(() => {
+    saveFormDraft(draftKey, form)
+  }, [form])
 
   // Bildet holdes utenfor tekstfeltene, så skrevet tekst aldri kan bli brukt som bildeadresse.
   const [image, setImage] = useState(null)
@@ -46,6 +52,7 @@ export default function CreateEvent() {
       eventData.category = form.category === "Annet" ? customCategory : form.category
       await createEvent(image ? { ...eventData, image } : eventData)
 
+      clearFormDraft(draftKey)
       setSuccess("Arrangementet er opprettet.")
 
       setForm(EMPTY_FORM)

@@ -23,7 +23,16 @@ export default function EditEvent() {
   const draftKey = `eventhub:edit-draft:${id}`
 
   useEffect(() => {
-    if (form) saveFormDraft(draftKey, form)
+    if (form) saveFormDraft(draftKey, form, [
+      "title",
+      "description",
+      "date",
+      "time",
+      "location",
+      "capacity",
+      "category",
+      "customCategory",
+    ])
   }, [draftKey, form])
 
   const load = useCallback(async () => {

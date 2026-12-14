@@ -41,8 +41,14 @@ export default function EventList({ initialEvents = null, onLoad }) {
   const requestedPage = Number.parseInt(searchParams.get("page") || "1", 10)
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
   const mapEventId = searchParams.get("mapEvent")
+  const search = searchParams.get("q") || ""
+  const requestedCategory = searchParams.get("category") || "all"
+  const requestedDateFilter = searchParams.get("date") || "all"
+  const dateFilter = DATE_FILTERS.some(({ value }) => value === requestedDateFilter)
+    ? requestedDateFilter
+    : "all"
 
-  const updateQuery = useCallback((changes) => {
+  const updateQuery = useCallback((changes, replace = true) => {
     setSearchParams((current) => {
       const next = new URLSearchParams(current)
       for (const [key, value] of Object.entries(changes)) {
@@ -50,7 +56,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
         else next.set(key, value)
       }
       return next
-    }, { replace: true })
+    }, { replace })
   }, [setSearchParams])
 
   const setPage = (nextPage) => {
@@ -68,9 +74,6 @@ export default function EventList({ initialEvents = null, onLoad }) {
   const [loading, setLoading] = useState(!initialEvents)
   const [loadError, setLoadError] = useState("")
   const [message, setMessage] = useState(null)
-  const [search, setSearch] = useState("")
-  const [category, setCategory] = useState("all")
-  const [dateFilter, setDateFilter] = useState("all")
   const [pendingActions, setPendingActions] = useState(new Set())
   const [focusRequest, setFocusRequest] = useState(null)
   const mapRef = useRef(null)
@@ -188,6 +191,9 @@ export default function EventList({ initialEvents = null, onLoad }) {
   }
 
   const categories = [...new Set(events.map((event) => event.category).filter(Boolean))]
+  const category = requestedCategory === "all" || categories.includes(requestedCategory)
+    ? requestedCategory
+    : "all"
   const sortedEvents = sortEvents(events)
   const nextEvent = sortedEvents.find((event) => !isPast(event))
   const visibleEvents = sortedEvents.filter((event) => {
@@ -207,10 +213,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
   const hasFilters = search !== "" || category !== "all" || dateFilter !== "all"
 
   const resetFilters = () => {
-    setSearch("")
-    setCategory("all")
-    setDateFilter("all")
-    setPage(1)
+    updateQuery({ q: null, category: null, date: null, page: null, mapEvent: null }, false)
   }
 
   const pageCount = Math.max(1, Math.ceil(visibleEvents.length / pageSize))
@@ -334,8 +337,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
                 aria-pressed={dateFilter === value}
                 onClick={() =>
                   animateUpdate(() => {
-                    setDateFilter(value)
-                    setPage(1)
+                    updateQuery({ date: value === "all" ? null : value, page: null, mapEvent: null }, false)
                   })
                 }
               >
@@ -352,8 +354,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
               type="search"
               value={search}
               onChange={(event) => {
-                setSearch(event.target.value)
-                setPage(1)
+                updateQuery({ q: event.target.value || null, page: null, mapEvent: null })
               }}
               placeholder="Søk på navn eller sted"
               aria-label="Søk etter arrangement"
@@ -367,8 +368,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
                 aria-pressed={category === value}
                 onClick={() =>
                   animateUpdate(() => {
-                    setCategory(value)
-                    setPage(1)
+                    updateQuery({ category: value === "all" ? null : value, page: null, mapEvent: null }, false)
                   })
                 }
               >

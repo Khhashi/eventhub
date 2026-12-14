@@ -1,8 +1,10 @@
 import React from "react"
-import { describe, it, expect } from "vitest"
+import { afterEach, describe, it, expect, vi } from "vitest"
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import Navbar from "../components/Navbar.jsx"
+
+afterEach(() => vi.unstubAllGlobals())
 
 const renderNavbar = (user) =>
   render(
@@ -36,6 +38,18 @@ describe("Navbar", () => {
       "href",
       "/login"
     )
+  })
+
+  it("returns to the menu from the login drawer", () => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true })))
+    renderNavbar(null)
+
+    fireEvent.click(screen.getByRole("button", { name: "Meny" }))
+    fireEvent.click(screen.getByRole("link", { name: "Logg inn" }))
+    expect(screen.getByRole("heading", { name: "Logg inn" })).toBeVisible()
+
+    fireEvent.click(screen.getByRole("button", { name: "Tilbake til meny" }))
+    expect(screen.getByRole("heading", { name: "Meny" })).toBeVisible()
   })
 
   it("keeps Opprett visible without opening the menu", () => {

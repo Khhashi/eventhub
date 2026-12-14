@@ -1,13 +1,16 @@
-import { createElement, useEffect, useState } from "react"
+import { createElement, useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
   CalendarDaysIcon,
   PlusIcon,
   UserCircleIcon,
   ArrowLeftOnRectangleIcon,
+  Bars3Icon,
+  XMarkIcon,
 } from "@heroicons/react/24/outline"
 import Logo from "./Logo"
 import { roleLabel } from "../utils/events"
+import { LoginDrawer } from "../pages/Login"
 
 const MENU_HEIGHT = 84
 
@@ -33,8 +36,49 @@ function usePastHero() {
 }
 
 export default function Navbar({ user, onLogout }) {
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const isPastHero = usePastHero()
+  const [loginOpen, setLoginOpen] = useState(false)
+  const [loginFrom, setLoginFrom] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuClosing, setMenuClosing] = useState(false)
+  const menuRef = useRef(null)
+  const menuCloseTimerRef = useRef(null)
+
+  useEffect(() => {
+    const dialog = menuRef.current
+    if (menuOpen && dialog && !dialog.open) {
+      if (typeof dialog.showModal === "function") dialog.showModal()
+      else dialog.setAttribute("open", "")
+    }
+    if (!menuOpen && dialog?.open) {
+      if (typeof dialog.close === "function") dialog.close()
+      else dialog.removeAttribute("open")
+    }
+    return () => window.clearTimeout(menuCloseTimerRef.current)
+  }, [menuOpen])
+
+  const closeMenu = (afterClose) => {
+    if (menuClosing) return
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    if (reduceMotion) {
+      setMenuOpen(false)
+      afterClose?.()
+      return
+    }
+    setMenuClosing(true)
+    menuCloseTimerRef.current = window.setTimeout(() => {
+      setMenuOpen(false)
+      setMenuClosing(false)
+      afterClose?.()
+    }, 220)
+  }
+
+  const openLoginFor = (from) => {
+    setLoginFrom(from)
+    closeMenu(() => setLoginOpen(true))
+  }
 
   // Samme navn på alle skjermer. Bare plasseringen er forskjellig.
   const links = [
@@ -52,30 +96,90 @@ export default function Navbar({ user, onLogout }) {
           <span>møteplass</span>
         </Link>
 
-        <nav className="navbar__links" aria-label="Hovedmeny">
-          {links.map(({ to, label, icon, create }) => (
+        <button
+          type="button"
+          className="navbar__menu-trigger"
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(true)}
+        >
+          <Bars3Icon aria-hidden="true" />
+          <span>Meny</span>
+        </button>
+      </div>
+      <dialog
+        ref={menuRef}
+        className={`navigation-drawer${menuClosing ? " navigation-drawer--closing" : ""}`}
+        aria-labelledby="navigation-drawer-title"
+        onCancel={(event) => {
+          event.preventDefault()
+          closeMenu()
+        }}
+        onClick={(event) => {
+          if (event.target === menuRef.current) closeMenu()
+        }}
+      >
+        <div className="navigation-drawer__header">
+          <div>
+            <span className="navigation-drawer__eyebrow">Møteplass</span>
+            <h2 id="navigation-drawer-title">Meny</h2>
+          </div>
+          <button type="button" className="navigation-drawer__close" aria-label="Lukk menyen" onClick={() => closeMenu()}>
+            <XMarkIcon aria-hidden="true" />
+          </button>
+        </div>
+        {user && (
+          <div className="navigation-drawer__identity">
+            <span className="navigation-drawer__avatar" aria-hidden="true">
+              {(user.name || "M").trim().charAt(0).toLocaleUpperCase("nb-NO")}
+            </span>
+            <span><strong>{user.name}</strong><small>{roleLabel(user.role)}</small></span>
+          </div>
+        )}
+        <nav className="navigation-drawer__links" aria-label="Hovedmeny">
+          {links.map(({ to, label, icon }) => (
             <Link
               key={to}
               to={to}
-              className={create ? "navbar__create" : undefined}
               aria-current={pathname === to ? "page" : undefined}
+              onClick={(event) => {
+                if (to === "/login") {
+                  event.preventDefault()
+                  openLoginFor(location)
+                  return
+                }
+                if (!user && (to === "/profile" || to === "/create")) {
+                  event.preventDefault()
+                  openLoginFor({ pathname: to, search: "", hash: "" })
+                  return
+                }
+                closeMenu()
+              }}
             >
-              {createElement(icon, { className: "navbar__icon", "aria-hidden": true })}
+              {createElement(icon, { "aria-hidden": true })}
               <span>{label}</span>
+              <span className="navigation-drawer__arrow" aria-hidden="true">›</span>
             </Link>
           ))}
         </nav>
-
         {user && (
-          <div className="navbar__user">
-            <div className="navbar__identity">
-              <strong>{user.name}</strong>
-              <span>{roleLabel(user.role)}</span>
-            </div>
-            <button type="button" onClick={onLogout}>Logg ut</button>
-          </div>
+          <button className="navigation-drawer__logout" type="button" onClick={() => {
+            closeMenu(onLogout)
+          }}>
+            <ArrowLeftOnRectangleIcon aria-hidden="true" />
+            Logg ut
+          </button>
         )}
-      </div>
+      </dialog>
+      {loginOpen && !user && (
+        <LoginDrawer
+          from={loginFrom || location}
+          onClose={() => {
+            setLoginOpen(false)
+            setLoginFrom(null)
+          }}
+        />
+      )}
     </header>
   )
 }

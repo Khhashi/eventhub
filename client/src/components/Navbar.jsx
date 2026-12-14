@@ -41,6 +41,7 @@ export default function Navbar({ user, onLogout }) {
   const isPastHero = usePastHero()
   const [loginOpen, setLoginOpen] = useState(false)
   const [loginFrom, setLoginFrom] = useState(null)
+  const [loginFromMenu, setLoginFromMenu] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuClosing, setMenuClosing] = useState(false)
   const menuRef = useRef(null)
@@ -76,6 +77,7 @@ export default function Navbar({ user, onLogout }) {
   }
 
   const openLoginFor = (from) => {
+    setLoginFromMenu(true)
     setLoginFrom(from)
     closeMenu(() => setLoginOpen(true))
   }
@@ -107,6 +109,7 @@ export default function Navbar({ user, onLogout }) {
               type="button"
               className="navbar__create-trigger"
               onClick={() => {
+                setLoginFromMenu(false)
                 setLoginFrom({ pathname: "/create", search: "", hash: "" })
                 setLoginOpen(true)
               }}
@@ -194,9 +197,17 @@ export default function Navbar({ user, onLogout }) {
       {loginOpen && !user && (
         <LoginDrawer
           from={loginFrom || location}
+          backLabel={loginFromMenu ? "Tilbake til meny" : "Tilbake"}
+          onBack={() => {
+            setLoginOpen(false)
+            setLoginFrom(null)
+            if (loginFromMenu) setMenuOpen(true)
+            setLoginFromMenu(false)
+          }}
           onClose={() => {
             setLoginOpen(false)
             setLoginFrom(null)
+            setLoginFromMenu(false)
           }}
         />
       )}

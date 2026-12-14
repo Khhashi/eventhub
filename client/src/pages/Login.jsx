@@ -3,7 +3,7 @@ import { createElement, useEffect, useRef, useState } from "react"
 import { loginWithGoogle } from "../api/auth"
 import { PAGE_PHOTOS } from "../utils/cover"
 import MessagePage from "../components/MessagePage"
-import { CalendarDaysIcon, MapPinIcon, UserGroupIcon } from "@heroicons/react/24/outline"
+import { ArrowLeftIcon, CalendarDaysIcon, MapPinIcon, UserGroupIcon } from "@heroicons/react/24/outline"
 
 const BENEFITS = [
   [UserGroupIcon, "Meld deg på og se hvem andre som kommer"],
@@ -57,7 +57,7 @@ function LoginOptions({ from, compact = false }) {
   )
 }
 
-export function LoginDrawer({ from, onClose }) {
+export function LoginDrawer({ from, onClose, onBack, backLabel = "Tilbake" }) {
   const dialogRef = useRef(null)
   const closeTimerRef = useRef(null)
   const [closing, setClosing] = useState(false)
@@ -77,15 +77,15 @@ export function LoginDrawer({ from, onClose }) {
     }
   }, [])
 
-  const close = () => {
+  const close = (afterClose = onClose) => {
     if (closing) return
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     if (reduceMotion) {
-      onClose()
+      afterClose?.()
       return
     }
     setClosing(true)
-    closeTimerRef.current = window.setTimeout(onClose, 240)
+    closeTimerRef.current = window.setTimeout(afterClose, 240)
   }
 
   return (
@@ -111,6 +111,14 @@ export function LoginDrawer({ from, onClose }) {
         </button>
       </div>
       <div className="login-drawer__body">
+        <button
+          className="login-drawer__back"
+          type="button"
+          onClick={() => close(onBack || onClose)}
+        >
+          <ArrowLeftIcon aria-hidden="true" />
+          <span>{backLabel}</span>
+        </button>
         <div className="login-drawer__intro">
           <div className="login-drawer__mark" aria-hidden="true"><span>m</span></div>
           <h3>Finn folk å gjøre ting med</h3>

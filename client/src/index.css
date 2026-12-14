@@ -575,6 +575,30 @@ button:disabled {
   padding: 4px 24px 26px;
 }
 
+.login-drawer__back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 44px;
+  margin: -4px 4px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--blue);
+  font-weight: 650;
+}
+
+.login-drawer__back:hover {
+  background: var(--soft);
+}
+
+.login-drawer__back svg {
+  width: 19px;
+  height: 19px;
+}
+
 .login-drawer__intro {
   padding: 20px;
   border-radius: 24px;
@@ -2556,6 +2580,7 @@ textarea:focus-visible {
   .navigation-drawer__links a,
   .navigation-drawer__close,
   .login-drawer__close,
+  .login-drawer__back,
   .login-drawer__continue {
     transition: transform 220ms var(--ease), background-color 220ms, color 220ms;
   }

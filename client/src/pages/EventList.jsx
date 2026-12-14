@@ -1,5 +1,5 @@
 import React, { Fragment, useCallback, useEffect, useRef, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import {
   fetchEvents,
@@ -37,6 +37,32 @@ const DATE_FILTERS = [
 ]
 
 export default function EventList({ initialEvents = null, onLoad }) {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedPage = Number.parseInt(searchParams.get("page") || "1", 10)
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
+  const mapEventId = searchParams.get("mapEvent")
+
+  const updateQuery = useCallback((changes) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      for (const [key, value] of Object.entries(changes)) {
+        if (value == null || value === "") next.delete(key)
+        else next.set(key, value)
+      }
+      return next
+    }, { replace: true })
+  }, [setSearchParams])
+
+  const setPage = (nextPage) => {
+    const value = typeof nextPage === "function" ? nextPage(page) : nextPage
+    updateQuery({
+      page: value > 1 ? String(value) : null,
+      mapEvent: null,
+    })
+  }
+
+  const setMapEventId = (id) => updateQuery({ mapEvent: id })
+
   const [events, setEvents] = useState(initialEvents || [])
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(!initialEvents)
@@ -45,9 +71,7 @@ export default function EventList({ initialEvents = null, onLoad }) {
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState("all")
   const [dateFilter, setDateFilter] = useState("all")
-  const [page, setPage] = useState(1)
   const [pendingActions, setPendingActions] = useState(new Set())
-  const [mapEventId, setMapEventId] = useState(null)
   const [focusRequest, setFocusRequest] = useState(null)
   const mapRef = useRef(null)
   const closeMessage = useCallback(() => setMessage(null), [])
@@ -195,8 +219,15 @@ export default function EventList({ initialEvents = null, onLoad }) {
     page * pageSize
   )
 
+  useEffect(() => {
+    if (loading || !mapEventId) return
+    if (!paginatedEvents.some((event) => event._id === mapEventId)) {
+      updateQuery({ mapEvent: null })
+    }
+  }, [loading, mapEventId, paginatedEvents, updateQuery])
+
   // Auto-adjust page if it becomes empty after filtering or deletion
-  if (page > pageCount) {
+  if (!loading && page > pageCount) {
     setPage(pageCount)
   }
 

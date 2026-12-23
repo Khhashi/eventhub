@@ -4,6 +4,7 @@ import { OAuth2Client } from "google-auth-library"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
 import { identify, protect } from "../middleware/authMiddleware.js"
+import { getIO } from "../socket.js"
 import { createLoginLimiter } from "../middleware/security.js"
 import { validateImage } from "../utils/image.js"
 import { consumeState, createState } from "../utils/oauthState.js"
@@ -55,6 +56,26 @@ router.post("/login", createLoginLimiter(), loginUser)
 router.post("/logout", identify, async (req, res) => {
   // Alle tokens brukeren har fått til nå slutter å virke, også kopier.
   if (req.user) await User.updateOne({ _id: req.user._id }, { $inc: { tokenVersion: 1 } })
+
+  res.clearCookie("eventflow_token", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+  })
+  res.status(204).end()
+})
+
+// Sletter kontoen, arrangementene brukeren har laget og alle påmeldingene.
+router.delete("/me", protect, async (req, res) => {
+  const id = req.user._id
+  const created = await Event.find({ createdBy: id }).select("_id").lean()
+  await Event.deleteMany({ createdBy: id })
+  await Event.updateMany({ attendees: id }, { $pull: { attendees: id } })
+  await User.deleteOne({ _id: id })
+
+  const io = getIO()
+  if (io) for (const event of created) io.emit("eventDeleted", event._id.toString())
 
   res.clearCookie("eventflow_token", {
     httpOnly: true,

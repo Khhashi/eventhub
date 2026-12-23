@@ -57,6 +57,23 @@ describe("Profile", () => {
     })
   })
 
+  it("deletes the account only after a second click", async () => {
+    const onAccountDeleted = vi.fn()
+    render(
+      <MemoryRouter>
+        <Profile onAccountDeleted={onAccountDeleted} />
+      </MemoryRouter>
+    )
+
+    fireEvent.click(await screen.findByRole("button", { name: "Slett konto" }))
+    expect(request).not.toHaveBeenCalledWith("/auth/me", { method: "DELETE" })
+
+    request.mockResolvedValueOnce(undefined)
+    fireEvent.click(screen.getByRole("button", { name: "Ja, slett kontoen min" }))
+    await vi.waitFor(() => expect(onAccountDeleted).toHaveBeenCalled())
+    expect(request).toHaveBeenLastCalledWith("/auth/me", { method: "DELETE" })
+  })
+
   it("asks logged-out users to log in instead of showing an error", async () => {
     request.mockRejectedValueOnce({
       message: "Du må logge inn først.",

@@ -122,7 +122,8 @@ button:disabled {
 /* Knapper */
 
 .button-primary,
-.button-secondary {
+.button-secondary,
+.button-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -147,6 +148,18 @@ button:disabled {
 
 .button-secondary {
   background: var(--soft);
+}
+
+.button-danger {
+  background: var(--red);
+  color: var(--white);
+}
+
+/* Sletting av konto står for seg selv nederst på profilen. */
+.profile-delete {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--soft-deep);
 }
 
 .button-secondary:hover:not(:disabled) {

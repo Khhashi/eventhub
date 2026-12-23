@@ -103,7 +103,17 @@ export default function App() {
             element={<ProtectedRoute user={user} authLoading={authLoading}><CreateEvent /></ProtectedRoute>}
           />
           <Route path="/login" element={<Login />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route
+            path="/profile"
+            element={
+              <Profile
+                onAccountDeleted={() => {
+                  setUser(null)
+                  navigate("/events")
+                }}
+              />
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

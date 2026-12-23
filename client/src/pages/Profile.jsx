@@ -37,7 +37,47 @@ function ProfileEvents({ title, events, empty, action, user }) {
   )
 }
 
-export default function Profile() {
+function DeleteAccount({ onDeleted }) {
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  const remove = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await request("/auth/me", { method: "DELETE" })
+      onDeleted?.()
+    } catch {
+      setError("Kunne ikke slette kontoen. Prøv igjen.")
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="profile-delete">
+      <h2>Slett konto</h2>
+      <p>Kontoen, arrangementene du har laget og påmeldingene dine slettes for godt.</p>
+      {confirming ? (
+        <div className="button-row">
+          <button type="button" className="button-danger" onClick={remove} disabled={busy}>
+            {busy ? "Sletter..." : "Ja, slett kontoen min"}
+          </button>
+          <button type="button" className="button-secondary" onClick={() => setConfirming(false)} disabled={busy}>
+            Avbryt
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="button-secondary" onClick={() => setConfirming(true)}>
+          Slett konto
+        </button>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </section>
+  )
+}
+
+export default function Profile({ onAccountDeleted }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -229,6 +269,8 @@ export default function Profile() {
           action={<Link to="/create">Opprett arrangement</Link>}
         />
       </div>
+
+      <DeleteAccount onDeleted={onAccountDeleted} />
     </div>
   )
 }

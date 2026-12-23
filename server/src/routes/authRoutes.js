@@ -146,9 +146,18 @@ router.get("/google/callback", async (req, res) => {
     })
 
     const payload = ticket.getPayload()
-    const { sub, email, name, picture } = payload
+    const { sub, email, name, picture, email_verified } = payload
 
     let user = await User.findOne({ googleId: sub })
+
+    // En eldre konto laget med passord kobles til Google når e-posten er bekreftet av Google.
+    if (!user && email_verified && typeof email === "string") {
+      user = await User.findOneAndUpdate(
+        { email, googleId: { $exists: false } },
+        { $set: { googleId: sub } },
+        { new: true }
+      )
+    }
 
     if (!user) {
       user = await User.create({

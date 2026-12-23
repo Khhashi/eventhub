@@ -162,6 +162,35 @@ describe("Google login", () => {
     expect(res.headers["set-cookie"].join()).toMatch(/eventflow_token=[^;]+;.*HttpOnly/)
   })
 
+  it("links an older password account to Google when Google has confirmed the email", async () => {
+    vi.spyOn(User, "findOne").mockResolvedValue(null)
+    const link = vi
+      .spyOn(User, "findOneAndUpdate")
+      .mockResolvedValue({ _id: "507f1f77bcf86cd799439011" })
+    const create = vi.spyOn(User, "create")
+    google.verifyIdToken.mockResolvedValue({
+      getPayload: () => ({
+        sub: "google-1",
+        email: "kari@example.com",
+        email_verified: true,
+        name: "Kari",
+      }),
+    })
+    const { state, cookie } = await startLogin()
+
+    const res = await request(app)
+      .get(`/api/auth/google/callback?code=abc&state=${state}`)
+      .set("Cookie", cookie)
+
+    expect(res.headers.location).toMatch(/\/events$/)
+    expect(link).toHaveBeenCalledWith(
+      { email: "kari@example.com", googleId: { $exists: false } },
+      { $set: { googleId: "google-1" } },
+      { new: true }
+    )
+    expect(create).not.toHaveBeenCalled()
+  })
+
   it.each([
     ["missing", () => ""],
     ["wrong", () => `&state=${"0".repeat(64)}`],

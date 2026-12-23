@@ -3,15 +3,10 @@ import jwt from "jsonwebtoken"
 import { OAuth2Client } from "google-auth-library"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
-import { identify, protect } from "../middleware/authMiddleware.js"
+import { protect, tokenUserIds } from "../middleware/authMiddleware.js"
 import { getIO } from "../socket.js"
-import { createLoginLimiter } from "../middleware/security.js"
 import { validateImage } from "../utils/image.js"
 import { consumeState, createState } from "../utils/oauthState.js"
-import {
-  registerUser,
-  loginUser,
-} from "../controllers/authController.js"
 
 const router = express.Router()
 
@@ -50,12 +45,14 @@ const generateToken = (user) => {
 }
 
 
-router.post("/register", registerUser)
-router.post("/login", createLoginLimiter(), loginUser)
+// Innlogging skjer bare med Google. Det finnes ingen ruter for passord.
 
-router.post("/logout", identify, async (req, res) => {
-  // Alle tokens brukeren har fått til nå slutter å virke, også kopier.
-  if (req.user) await User.updateOne({ _id: req.user._id }, { $inc: { tokenVersion: 1 } })
+router.post("/logout", async (req, res) => {
+  // Alle tokens brukeren har fått til nå slutter å virke, også kopier. Det gjelder hver bruker
+  // som har et gyldig token i forespørselen. Feiler databasen, svarer serveren med en feil
+  // i stedet for å late som utloggingen virket.
+  const ids = tokenUserIds(req)
+  if (ids.length > 0) await User.updateMany({ _id: { $in: ids } }, { $inc: { tokenVersion: 1 } })
 
   res.clearCookie("eventflow_token", {
     httpOnly: true,
@@ -176,9 +173,18 @@ router.get("/google/callback", async (req, res) => {
     })
 
     const payload = ticket.getPayload()
-    const { sub, email, name, picture } = payload
+    const { sub, email, name, picture, email_verified } = payload
 
     let user = await User.findOne({ googleId: sub })
+
+    // En eldre konto laget med passord kobles til Google når e-posten er bekreftet av Google.
+    if (!user && email_verified && typeof email === "string") {
+      user = await User.findOneAndUpdate(
+        { email, googleId: { $exists: false } },
+        { $set: { googleId: sub } },
+        { new: true }
+      )
+    }
 
     if (!user) {
       user = await User.create({

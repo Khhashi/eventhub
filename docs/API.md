@@ -17,8 +17,6 @@ Etter innlogging får du et JWT som varer i 7 dager. Etter Google-innlogging lag
 |---|---|---|---|
 | GET | `/auth/google` | Nei | Starter Google-innlogging |
 | GET | `/auth/google/callback` | Nei | Tar imot svaret fra Google. Svaret må komme fra samme nettleser som startet innloggingen |
-| POST | `/auth/register` | Nei | Lager konto med `name`, `email` og `password`. Passordet må ha minst 8 tegn |
-| POST | `/auth/login` | Nei | Logger inn med `email` og `password` |
 | POST | `/auth/logout` | Nei | Sletter innloggings-cookien. Svarer `204` |
 | GET | `/auth/me` | Ja | Viser `_id`, `name`, `email`, `role` og `picture` for den som er logget inn |
 | GET | `/auth/profile` | Ja | Viser brukeren, arrangementer brukeren har laget og arrangementer brukeren er meldt på |

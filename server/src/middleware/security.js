@@ -1,5 +1,5 @@
 import helmet from "helmet"
-import { ipKeyGenerator, rateLimit } from "express-rate-limit"
+import { rateLimit } from "express-rate-limit"
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000
 const isProduction = process.env.NODE_ENV === "production"
@@ -47,17 +47,4 @@ export const createWriteLimiter = (limit = 300) =>
     legacyHeaders: false,
     skip: (req) => ["GET", "HEAD", "OPTIONS"].includes(req.method),
     handler: tooManyRequests("For mange forespørsler. Vent litt og prøv igjen."),
-  })
-
-// Teller bare mislykkede forsøk, per IP-adresse og e-post, så passord ikke kan gjettes.
-export const createLoginLimiter = (limit = 10) =>
-  rateLimit({
-    windowMs: FIFTEEN_MINUTES,
-    limit,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    skipSuccessfulRequests: true,
-    keyGenerator: (req) =>
-      `${ipKeyGenerator(req.ip)}|${String(req.body?.email ?? "").toLowerCase()}`,
-    handler: tooManyRequests("For mange innloggingsforsøk. Prøv igjen om 15 minutter."),
   })

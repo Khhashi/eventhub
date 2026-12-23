@@ -4,13 +4,8 @@ import { OAuth2Client } from "google-auth-library"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
 import { protect } from "../middleware/authMiddleware.js"
-import { createLoginLimiter } from "../middleware/security.js"
 import { validateImage } from "../utils/image.js"
 import { consumeState, createState } from "../utils/oauthState.js"
-import {
-  registerUser,
-  loginUser,
-} from "../controllers/authController.js"
 
 const router = express.Router()
 
@@ -49,8 +44,7 @@ const generateToken = (id) => {
 }
 
 
-router.post("/register", registerUser)
-router.post("/login", createLoginLimiter(), loginUser)
+// Innlogging skjer bare med Google. Det finnes ingen ruter for passord.
 
 router.post("/logout", (req, res) => {
   res.clearCookie("eventflow_token", {
@@ -152,9 +146,18 @@ router.get("/google/callback", async (req, res) => {
     })
 
     const payload = ticket.getPayload()
-    const { sub, email, name, picture } = payload
+    const { sub, email, name, picture, email_verified } = payload
 
     let user = await User.findOne({ googleId: sub })
+
+    // En eldre konto laget med passord kobles til Google når e-posten er bekreftet av Google.
+    if (!user && email_verified && typeof email === "string") {
+      user = await User.findOneAndUpdate(
+        { email, googleId: { $exists: false } },
+        { $set: { googleId: sub } },
+        { new: true }
+      )
+    }
 
     if (!user) {
       user = await User.create({

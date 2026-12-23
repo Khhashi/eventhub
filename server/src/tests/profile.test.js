@@ -19,6 +19,22 @@ describe("Profile", () => {
     token = jwt.sign({ id: user._id }, process.env.JWT_SECRET)
   })
 
+  it("stops every token from working after logout", async () => {
+    const other = await User.create({ name: "Leaver", email: "leaver@test.com" })
+    const old = jwt.sign({ id: other._id }, process.env.JWT_SECRET)
+    const me = () => request(app).get("/api/auth/me").set("Authorization", `Bearer ${old}`)
+
+    expect((await me()).status).toBe(200)
+    const out = await request(app).post("/api/auth/logout").set("Authorization", `Bearer ${old}`)
+    expect(out.status).toBe(204)
+    expect((await me()).status).toBe(401)
+    // A new sign-in gets a token that works.
+    const fresh = jwt.sign({ id: other._id, v: 1 }, process.env.JWT_SECRET)
+    const again = await request(app).get("/api/auth/me").set("Authorization", `Bearer ${fresh}`)
+    expect(again.status).toBe(200)
+    expect(again.body).not.toHaveProperty("tokenVersion")
+  })
+
   it("returns 401 without token", async () => {
     const res = await request(app).get("/api/auth/profile")
     expect(res.status).toBe(401)

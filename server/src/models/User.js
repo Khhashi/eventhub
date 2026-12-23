@@ -27,6 +27,11 @@ const userSchema = new mongoose.Schema(
     picture: {
       type: String, 
     },
+    // Økes ved utlogging. Tokens med et eldre tall virker ikke lenger.
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true }
 )

@@ -25,7 +25,13 @@ const userFromRequest = async (req) => {
     algorithms: ["HS256"],
   })
 
-  return User.findById(decoded.id).select("_id name email role picture").lean()
+  const user = await User.findById(decoded.id)
+    .select("_id name email role picture tokenVersion")
+    .lean()
+  // Et token fra før siste utlogging gjelder ikke.
+  if (!user || (user.tokenVersion ?? 0) !== (decoded.v ?? 0)) return null
+  delete user.tokenVersion
+  return user
 }
 
 // Setter req.user hvis besøkende er logget inn, men slipper alle gjennom.

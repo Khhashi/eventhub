@@ -57,7 +57,10 @@ function DeleteAccount({ onDeleted }) {
   return (
     <section className="profile-delete">
       <h2>Slett konto</h2>
-      <p>Kontoen, arrangementene du har laget og påmeldingene dine slettes for godt.</p>
+      <p>
+        Kontoen, arrangementene du har laget og påmeldingene dine slettes for godt.{" "}
+        <Link to="/personvern">Les om personvern</Link>.
+      </p>
       {confirming ? (
         <div className="button-row">
           <button type="button" className="button-danger" onClick={remove} disabled={busy}>

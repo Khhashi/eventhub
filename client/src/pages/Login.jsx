@@ -53,6 +53,7 @@ function LoginOptions({ from, compact = false }) {
         ))}
       </ul>
       {!compact && <Link to="/events" className="text-button">Se arrangementene uten å logge inn</Link>}
+      <Link to="/personvern" className="text-button">Slik bruker vi opplysningene dine</Link>
     </>
   )
 }

@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken"
 import { OAuth2Client } from "google-auth-library"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
-import { protect } from "../middleware/authMiddleware.js"
+import { protect, tokenUserIds } from "../middleware/authMiddleware.js"
 import { validateImage } from "../utils/image.js"
 import { consumeState, createState } from "../utils/oauthState.js"
 
@@ -37,8 +37,8 @@ const client = new OAuth2Client(
   process.env.GOOGLE_CLIENT_SECRET
 )
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
+const generateToken = (user) => {
+  return jwt.sign({ id: user._id, v: user.tokenVersion ?? 0 }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   })
 }
@@ -46,7 +46,13 @@ const generateToken = (id) => {
 
 // Innlogging skjer bare med Google. Det finnes ingen ruter for passord.
 
-router.post("/logout", (req, res) => {
+router.post("/logout", async (req, res) => {
+  // Alle tokens brukeren har fått til nå slutter å virke, også kopier. Det gjelder hver bruker
+  // som har et gyldig token i forespørselen. Feiler databasen, svarer serveren med en feil
+  // i stedet for å late som utloggingen virket.
+  const ids = tokenUserIds(req)
+  if (ids.length > 0) await User.updateMany({ _id: { $in: ids } }, { $inc: { tokenVersion: 1 } })
+
   res.clearCookie("eventflow_token", {
     httpOnly: true,
     sameSite: "lax",
@@ -169,7 +175,7 @@ router.get("/google/callback", async (req, res) => {
       })
     }
 
-    const token = generateToken(user._id)
+    const token = generateToken(user)
 
     res.cookie("eventflow_token", token, {
       httpOnly: true,

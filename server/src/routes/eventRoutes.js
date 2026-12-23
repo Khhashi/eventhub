@@ -11,7 +11,7 @@ import {
   unregisterFromEvent,
 } from "../controllers/eventController.js"
 
-import { protect, authorize } from "../middleware/authMiddleware.js"
+import { identify, protect, authorize } from "../middleware/authMiddleware.js"
 import validateId from "../middleware/validateId.js"
 
 const router = express.Router()
@@ -19,9 +19,9 @@ const router = express.Router()
 router.param("id", validateId)
 
 
-router.get("/", getEvents)
+router.get("/", identify, getEvents)
 
-router.get("/:id", getEventById)
+router.get("/:id", identify, getEventById)
 
 router.get("/:id/image", getEventImage)
 

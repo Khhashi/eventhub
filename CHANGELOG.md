@@ -5,6 +5,7 @@ Her står viktige endringer i Møteplass. Versjonene følger [semantisk versjone
 ## [Unreleased]
 
 ### Endret
+- Serveren har ikke lenger ruter for registrering og innlogging med passord. Innlogging skjer bare med Google.
 - Bruker OpenStreetMap som ett gratis kartlag for hele verden.
 - Viser kartet mens arrangementsstedene slås opp, og reduserer kartets høyde på desktop og mobil.
 

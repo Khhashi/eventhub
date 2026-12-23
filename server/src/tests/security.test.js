@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken"
 import request from "supertest"
 import app from "../app.js"
 import User from "../models/User.js"
-import { createLoginLimiter, createWriteLimiter } from "../middleware/security.js"
+import { createWriteLimiter } from "../middleware/security.js"
 import { validateImage } from "../utils/image.js"
 import validateEvent from "../utils/validateEvent.js"
 
@@ -63,16 +63,6 @@ describe("Rate limits", () => {
     return testApp
   }
 
-  it("blocks repeated failed logins for one account without blocking others", async () => {
-    const testApp = createApp(createLoginLimiter(2), 401)
-    const login = (email) => request(testApp).post("/").send({ email })
-
-    expect((await login("kari@example.com")).status).toBe(401)
-    expect((await login("KARI@example.com")).status).toBe(401)
-    expect((await login("kari@example.com")).status).toBe(429)
-    expect((await login("ola@example.com")).status).toBe(401)
-  })
-
   it("limits changes but not reading", async () => {
     const testApp = createApp(createWriteLimiter(1), 200)
 
@@ -83,25 +73,6 @@ describe("Rate limits", () => {
 })
 
 describe("Input validation", () => {
-  it("does not pass query objects to the database on login", async () => {
-    const findOne = vi.spyOn(User, "findOne")
-    const res = await request(app)
-      .post("/api/auth/login")
-      .send({ email: { $ne: null }, password: "password123" })
-
-    expect(res.status).toBe(400)
-    expect(findOne).not.toHaveBeenCalled()
-  })
-
-  it.each([
-    { name: "Kari", email: "ikke-epost", password: "password123" },
-    { name: "Kari", email: "kari@example.com", password: "kort" },
-    { name: { $gt: "" }, email: "kari@example.com", password: "password123" },
-  ])("rejects invalid registration %#", async (body) => {
-    const res = await request(app).post("/api/auth/register").send(body)
-    expect(res.status).toBe(400)
-  })
-
   it("answers 404 instead of a server error for malformed ids", async () => {
     expect((await request(app).get("/api/events/ikke-en-id")).status).toBe(404)
     expect((await request(app).get("/api/events/ikke-en-id/image")).status).toBe(404)

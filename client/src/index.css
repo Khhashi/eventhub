@@ -3017,3 +3017,16 @@ textarea:focus-visible {
     transform: translateY(70px) scale(0.93);
   }
 }
+
+/* Personvernsiden er ren tekst, så linjene holdes korte. */
+.privacy {
+  max-width: 68ch;
+}
+
+.privacy h2 {
+  margin-top: 32px;
+}
+
+.privacy ul {
+  padding-left: 20px;
+}

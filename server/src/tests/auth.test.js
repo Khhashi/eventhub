@@ -1,53 +1,12 @@
 import request from "supertest"
 import app from "../app.js"
-import User from "../models/User.js"
-import { connectTestDB, disconnectTestDB } from "./setupTestDB.js"
 
 describe("Auth", () => {
-  it("registers user", async () => {
-    const res = await request(app)
-      .post("/api/auth/register")
-      .send({
-        name: "Test User",
-        email: "test@example.com",
-        password: "password123",
-      })
+  it("has no sign-up or sign-in with a password", async () => {
+    const body = { name: "Kari", email: "kari@example.com", password: "password123" }
 
-    expect(res.status).toBe(201)
-    expect(res.body.token).toBeDefined()
-  })
-
-  it("does not allow registration to assign an elevated role", async () => {
-    const res = await request(app)
-      .post("/api/auth/register")
-      .send({
-        name: "Untrusted User",
-        email: "untrusted@example.com",
-        password: "password123",
-        role: "admin",
-      })
-
-    expect(res.status).toBe(201)
-    expect(res.body.role).toBe("user")
-
-    const user = await User.findOne({ email: "untrusted@example.com" })
-    expect(user.role).toBe("user")
-  })
-
-  it("fails login with wrong credentials", async () => {
-    await User.create({
-      name: "Test User",
-      email: "wrong@example.com",
-      password: "password123",
-    })
-
-    const res = await request(app)
-      .post("/api/auth/login")
-      .send({
-        email: "wrong@example.com",
-        password: "wrongpass",
-      })
-
-    expect(res.status).toBe(401)
+    expect((await request(app).post("/api/auth/register").send(body)).status).toBe(404)
+    expect((await request(app).post("/api/auth/login").send(body)).status).toBe(404)
   })
 })
+

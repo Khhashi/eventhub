@@ -67,12 +67,22 @@ router.post("/logout", async (req, res) => {
 router.delete("/me", protect, async (req, res) => {
   const id = req.user._id
   const created = await Event.find({ createdBy: id }).select("_id").lean()
+  const joined = await Event.find({ attendees: id, createdBy: { $ne: id } })
+    .select("_id")
+    .lean()
   await Event.deleteMany({ createdBy: id })
   await Event.updateMany({ attendees: id }, { $pull: { attendees: id } })
   await User.deleteOne({ _id: id })
 
   const io = getIO()
-  if (io) for (const event of created) io.emit("eventDeleted", event._id.toString())
+  if (io) {
+    for (const event of created) io.emit("eventDeleted", event._id.toString())
+    // Andre arrangementer har fått en ledig plass, og kanskje noen fra ventelisten.
+    const changed = await Event.find({ _id: { $in: joined.map((event) => event._id) } })
+      .populate("createdBy", "name picture")
+      .populate("attendees", "name picture")
+    for (const event of changed) io.emit("eventRegistrationUpdated", event)
+  }
 
   res.clearCookie("eventflow_token", {
     httpOnly: true,

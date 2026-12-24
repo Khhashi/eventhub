@@ -3,6 +3,9 @@ import jwt from "jsonwebtoken"
 import app from "../app.js"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
+const emit = vi.hoisted(() => vi.fn())
+vi.mock("../socket.js", () => ({ getIO: () => ({ emit }), initSocket: () => {} }))
+
 import { connectTestDB, disconnectTestDB } from "./setupTestDB.js"
 
 describe("Profile", () => {
@@ -57,6 +60,28 @@ describe("Profile", () => {
     expect((await Event.findById(other._id)).attendees.map(String)).toEqual([
       staying._id.toString(),
     ])
+  })
+
+  it("tells connected clients about events the user left", async () => {
+    emit.mockClear()
+    const leaving = await User.create({ name: "Joiner", email: "joiner@test.com" })
+    const host = await User.create({ name: "Host", email: "host@test.com" })
+    const event = await Event.create({
+      title: "Joined",
+      description: "D",
+      date: new Date(),
+      category: "Tech",
+      location: "Oslo",
+      createdBy: host._id,
+      attendees: [leaving._id],
+    })
+    const auth = `Bearer ${jwt.sign({ id: leaving._id }, process.env.JWT_SECRET)}`
+
+    await request(app).delete("/api/auth/me").set("Authorization", auth)
+
+    const sent = emit.mock.calls.find(([name]) => name === "eventRegistrationUpdated")
+    expect(sent?.[1]._id.toString()).toBe(event._id.toString())
+    expect(sent?.[1].attendees).toHaveLength(0)
   })
 
   it("returns 401 without token", async () => {

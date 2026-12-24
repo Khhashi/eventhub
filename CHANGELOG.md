@@ -4,6 +4,9 @@ Her står viktige endringer i Møteplass. Versjonene følger [semantisk versjone
 
 ## [Unreleased]
 
+### Lagt til
+- Du kan slette kontoen din fra profilen. Arrangementene du har laget og påmeldingene dine slettes også.
+
 ### Endret
 - Utlogging gjør alle tokens brukeren har fått ugyldige, også kopier.
 - Serveren har ikke lenger ruter for registrering og innlogging med passord. Innlogging skjer bare med Google.

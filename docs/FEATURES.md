@@ -25,9 +25,10 @@
 - Bare arrangøren eller en admin kan endre eller slette et arrangement.
 - Google-innloggingen godtar bare svaret i nettleseren som startet innloggingen.
 - Nettleseren kan bare laste innhold fra godkjente kilder.
-- Appen begrenser gjentatte innloggingsforsøk og for mange endringer.
+- Utlogging stopper alle brukerens tokens og åpne forbindelser.
+- Appen begrenser hvor mange endringer som kan gjøres fra samme IP-adresse.
 - Serveren sjekker feltene og bildefilene som lastes opp.
 - Bilder endres i nettleseren slik at GPS-posisjon og andre skjulte data fjernes.
 - CodeQL ser etter sikkerhetsfeil. CI stopper hvis den finner alvorlig sårbare pakker.
 
-Se [sikkerhetspolicyen](../SECURITY.md) for hvordan du melder fra om sikkerhetsfeil.
+Les [sikkerhetsgjennomgangen](SECURITY-REVIEW.md) for å se hva som er funnet og rettet. Se [sikkerhetspolicyen](../SECURITY.md) for hvordan du melder fra om sikkerhetsfeil.

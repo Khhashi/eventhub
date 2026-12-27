@@ -15,6 +15,12 @@ Her står viktige endringer i Møteplass. Versjonene følger [semantisk versjone
 - Bruker OpenStreetMap som ett gratis kartlag for hele verden.
 - Viser kartet mens arrangementsstedene slås opp, og reduserer kartets høyde på desktop og mobil.
 
+### Sikkerhet
+- Utlogging og sletting av konto lukker åpne Socket.IO-forbindelser.
+- Lokale adresser er ikke lenger godkjent opprinnelse i produksjon.
+- En ødelagt cookie stopper ikke lenger utlogging.
+- Gitleaks leter etter nøkler i git-historikken. Se [sikkerhetsgjennomgangen](docs/SECURITY-REVIEW.md).
+
 ## [3.4.0] - 2026-12-10
 
 ### Lagt til

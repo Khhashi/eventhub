@@ -54,6 +54,30 @@ describe("Security headers", () => {
   })
 })
 
+describe("Local origins", () => {
+  const fromLocalhost = () =>
+    request(app).get("/api/health").set("Origin", "http://localhost:5173")
+
+  it("are allowed during development", async () => {
+    expect((await fromLocalhost()).status).toBe(200)
+  })
+
+  it("are refused in production", async () => {
+    vi.stubEnv("NODE_ENV", "production")
+    vi.stubEnv("CLIENT_URL", "https://moteplass.example")
+
+    expect((await fromLocalhost()).status).toBe(403)
+  })
+})
+
+describe("Broken cookies", () => {
+  it("do not stop a logout", async () => {
+    const res = await request(app).post("/api/auth/logout").set("Cookie", "annet=%E0%A4%A")
+
+    expect(res.status).toBe(204)
+  })
+})
+
 describe("Rate limits", () => {
   const createApp = (limiter, status) => {
     const testApp = express()

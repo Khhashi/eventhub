@@ -1,6 +1,15 @@
 import jwt from "jsonwebtoken"
 import User from "../models/User.js"
 
+// En ødelagt cookie skal ikke stoppe hele forespørselen, for eksempel utlogging.
+const decode = (value) => {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 const readCookies = (req) =>
   Object.fromEntries(
     (req.headers.cookie || "")
@@ -8,7 +17,7 @@ const readCookies = (req) =>
       .filter(Boolean)
       .map((cookie) => {
         const [key, ...value] = cookie.trim().split("=")
-        return [key, decodeURIComponent(value.join("="))]
+        return [key, decode(value.join("="))]
       })
   )
 

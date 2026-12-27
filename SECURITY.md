@@ -16,8 +16,8 @@ Fortell hva som kan skje, hvordan feilen kan gjenskapes, og gjerne hvordan den k
 - Bare token signert med HS256 godtas.
 - Google-innlogging bruker en engangsverdi (`state`). Svaret virker bare i nettleseren som startet innloggingen.
 - Serveren sjekker roller og eierskap. Brukeren kan ikke velge sin egen rolle.
-- Passord lagres som bcrypt-hash.
-- Etter 10 mislykkede forsøk fra samme IP-adresse stoppes innloggingen i opptil 15 minutter.
+- Innlogging skjer bare med Google. Appen tar ikke imot passord.
+- Utlogging gjør alle brukerens tokens ugyldige og lukker åpne Socket.IO-forbindelser. Det samme skjer når kontoen slettes.
 
 ### Data og bilder
 - Serveren sjekker type, lengde og dato i alle felt. Innloggingen kan ikke brukes til å sende databasespørringer.
@@ -29,11 +29,12 @@ Fortell hva som kan skje, hvordan feilen kan gjenskapes, og gjerne hvordan den k
 ### Nettleser og nettverk
 - `Content-Security-Policy` tillater bare kildene i [security.js](server/src/middleware/security.js).
 - Appen bruker også `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` og `Strict-Transport-Security`.
-- CORS tillater bare kjente domener.
+- CORS tillater bare kjente domener. Lokale adresser godtas bare under utvikling.
 - Fra én IP-adresse kan det gjøres høyst 300 endringer på 15 minutter.
 
 ### Pakker og bygging
 - `npm audit` kjøres på hver pull request og stopper ved alvorlige funn.
+- Gitleaks leter etter nøkler i hele git-historikken på hver pull request.
 - CodeQL leter etter sikkerhetsfeil ved hver pull request og hver uke.
 - Dependabot foreslår oppdateringer hver uke.
 - GitHub Actions bruker faste versjoner og har bare lesetilgang, bortsett fra CodeQL som kan sende inn funn.

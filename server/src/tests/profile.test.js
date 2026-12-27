@@ -4,7 +4,8 @@ import app from "../app.js"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
 const emit = vi.hoisted(() => vi.fn())
-vi.mock("../socket.js", () => ({ getIO: () => ({ emit }), initSocket: () => {} }))
+const disconnectUsers = vi.hoisted(() => vi.fn())
+vi.mock("../socket.js", () => ({ getIO: () => ({ emit }), initSocket: () => {}, disconnectUsers }))
 
 import { connectTestDB, disconnectTestDB } from "./setupTestDB.js"
 
@@ -31,6 +32,7 @@ describe("Profile", () => {
     expect((await me()).status).toBe(200)
     const out = await request(app).post("/api/auth/logout").set("Authorization", `Bearer ${old}`)
     expect(out.status).toBe(204)
+    expect(disconnectUsers).toHaveBeenLastCalledWith([other._id.toString()])
     expect((await me()).status).toBe(401)
     // A new sign-in gets a token that works.
     const fresh = jwt.sign({ id: other._id, v: 1 }, process.env.JWT_SECRET)
@@ -55,6 +57,7 @@ describe("Profile", () => {
     const res = await request(app).delete("/api/auth/me").set("Authorization", auth)
 
     expect(res.status).toBe(204)
+    expect(disconnectUsers).toHaveBeenLastCalledWith([leaving._id])
     expect(await User.findById(leaving._id)).toBeNull()
     expect(await Event.findById(own._id)).toBeNull()
     expect((await Event.findById(other._id)).attendees.map(String)).toEqual([

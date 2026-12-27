@@ -4,7 +4,7 @@ import { OAuth2Client } from "google-auth-library"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
 import { protect, tokenUserIds } from "../middleware/authMiddleware.js"
-import { getIO } from "../socket.js"
+import { disconnectUsers, getIO } from "../socket.js"
 import { validateImage } from "../utils/image.js"
 import { consumeState, createState } from "../utils/oauthState.js"
 
@@ -53,6 +53,7 @@ router.post("/logout", async (req, res) => {
   // i stedet for å late som utloggingen virket.
   const ids = tokenUserIds(req)
   if (ids.length > 0) await User.updateMany({ _id: { $in: ids } }, { $inc: { tokenVersion: 1 } })
+  disconnectUsers(ids)
 
   res.clearCookie("eventflow_token", {
     httpOnly: true,
@@ -73,6 +74,7 @@ router.delete("/me", protect, async (req, res) => {
   await Event.deleteMany({ createdBy: id })
   await Event.updateMany({ attendees: id }, { $pull: { attendees: id } })
   await User.deleteOne({ _id: id })
+  disconnectUsers([id])
 
   const io = getIO()
   if (io) {

@@ -13,6 +13,7 @@ import EditEvent from "./pages/EditEvent"
 import EventDetails from "./pages/EventDetails"
 import Login from "./pages/Login"
 import Profile from "./pages/Profile"
+import Privacy from "./pages/Privacy"
 import NotFound from "./pages/NotFound"
 import { getMe } from "./api/auth"
 import Navbar from "./components/Navbar"
@@ -103,7 +104,18 @@ export default function App() {
             element={<ProtectedRoute user={user} authLoading={authLoading}><CreateEvent /></ProtectedRoute>}
           />
           <Route path="/login" element={<Login />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route path="/personvern" element={<Privacy />} />
+          <Route
+            path="/profile"
+            element={
+              <Profile
+                onAccountDeleted={() => {
+                  setUser(null)
+                  navigate("/events")
+                }}
+              />
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

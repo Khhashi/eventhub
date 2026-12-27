@@ -30,6 +30,7 @@ Lokale arrangementer er ofte spredt på mange forskjellige sider og grupper. Jeg
 - Påmeldinger og ledige plasser oppdateres med en gang for alle med Socket.IO.
 - Kart, venteliste, maks antall plasser og eksport til kalender.
 - Bilder renses for GPS-data før de lastes opp.
+- [Sikkerhetsgjennomgang](docs/SECURITY-REVIEW.md): fant og rettet tre svakheter, med tester for hver av dem.
 
 **Teknologi:** React, Vite, Leaflet · Node.js, Express 5 · MongoDB · Socket.IO · Vitest, Supertest · Render
 
@@ -38,6 +39,6 @@ Lokale arrangementer er ofte spredt på mange forskjellige sider og grupper. Jeg
 - [Funksjoner og sikkerhet](docs/FEATURES.md)
 - [Kjør appen på din maskin](docs/DEVELOPMENT.md)
 - [Arkitektur](docs/ARCHITECTURE.md) · [API-dokumentasjon](docs/API.md)
-- [Bidra](CONTRIBUTING.md) · [Sikkerhetspolicy](SECURITY.md) · [Endringslogg](CHANGELOG.md) · [Stemningsbilder](client/src/assets/covers/README.md)
+- [Bidra](CONTRIBUTING.md) · [Sikkerhetspolicy](SECURITY.md) · [Sikkerhetsgjennomgang](docs/SECURITY-REVIEW.md) · [Endringslogg](CHANGELOG.md) · [Stemningsbilder](client/src/assets/covers/README.md)
 
 Kartdata: © [OpenStreetMap-bidragsytere](https://www.openstreetmap.org/copyright) · [MIT-lisens](LICENSE) ([engelsk original](LICENSE.en.md))

@@ -2,6 +2,10 @@ import request from "supertest"
 import jwt from "jsonwebtoken"
 import app from "../app.js"
 import User from "../models/User.js"
+import Event from "../models/Event.js"
+const emit = vi.hoisted(() => vi.fn())
+vi.mock("../socket.js", () => ({ getIO: () => ({ emit }), initSocket: () => {} }))
+
 import { connectTestDB, disconnectTestDB } from "./setupTestDB.js"
 
 describe("Profile", () => {
@@ -33,6 +37,51 @@ describe("Profile", () => {
     const again = await request(app).get("/api/auth/me").set("Authorization", `Bearer ${fresh}`)
     expect(again.status).toBe(200)
     expect(again.body).not.toHaveProperty("tokenVersion")
+  })
+
+  it("deletes the account with its events and sign-ups", async () => {
+    const leaving = await User.create({ name: "Gone", email: "gone@test.com" })
+    const staying = await User.create({ name: "Stays", email: "stays@test.com" })
+    const auth = `Bearer ${jwt.sign({ id: leaving._id }, process.env.JWT_SECRET)}`
+    const base = { description: "D", date: new Date(), category: "Tech", location: "Oslo" }
+    const own = await Event.create({ ...base, title: "Own", createdBy: leaving._id })
+    const other = await Event.create({
+      ...base,
+      title: "Other",
+      createdBy: staying._id,
+      attendees: [leaving._id, staying._id],
+    })
+
+    const res = await request(app).delete("/api/auth/me").set("Authorization", auth)
+
+    expect(res.status).toBe(204)
+    expect(await User.findById(leaving._id)).toBeNull()
+    expect(await Event.findById(own._id)).toBeNull()
+    expect((await Event.findById(other._id)).attendees.map(String)).toEqual([
+      staying._id.toString(),
+    ])
+  })
+
+  it("tells connected clients about events the user left", async () => {
+    emit.mockClear()
+    const leaving = await User.create({ name: "Joiner", email: "joiner@test.com" })
+    const host = await User.create({ name: "Host", email: "host@test.com" })
+    const event = await Event.create({
+      title: "Joined",
+      description: "D",
+      date: new Date(),
+      category: "Tech",
+      location: "Oslo",
+      createdBy: host._id,
+      attendees: [leaving._id],
+    })
+    const auth = `Bearer ${jwt.sign({ id: leaving._id }, process.env.JWT_SECRET)}`
+
+    await request(app).delete("/api/auth/me").set("Authorization", auth)
+
+    const sent = emit.mock.calls.find(([name]) => name === "eventRegistrationUpdated")
+    expect(sent?.[1]._id.toString()).toBe(event._id.toString())
+    expect(sent?.[1].attendees).toHaveLength(0)
   })
 
   it("returns 401 without token", async () => {

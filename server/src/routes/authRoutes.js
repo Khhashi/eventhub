@@ -4,6 +4,7 @@ import { OAuth2Client } from "google-auth-library"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
 import { protect, tokenUserIds } from "../middleware/authMiddleware.js"
+import { getIO } from "../socket.js"
 import { validateImage } from "../utils/image.js"
 import { consumeState, createState } from "../utils/oauthState.js"
 
@@ -52,6 +53,36 @@ router.post("/logout", async (req, res) => {
   // i stedet for å late som utloggingen virket.
   const ids = tokenUserIds(req)
   if (ids.length > 0) await User.updateMany({ _id: { $in: ids } }, { $inc: { tokenVersion: 1 } })
+
+  res.clearCookie("eventflow_token", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+  })
+  res.status(204).end()
+})
+
+// Sletter kontoen, arrangementene brukeren har laget og alle påmeldingene.
+router.delete("/me", protect, async (req, res) => {
+  const id = req.user._id
+  const created = await Event.find({ createdBy: id }).select("_id").lean()
+  const joined = await Event.find({ attendees: id, createdBy: { $ne: id } })
+    .select("_id")
+    .lean()
+  await Event.deleteMany({ createdBy: id })
+  await Event.updateMany({ attendees: id }, { $pull: { attendees: id } })
+  await User.deleteOne({ _id: id })
+
+  const io = getIO()
+  if (io) {
+    for (const event of created) io.emit("eventDeleted", event._id.toString())
+    // Andre arrangementer har fått en ledig plass, og kanskje noen fra ventelisten.
+    const changed = await Event.find({ _id: { $in: joined.map((event) => event._id) } })
+      .populate("createdBy", "name picture")
+      .populate("attendees", "name picture")
+    for (const event of changed) io.emit("eventRegistrationUpdated", event)
+  }
 
   res.clearCookie("eventflow_token", {
     httpOnly: true,

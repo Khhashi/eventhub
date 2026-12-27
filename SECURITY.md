@@ -36,6 +36,7 @@ Fortell hva som kan skje, hvordan feilen kan gjenskapes, og gjerne hvordan den k
 - `npm audit` kjøres på hver pull request og stopper ved alvorlige funn.
 - Gitleaks leter etter nøkler i hele git-historikken på hver pull request.
 - CodeQL leter etter sikkerhetsfeil ved hver pull request og hver uke.
+- Semgrep stopper pull requests som legger til kjente usikre mønstre.
 - Dependabot foreslår oppdateringer hver uke.
 - GitHub Actions bruker faste versjoner og har bare lesetilgang, bortsett fra CodeQL som kan sende inn funn.
 

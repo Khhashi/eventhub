@@ -2,19 +2,18 @@ import { Server } from "socket.io"
 import jwt from "jsonwebtoken"
 import mongoose from "mongoose"
 import User from "./models/User.js"
+import { allowedOrigins } from "./utils/allowedOrigins.js"
 
 let io = null
+
+const userRoom = (id) => `user:${id}`
 
 export function initSocket(server) {
   if (process.env.NODE_ENV === "test") return
 
   io = new Server(server, {
     cors: {
-      origin: [
-        process.env.CLIENT_URL || "http://localhost:5173",
-        "http://localhost:5173",
-        "http://localhost:5174",
-      ],
+      origin: allowedOrigins(),
       credentials: true,
     },
   })
@@ -51,6 +50,7 @@ export function initSocket(server) {
 
   io.on("connection", (socket) => {
     socket.join("global")
+    socket.join(userRoom(socket.user._id))
 
     socket.on("join_event", (eventId) => {
       if (mongoose.isObjectIdOrHexString(eventId)) socket.join(`event:${eventId}`)
@@ -60,6 +60,12 @@ export function initSocket(server) {
       if (mongoose.isObjectIdOrHexString(eventId)) socket.leave(`event:${eventId}`)
     })
   })
+}
+
+// Tokenet sjekkes bare når klienten kobler til. Uten dette får en åpen forbindelse
+// fortsatt navn på deltakere etter at brukeren er logget ut eller slettet.
+export function disconnectUsers(ids) {
+  if (io && ids.length > 0) io.in(ids.map(userRoom)).disconnectSockets(true)
 }
 
 export function getIO() {

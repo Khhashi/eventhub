@@ -17,13 +17,12 @@ Etter innlogging får du et JWT som varer i 7 dager. Etter Google-innlogging lag
 |---|---|---|---|
 | GET | `/auth/google` | Nei | Starter Google-innlogging |
 | GET | `/auth/google/callback` | Nei | Tar imot svaret fra Google. Svaret må komme fra samme nettleser som startet innloggingen |
-| POST | `/auth/logout` | Nei | Sletter innloggings-cookien. Svarer `204` |
+| POST | `/auth/logout` | Nei | Sletter innloggings-cookien, gjør alle brukerens tokens ugyldige og lukker åpne Socket.IO-forbindelser. Svarer `204` |
 | GET | `/auth/me` | Ja | Viser `_id`, `name`, `email`, `role` og `picture` for den som er logget inn |
+| DELETE | `/auth/me` | Ja | Sletter kontoen, arrangementene og påmeldingene. Svarer `204` |
 | GET | `/auth/profile` | Ja | Viser brukeren, arrangementer brukeren har laget og arrangementer brukeren er meldt på |
 | PUT | `/auth/profile/picture` | Ja | Legger til eller endrer profilbilde. Se [Bilder](#bilder) |
 | DELETE | `/auth/profile/picture` | Ja | Fjerner profilbildet. Svarer `204` |
-
-`register` og `login` svarer med `_id`, `name`, `email`, `role`, `picture` og `token`.
 
 ## Arrangementer
 
@@ -93,16 +92,13 @@ Feilmeldinger har formen `{ "message": "..." }`.
 
 ## Grenser for forespørsler
 
-Grensene gjelder for hver 15-minuttersperiode:
-
-- Høyst 10 mislykkede innlogginger per IP-adresse og e-postadresse.
-- Høyst 300 endringer (`POST`, `PUT`, `DELETE`) per IP-adresse.
+Fra én IP-adresse kan det gjøres høyst 300 endringer (`POST`, `PUT`, `DELETE`) på 15 minutter.
 
 Forespørsler som bare leser data, har ingen grense.
 
 ## Oppdateringer med en gang
 
-Socket.IO krever innlogging. Serveren sender disse hendelsene til alle som er koblet til:
+Socket.IO krever innlogging. Forbindelsen lukkes når brukeren logger ut eller sletter kontoen. Serveren sender disse hendelsene til alle som er koblet til:
 
 | Hendelse | Innhold |
 |---|---|

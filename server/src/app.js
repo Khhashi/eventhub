@@ -8,6 +8,7 @@ import authRoutes from "./routes/authRoutes.js"
 import eventRoutes from "./routes/eventRoutes.js"
 import errorHandler from "./middleware/errorHandler.js"
 import { createWriteLimiter, securityHeaders } from "./middleware/security.js"
+import { allowedOrigins } from "./utils/allowedOrigins.js"
 
 dotenv.config()
 
@@ -23,14 +24,7 @@ app.use(express.json({ limit: "4mb" }))
 app.use(
   cors({
     origin: (origin, callback) => {
-      const allowedOrigins = [
-        process.env.CLIENT_URL || "http://localhost:5173",
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "https://eventmeeting-f3eu.onrender.com",
-      ]
-
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins().includes(origin)) {
         return callback(null, true)
       }
 

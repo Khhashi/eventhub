@@ -24,7 +24,7 @@ Møteplass er et sted der folk kan finne arrangementer og samles. Arrangører la
 **Mål**
 - Endringer skal vises i sanntid uten at brukeren må laste siden på nytt.
 - Bare den som har laget et arrangement, eller en admin, kan endre eller slette det.
-- Innlogging skal være trygg og enkel, med Google eller e-post og passord.
+- Innlogging skal være trygg og enkel, med Google.
 - Systemet skal kunne driftes gratis.
 
 **Utenfor omfang**
@@ -42,10 +42,10 @@ Møteplass er et sted der folk kan finne arrangementer og samles. Arrangører la
 | Funksjonelt | Arrangører kan legge ved ett bilde per arrangement |
 | Funksjonelt | Profilside med egne og påmeldte arrangementer, og profilbilde |
 | Teknisk krav | Sanntidsoppdatering via WebSocket (Socket.IO) |
-| Teknisk krav | Passord hashes med bcrypt, token lagres i httpOnly-cookie |
+| Teknisk krav | Innlogging med Google, token lagres i httpOnly-cookie |
 | Teknisk krav | Content-Security-Policy, andre sikkerhetsheadere og CORS med liste over tillatte domener |
 | Teknisk krav | Alle funksjoner virker på mobil, med berøring og på skjermer ned til 320 piksler |
-| Teknisk krav | Grenser for innloggingsforsøk og endringer |
+| Teknisk krav | Grense for endringer per IP-adresse |
 | Teknisk krav | Ingen hemmeligheter i koden, kun miljøvariabler |
 
 ## 3. Appen og tjenestene rundt den
@@ -98,7 +98,7 @@ flowchart TB
 | **middleware** | `protect` leser JWT fra Bearer-header eller cookie. `authorize` sjekker rolle. `security` setter sikkerhetsheadere og grenser. `validateId` avviser ugyldige ID-er. `errorHandler` gir felles feilsvar uten interne detaljer |
 | **controllers** | Forretningslogikk: eiersjekk, påmelding og sending av sanntidshendelser |
 | **models** | Mongoose-skjemaer, validering og passord-hashing |
-| **socket.js** | Verifiserer JWT ved tilkobling og sender hendelser til klientene |
+| **socket.js** | Verifiserer JWT ved tilkobling, sender hendelser til klientene og lukker forbindelsene ved utlogging |
 | **client/api** | All kommunikasjon med serveren er samlet her, så sidene ikke kjenner til URL-er |
 | **client/components** | Gjenbrukbare grensesnittdeler, blant annet toppmeny, kart, bilder og adresseforslag |
 | **client/utils/cover.js** | Velger stemningsbilde ut fra tittel og kategori |
@@ -205,7 +205,7 @@ sequenceDiagram
 | Endre eller slette | Innlogget og eier av arrangementet, eller `admin` |
 | Melde seg på eller av | Innlogget |
 
-Roller: `user`, `organizer` og `admin`. Nye brukere via Google får rollen `organizer`. Brukere som registrerer seg med e-post får rollen `user`.
+Roller: `user`, `organizer` og `admin`. Nye brukere via Google får rollen `organizer`.
 
 Rollesjekken skjer i middleware (`authorize`). Eiersjekken skjer i controlleren, fordi den krever at arrangementet er hentet fra databasen først.
 
@@ -344,7 +344,7 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 
 - **Server:** Vitest og Supertest mot en MongoDB i minnet (`mongodb-memory-server`). Testene dekker innlogging, arrangementer, bilder, profil, tilgang og sikkerhetsreglene. Google etterlignes i testene.
 - **Klient:** Vitest og Testing Library. Testene dekker sider, skjemaer, kart, stedsoppslag, bildevalg, kalenderfil og `useAuth`.
-- **GitHub Actions:** [`ci.yml`](../.github/workflows/ci.yml) kjører testene, lint, bygg og `npm audit`, og starter Docker-imaget mot MongoDB. [`codeql.yml`](../.github/workflows/codeql.yml) leter etter sårbarheter.
+- **GitHub Actions:** [`ci.yml`](../.github/workflows/ci.yml) kjører testene, lint, bygg `npm audit` og Gitleaks, og starter Docker-imaget mot MongoDB. [`codeql.yml`](../.github/workflows/codeql.yml) leter etter sårbarheter.
 
 ## 10. Dette mangler eller kan bli bedre
 

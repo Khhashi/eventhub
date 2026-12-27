@@ -3,14 +3,10 @@ import jwt from "jsonwebtoken"
 import { OAuth2Client } from "google-auth-library"
 import User from "../models/User.js"
 import Event from "../models/Event.js"
-import { protect } from "../middleware/authMiddleware.js"
-import { createLoginLimiter } from "../middleware/security.js"
+import { protect, tokenUserIds } from "../middleware/authMiddleware.js"
+import { getIO } from "../socket.js"
 import { validateImage } from "../utils/image.js"
 import { consumeState, createState } from "../utils/oauthState.js"
-import {
-  registerUser,
-  loginUser,
-} from "../controllers/authController.js"
 
 const router = express.Router()
 
@@ -42,17 +38,52 @@ const client = new OAuth2Client(
   process.env.GOOGLE_CLIENT_SECRET
 )
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
+const generateToken = (user) => {
+  return jwt.sign({ id: user._id, v: user.tokenVersion ?? 0 }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   })
 }
 
 
-router.post("/register", registerUser)
-router.post("/login", createLoginLimiter(), loginUser)
+// Innlogging skjer bare med Google. Det finnes ingen ruter for passord.
 
-router.post("/logout", (req, res) => {
+router.post("/logout", async (req, res) => {
+  // Alle tokens brukeren har fått til nå slutter å virke, også kopier. Det gjelder hver bruker
+  // som har et gyldig token i forespørselen. Feiler databasen, svarer serveren med en feil
+  // i stedet for å late som utloggingen virket.
+  const ids = tokenUserIds(req)
+  if (ids.length > 0) await User.updateMany({ _id: { $in: ids } }, { $inc: { tokenVersion: 1 } })
+
+  res.clearCookie("eventflow_token", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+  })
+  res.status(204).end()
+})
+
+// Sletter kontoen, arrangementene brukeren har laget og alle påmeldingene.
+router.delete("/me", protect, async (req, res) => {
+  const id = req.user._id
+  const created = await Event.find({ createdBy: id }).select("_id").lean()
+  const joined = await Event.find({ attendees: id, createdBy: { $ne: id } })
+    .select("_id")
+    .lean()
+  await Event.deleteMany({ createdBy: id })
+  await Event.updateMany({ attendees: id }, { $pull: { attendees: id } })
+  await User.deleteOne({ _id: id })
+
+  const io = getIO()
+  if (io) {
+    for (const event of created) io.emit("eventDeleted", event._id.toString())
+    // Andre arrangementer har fått en ledig plass, og kanskje noen fra ventelisten.
+    const changed = await Event.find({ _id: { $in: joined.map((event) => event._id) } })
+      .populate("createdBy", "name picture")
+      .populate("attendees", "name picture")
+    for (const event of changed) io.emit("eventRegistrationUpdated", event)
+  }
+
   res.clearCookie("eventflow_token", {
     httpOnly: true,
     sameSite: "lax",
@@ -152,9 +183,18 @@ router.get("/google/callback", async (req, res) => {
     })
 
     const payload = ticket.getPayload()
-    const { sub, email, name, picture } = payload
+    const { sub, email, name, picture, email_verified } = payload
 
     let user = await User.findOne({ googleId: sub })
+
+    // En eldre konto laget med passord kobles til Google når e-posten er bekreftet av Google.
+    if (!user && email_verified && typeof email === "string") {
+      user = await User.findOneAndUpdate(
+        { email, googleId: { $exists: false } },
+        { $set: { googleId: sub } },
+        { new: true }
+      )
+    }
 
     if (!user) {
       user = await User.create({
@@ -166,7 +206,7 @@ router.get("/google/callback", async (req, res) => {
       })
     }
 
-    const token = generateToken(user._id)
+    const token = generateToken(user)
 
     res.cookie("eventflow_token", token, {
       httpOnly: true,

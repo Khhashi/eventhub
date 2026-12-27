@@ -95,6 +95,35 @@ describe("Events", () => {
     expect(detailResponse.body.attendees[0]).not.toHaveProperty("email")
   })
 
+  it("shows who attends only to signed-in users", async () => {
+    const event = await Event.create({
+      title: "Who Comes Event",
+      description: "Description",
+      date: new Date(),
+      category: "Tech",
+      location: "Oslo",
+      createdBy: organizer._id,
+      attendees: [user._id],
+    })
+
+    const [guest, signedIn] = await Promise.all([
+      request(app).get(`/api/events/${event._id}`),
+      request(app)
+        .get(`/api/events/${event._id}`)
+        .set("Authorization", `Bearer ${userToken}`),
+    ])
+
+    expect(guest.body.attendees).toHaveLength(1)
+    expect(guest.body.attendees[0]).not.toHaveProperty("name")
+    expect(guest.body.attendees[0]).not.toHaveProperty("picture")
+    expect(guest.body.attendees[0]._id).not.toBe(user._id.toString())
+    expect(signedIn.body.attendees[0].name).toBe("User")
+
+    const list = await request(app).get("/api/events")
+    const listed = list.body.find((item) => item._id === event._id.toString())
+    expect(listed.attendees[0]).not.toHaveProperty("name")
+  })
+
   it("does not allow protected event fields to be changed", async () => {
     const res = await request(app)
       .put(`/api/events/${eventId}`)

@@ -344,7 +344,7 @@ Påmeldte lagres som en liste med bruker-ID-er direkte i arrangementet. Det gjø
 
 - **Server:** Vitest og Supertest mot en MongoDB i minnet (`mongodb-memory-server`). Testene dekker innlogging, arrangementer, bilder, profil, tilgang og sikkerhetsreglene. Google etterlignes i testene.
 - **Klient:** Vitest og Testing Library. Testene dekker sider, skjemaer, kart, stedsoppslag, bildevalg, kalenderfil og `useAuth`.
-- **GitHub Actions:** [`ci.yml`](../.github/workflows/ci.yml) kjører testene, lint, bygg `npm audit` og Gitleaks, og starter Docker-imaget mot MongoDB. [`codeql.yml`](../.github/workflows/codeql.yml) leter etter sårbarheter.
+- **GitHub Actions:** [`ci.yml`](../.github/workflows/ci.yml) kjører testene, lint, bygg, `npm audit` og Gitleaks, og starter Docker-imaget mot MongoDB. [`codeql.yml`](../.github/workflows/codeql.yml) leter etter sårbarheter.
 
 ## 10. Dette mangler eller kan bli bedre
 

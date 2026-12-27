@@ -8,6 +8,16 @@ const DAY_MS = 24 * 60 * 60 * 1000
 // Sluttiden er ikke kjent, så påmeldingen er åpen hele dagen.
 const hasEnded = (event) => Date.now() > event.date.getTime() + DAY_MS
 
+// Hvem som deltar er personopplysninger. Besøkende som ikke er logget inn får bare antallet.
+const forViewer = (event, user) => {
+  if (user) return event
+  const plain = event.toJSON()
+  return {
+    ...plain,
+    attendees: plain.attendees.map((_, index) => ({ _id: `skjult-${index}` })),
+  }
+}
+
 export const getEvents = async (req, res) => {
   try {
     const events = await Event.find()
@@ -15,7 +25,7 @@ export const getEvents = async (req, res) => {
       .populate("attendees", "name picture")
       .sort({ date: 1 })
 
-    res.status(200).json(events)
+    res.status(200).json(events.map((event) => forViewer(event, req.user)))
   } catch {
     res.status(500).json({
       message: "Kunne ikke hente arrangementer",
@@ -35,7 +45,7 @@ export const getEventById = async (req, res) => {
       })
     }
 
-    res.status(200).json(event)
+    res.status(200).json(forViewer(event, req.user))
   } catch {
     res.status(500).json({
       message: "Serverfeil ved henting",

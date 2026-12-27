@@ -240,6 +240,8 @@ export default function EventDetails() {
                 <h2>{going.length > 0 ? `${going.length} ${going.length === 1 ? "påmeldt" : "påmeldte"}` : "Påmeldte"}</h2>
                 {going.length === 0 ? (
                   <p>Ingen har meldt seg på ennå.</p>
+                ) : !going[0].name ? (
+                  <p>Logg inn for å se hvem som kommer.</p>
                 ) : (
                   <ul className="people">
                     {going.map((attendee) => (
@@ -250,7 +252,7 @@ export default function EventDetails() {
               </section>
             )}
 
-            {waiting.length > 0 && (
+            {waiting.length > 0 && waiting[0].name && (
               <section className="detail-section">
                 <h2>Venteliste</h2>
                 <ol className="people">

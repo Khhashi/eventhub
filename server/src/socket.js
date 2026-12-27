@@ -37,8 +37,10 @@ export function initSocket(server) {
         algorithms: ["HS256"],
       })
 
-      const user = await User.findById(decoded.id).select("_id role").lean()
-      if (!user) return next(new Error("Unauthorized"))
+      const user = await User.findById(decoded.id).select("_id role tokenVersion").lean()
+      if (!user || (user.tokenVersion ?? 0) !== (decoded.v ?? 0)) {
+        return next(new Error("Unauthorized"))
+      }
 
       socket.user = user
       next()

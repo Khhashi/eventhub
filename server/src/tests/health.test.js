@@ -64,7 +64,7 @@ describe("App", () => {
 
   it("uses errorHandler for invalid JSON bodies", async () => {
     const res = await request(app)
-      .post("/api/auth/login")
+      .post("/api/events")
       .set("Content-Type", "application/json")
       .send("{ ugyldig json")
 

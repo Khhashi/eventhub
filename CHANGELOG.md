@@ -4,7 +4,14 @@ Her står viktige endringer i Møteplass. Versjonene følger [semantisk versjone
 
 ## [Unreleased]
 
+### Lagt til
+- Personvernside som sier hva som lagres, hvem som ser det og hvordan du sletter det.
+- Du kan slette kontoen din fra profilen. Arrangementene du har laget og påmeldingene dine slettes også.
+
 ### Endret
+- Utlogging gjør alle tokens brukeren har fått ugyldige, også kopier.
+- Serveren har ikke lenger ruter for registrering og innlogging med passord. Innlogging skjer bare med Google.
+- Navn og bilde til deltakerne vises bare til innloggede. Andre ser bare hvor mange som kommer.
 - Bruker OpenStreetMap som ett gratis kartlag for hele verden.
 - Viser kartet mens arrangementsstedene slås opp, og reduserer kartets høyde på desktop og mobil.
 
